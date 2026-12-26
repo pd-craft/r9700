@@ -3,10 +3,10 @@ title: "Free local model: 32 of 35 facts cited exactly, 19 of 32 recorded proble
 published: false
 description: "Which Claude Code sub-tasks can go to a free local model? On one AMD Radeon AI PRO R9700, Ornith 1.5 matched Claude Haiku where a script, a test or a grep can check the result, and missed things quietly where nothing could."
 tags: localllm, claudecode, amd, llm
-canonical_url: https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/
+canonical_url: https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/
 ---
 
-*Originally published at [https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/](https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/).*
+*Originally published at [https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/](https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/).*
 
 **Both numbers come from one session over seven reports. What decides where a sub-task goes is whether a script, a test or a grep can check the result.**
 
@@ -28,7 +28,7 @@ What separates the two halves is not size. It is whether anything can check the 
 - The failures are quiet. The output looks finished, and nothing in it tells you a caveat is missing.
 - The model's effort setting does nothing. What made it faster was a shell with `jq` and `python3`, together with a brief that says which tool computes the answer.
 
-![A decision path. A sub-task for a helper model: can a script, test or grep check the result? If yes and it would not retype text: the free local model, then run the check (JSON, inventories, tests, edits, cited facts); if it would retype text, ask for a manifest instead, then the same path. If nothing can check it: does it need a complete list or a verdict? If no: the local model, then read it against the source (summaries, notes on one document). If yes: Claude Haiku at high effort (incident lists, footnotes, conflicts, verdicts).](https://raw.githubusercontent.com/dp-craft/r9700/main/docs/articles/s6-2-what-to-hand-a-free-local-model/publish/img/M1.svg)
+![A decision path. A sub-task for a helper model: can a script, test or grep check the result? If yes and it would not retype text: the free local model, then run the check (JSON, inventories, tests, edits, cited facts); if it would retype text, ask for a manifest instead, then the same path. If nothing can check it: does it need a complete list or a verdict? If no: the local model, then read it against the source (summaries, notes on one document). If yes: Claude Haiku at high effort (incident lists, footnotes, conflicts, verdicts).](https://raw.githubusercontent.com/pd-craft/r9700/main/docs/articles/s6-2-what-to-hand-a-free-local-model/publish/img/M1.svg)
 
 > **Figure 1.** The routing rule I use now. The first question decides almost everything; the boxes at the bottom name the kinds of task I measured on each path. On the left path the check is part of the job: the result counts only after the script or the tests have run.
 
@@ -47,7 +47,7 @@ The work took three days. This is what ran:
 
 I started with the jobs where a right answer can be verified by a machine. For each one I wrote a scorer first: a script that compares the output with a known answer, runs the tests, or counts lost lines.
 
-Both models finished 15 tasks, one session per model on the same input. On 10 of them both got full marks, and on two more the scores were within 0.05 of each other, so they were level on 12 of 15 (every score: the appendix of the [full article](https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/)).
+Both models finished 15 tasks, one session per model on the same input. On 10 of them both got full marks, and on two more the scores were within 0.05 of each other, so they were level on 12 of 15 (every score: the appendix of the [full article](https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/)).
 
 On the other three Haiku scored higher, and each of those jobs asked for a complete list: every error class in an 18k-token log and in a 340k-token log, every file path in the larger set of bug reports.
 
@@ -57,7 +57,7 @@ Size did little harm on the checkable jobs. The JSON score stayed at 1.0 all the
 
 On time the local model was ahead on every one of the 15.
 
-![Fifteen rows, one per task, each with a hollow dot for the local model's session time and a solid dot for Haiku's, sorted by how many times longer Haiku took. The ratio runs from 1.06 on grouping documents by type (178.3 seconds against 188.4) to 12.72 on writing tests (40.5 against 515.2). The middle row, splitting a document through a manifest, is 38.7 against 141.5 seconds, 3.66 times. In order between them: sorting sections into files 124.5 against 143.3; sorting 33k tokens of bug reports 759.2 against 949.9; error classes in a 340k-token log 137.8 against 186.6; sorting 9k tokens of bug reports 228.7 against 386.6; code from a spec 163.1 against 400.5; a summary of a 55k-token document 50.8 against 178.4; then after the middle row a rename across a repository 44.8 against 174.4; JSON questions with a script 17.3 against 67.8; error classes in an 18k-token log 61.1 against 325.5; a Python code inventory 10.0 against 65.7; a clear bug fix 14.3 against 109.9; a summary of a 6k-token document 18.7 against 149.5. Haiku took longer on every task.](https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/img/F2-2x.png)
+![Fifteen rows, one per task, each with a hollow dot for the local model's session time and a solid dot for Haiku's, sorted by how many times longer Haiku took. The ratio runs from 1.06 on grouping documents by type (178.3 seconds against 188.4) to 12.72 on writing tests (40.5 against 515.2). The middle row, splitting a document through a manifest, is 38.7 against 141.5 seconds, 3.66 times. In order between them: sorting sections into files 124.5 against 143.3; sorting 33k tokens of bug reports 759.2 against 949.9; error classes in a 340k-token log 137.8 against 186.6; sorting 9k tokens of bug reports 228.7 against 386.6; code from a spec 163.1 against 400.5; a summary of a 55k-token document 50.8 against 178.4; then after the middle row a rename across a repository 44.8 against 174.4; JSON questions with a script 17.3 against 67.8; error classes in an 18k-token log 61.1 against 325.5; a Python code inventory 10.0 against 65.7; a clear bug fix 14.3 against 109.9; a summary of a 6k-token document 18.7 against 149.5. Haiku took longer on every task.](https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/img/F2-2x.png)
 
 > **Figure 2.** One task per row, hollow dot the local model, solid dot Haiku, sorted by how many times longer Haiku took. Haiku's time includes the trip to the API and its highest effort setting, so read it as my wait, not as engine speed.
 
@@ -77,7 +77,7 @@ The local model thinks before it answers, and it thinks a lot. In the multi-repo
 
 So the fast session is the one where a tool does the exact work and the model only decides. I asked the same questions over the same 8k tokens of JSON in four sessions. The first three had no shell, so the model had to count by reasoning; they took 48 to 89 s. The fourth could run `jq` and `python3`, and its brief said to compute with them: 17 s, at the same score.
 
-![Horizontal bars for four sessions that answered the same questions over 8k tokens of JSON, all with full marks. Three sessions had no shell. Their session times: 64.9 seconds with the task only, 48.0 with added rules, 88.6 with an added self-check. The fourth session could run jq and python3 and its brief said to compute with them: 17.3 seconds. Generated tokens, in thousands, in the same order: 13.4, 11.4, 18.6 and 3.4.](https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/img/F3-2x.png)
+![Horizontal bars for four sessions that answered the same questions over 8k tokens of JSON, all with full marks. Three sessions had no shell. Their session times: 64.9 seconds with the task only, 48.0 with added rules, 88.6 with an added self-check. The fourth session could run jq and python3 and its brief said to compute with them: 17.3 seconds. Generated tokens, in thousands, in the same order: 13.4, 11.4, 18.6 and 3.4.](https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/img/F3-2x.png)
 
 > **Figure 3.** One JSON task, four sessions, one run each. Time follows the tokens the model generates: added rules took somewhat less and the self-check more, one run each; a shell with a brief that names the tool cost far less. The last row changes two things at once, so the figure cannot say which did the work; the table below can.
 
@@ -163,7 +163,7 @@ A second change is not settled: one report per session for notes. One Haiku grad
 
 How fast is free? I measured the engine alone, with cold prompts at three context depths.
 
-![Dot plot of nine requests of Ornith 1.5 on native Radiance 1.16.0 at 10k, 50k and 100k tokens of context, on an axis from 140 to 240 tokens per second. The means are 219.8, 205.0 and 174.5 tokens per second.](https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/img/F4-2x.png)
+![Dot plot of nine requests of Ornith 1.5 on native Radiance 1.16.0 at 10k, 50k and 100k tokens of context, on an axis from 140 to 240 tokens per second. The means are 219.8, 205.0 and 174.5 tokens per second.](https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/img/F4-2x.png)
 
 > **Figure 4.** Decode speed of the local model, every request and the mean per depth; the axis starts at 140, not zero. The rates are computed from measured request times, and three depths are not enough to fit a curve.
 
@@ -255,7 +255,7 @@ What is still missing for me: a coding-quality score for this model on real test
 | Graders | scripts with known answers for the task sessions; Claude Opus, blind, two passes, for the notes and syntheses of the multi-report sessions; Haiku, blind: at highest effort for the one-report notes, at high effort as a third grader on the 40 multi-report notes; a script that looks for the cited lines in the footnote case |
 | Dates | 2026-11-04 to 2026-11-06 |
 
-**Method.** Each task has a fixture with a known answer and a scorer written before the runs. A local session is one headless Claude Code run against the local server. A Haiku session is one subagent call on the same brief and fixture. Sessions that were cut or timed out are not results: four local sessions are excluded for that reason and named in the appendix of the [full article](https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/). The two Haiku sessions paired with them are excluded from the 15-pair comparison.
+**Method.** Each task has a fixture with a known answer and a scorer written before the runs. A local session is one headless Claude Code run against the local server. A Haiku session is one subagent call on the same brief and fixture. Sessions that were cut or timed out are not results: four local sessions are excluded for that reason and named in the appendix of the [full article](https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/). The two Haiku sessions paired with them are excluded from the 15-pair comparison.
 
 **The multi-report sessions.** Four, six and seven of my own benchmark reports in one session (27k, 109k and 117k tokens), with fictional test sentences planted in copies of the reports. The six-report local session ran with a compaction window I set too low by mistake; I keep it as data on compaction and do not use it for capacity. The grading table compares the largest session each model ran: the seven-report session for the local model, of which the graders scored six notes, and the six-report session for Haiku, which did not run the seven. The grading files I kept do not say whether the graders counted planted test sentences among the incidents a note listed; if they did, the share of real incidents the local model missed is higher than 19 of 32, not lower.
 
@@ -265,7 +265,7 @@ What is still missing for me: a coding-quality score for this model on real test
 
 ## Reproduce
 
-The repository is [dp-craft/r9700](https://github.com/dp-craft/r9700). The campaigns are [`campaigns/workers/2026-11-05-0320-ornith-usecases`](https://github.com/dp-craft/r9700/tree/main/campaigns/workers/2026-11-05-0320-ornith-usecases) (task sessions, Haiku sessions, prompt repeats, the footnote review) and [`campaigns/workers/2026-11-04-2207-docanalysis-ornith-vs-haiku`](https://github.com/dp-craft/r9700/tree/main/campaigns/workers/2026-11-04-2207-docanalysis-ornith-vs-haiku) (multi-report sessions, blind grading, the effort probe). The speed probe is in [`campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly`](https://github.com/dp-craft/r9700/tree/main/campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly). The reports behind this article are under `docs/findings/workers/` and `docs/findings/radiance/`.
+The repository is [pd-craft/r9700](https://github.com/pd-craft/r9700). The campaigns are [`campaigns/workers/2026-11-05-0320-ornith-usecases`](https://github.com/pd-craft/r9700/tree/main/campaigns/workers/2026-11-05-0320-ornith-usecases) (task sessions, Haiku sessions, prompt repeats, the footnote review) and [`campaigns/workers/2026-11-04-2207-docanalysis-ornith-vs-haiku`](https://github.com/pd-craft/r9700/tree/main/campaigns/workers/2026-11-04-2207-docanalysis-ornith-vs-haiku) (multi-report sessions, blind grading, the effort probe). The speed probe is in [`campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly`](https://github.com/pd-craft/r9700/tree/main/campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly). The reports behind this article are under `docs/findings/workers/` and `docs/findings/radiance/`.
 
 The full article's appendix lists every session: all 15 pairs with both scores, the 67 finished local task sessions, the 17 Haiku sessions, the multi-report sessions and every request of the speed probe.
 
@@ -318,4 +318,4 @@ I bought the hardware myself and have no affiliation with AMD, Anthropic, the Ra
 
 ---
 
-*© 2026 Peter Dajka (dp-craft). All rights reserved. Links and brief attributed quotes are permitted; reproducing, republishing, or commercial use without prior written permission is prohibited.*
+*© 2026 Peter Dajka (pd-craft). All rights reserved. Links and brief attributed quotes are permitted; reproducing, republishing, or commercial use without prior written permission is prohibited.*

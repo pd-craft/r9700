@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 const canonicalPath = `/articles/${entry.id}/`;
-const githubSource = `https://github.com/dp-craft/r9700/tree/main/docs/articles/${entry.data.folder}`;
+const githubSource = `https://github.com/pd-craft/r9700/tree/main/docs/articles/${entry.data.folder}`;
 ---
 <Base
   title={`${entry.data.title} — R9700 Benchmarks`}

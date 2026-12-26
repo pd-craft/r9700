@@ -99,7 +99,7 @@ figures (D); glossary.
   repeats it. OWNER: if the greedy token-agreement check runs first, replace
   those passages with its result.
 - **Data access:** version 2 was prepared for publication with the public repo link
-  `https://github.com/dp-craft/r9700` and a canonical article URL; both are kept. OWNER: confirm the repo is public at
+  `https://github.com/pd-craft/r9700` and a canonical article URL; both are kept. OWNER: confirm the repo is public at
   publication, otherwise the Reproduce section must say the data is not public yet.
 - **Disclosure:** a `## Disclosure` section at the bottom with the plan §2.8 elements, stating that an LLM agent
   drafted from the owner's reports and the owner edits and owns the text. The byline keeps "independent,

@@ -16,7 +16,7 @@ I also got two things wrong on the way. The bigger one: I wrote that no 35B setu
 
 Setup: vLLM 0.32.0 in the Sly 1.9.1 community image, amd/Qwen3.5-35B-A3B-MXFP4 with a DFlash drafter, one request at a time, 210 W cap, mean of 3 cold requests.
 
-https://dp-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/
+https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/
 
 #vLLM #ROCm #LocalLLM
 

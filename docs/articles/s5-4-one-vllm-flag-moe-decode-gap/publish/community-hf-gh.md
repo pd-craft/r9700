@@ -61,5 +61,5 @@ Computed from those means: decode 6.6, 6.0 and 4.2 times faster; prefill 13.8, 2
 - **One request at a time, three depths, 10k to 100k.** Batching spreads the default's fixed cost, so the gap is probably smaller under load.
 - Neither AMD nor vLLM recommends this flag.
 
-Full write-up with figures, every request and the exact command lines: https://dp-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/
-Request rows: https://github.com/dp-craft/r9700/tree/main/campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly (under `results/2026-11-04-1557-35b-perf-10k-50k-100k/`).
+Full write-up with figures, every request and the exact command lines: https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/
+Request rows: https://github.com/pd-craft/r9700/tree/main/campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly (under `results/2026-11-04-1557-35b-perf-10k-50k-100k/`).

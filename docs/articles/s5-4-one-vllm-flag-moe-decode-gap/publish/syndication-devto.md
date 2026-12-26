@@ -3,10 +3,10 @@ title: "One vLLM flag took a 35B MoE from 16.6 to 110.2 tok/s at 10k context"
 published: false
 description: "On one AMD Radeon AI PRO R9700, vLLM's default MoE backend unpacked all 256 experts on every decode step. One flag took decode from 16.6 to 110.2 tok/s at 10k context, at a cost in prompt speed."
 tags: vllm, rocm, amd, localllm
-canonical_url: https://dp-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/
+canonical_url: https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/
 ---
 
-*Originally published at [https://dp-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/](https://dp-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/).*
+*Originally published at [https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/](https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/).*
 
 **On one AMD Radeon AI PRO R9700 the bottleneck was a default backend, not the card. The fix costs prompt speed, and so far it is a speed result only.**
 
@@ -26,7 +26,7 @@ The card was fine. vLLM's default backend for this model's 4-bit expert weights 
 - I have not verified the flag's output: it keeps the values passed between layers in 16-bit where the checkpoint was built for 4-bit, and all I have is a smoke test that ran out of tokens.
 - Look for `Using 'EMULATION' Mxfp4 MoE backend` in your boot log; if it is there, try the flag and compare outputs on your own prompts before you rely on it.
 
-![Paired horizontal bars for 10k, 50k and 100k tokens of context. Decode with the default backend: 16.6, 15.4 and 15.8 tokens per second. Decode with the flag: 110.2, 92.9 and 67.3, which is 6.6, 6.0 and 4.2 times faster. A second panel shows prefill falling with the flag from 5,739 to 4,946, from 4,740 to 3,721 and from 3,679 to 3,175 tokens per second, a drop of 13.8, 21.5 and 13.7 percent.](https://dp-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/img/F1-2x.png)
+![Paired horizontal bars for 10k, 50k and 100k tokens of context. Decode with the default backend: 16.6, 15.4 and 15.8 tokens per second. Decode with the flag: 110.2, 92.9 and 67.3, which is 6.6, 6.0 and 4.2 times faster. A second panel shows prefill falling with the flag from 5,739 to 4,946, from 4,740 to 3,721 and from 3,679 to 3,175 tokens per second, a drop of 13.8, 21.5 and 13.7 percent.](https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/img/F1-2x.png)
 
 > **Figure 1.** Decode speed (left) and prefill speed (right) with the default backend and with the flag, at three context depths. The decode gain shrinks as the context grows, and the prefill cost is there at every depth.
 
@@ -46,11 +46,11 @@ Next in line is a backend called `EMULATION`, which runs anywhere. vLLM ranks it
 
 Emulation means this: before a layer computes anything, it converts the 4-bit weights of all 256 experts to 16-bit, uses the few experts the router picked, and throws the 16-bit copy away. The next layer does the same. So do all 40 layers, on every step.
 
-![Flowchart of one decode step through one expert layer. The router picks 8 of 256 experts. Default backend, EMULATION: unpack all 256 experts, run the routed experts, discard the unpacked copy. With the flag, triton_unfused: routed experts, no full unpack. Both paths lead on to the next of 40 layers.](https://raw.githubusercontent.com/dp-craft/r9700/main/docs/articles/s5-4-one-vllm-flag-moe-decode-gap/publish/img/M1.svg)
+![Flowchart of one decode step through one expert layer. The router picks 8 of 256 experts. Default backend, EMULATION: unpack all 256 experts, run the routed experts, discard the unpacked copy. With the flag, triton_unfused: routed experts, no full unpack. Both paths lead on to the next of 40 layers.](https://raw.githubusercontent.com/pd-craft/r9700/main/docs/articles/s5-4-one-vllm-flag-moe-decode-gap/publish/img/M1.svg)
 
 > **Figure 2.** One decode step through one expert layer, by backend. The left path is read from the code and the right one is inferred from the step time (about 27 ms is too short to write 64 GB of copies at the card's listed bandwidth); neither was profiled.
 
-How much work the left path is can be estimated from the model's dimensions: about 96 GB of memory traffic per step, most of it the 16-bit copies being written. At the 640 GB/s the card is listed with, that alone takes about 150 ms. The step time I derived from the measurements is about 173 ms. The appendix of the [full article](https://dp-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/) has the arithmetic.
+How much work the left path is can be estimated from the model's dimensions: about 96 GB of memory traffic per step, most of it the 16-bit copies being written. At the 640 GB/s the card is listed with, that alone takes about 150 ms. The step time I derived from the measurements is about 173 ms. The appendix of the [full article](https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/) has the arithmetic.
 
 The match is the strength of the explanation. It is not proof, because I did not profile a step.
 
@@ -79,7 +79,7 @@ Capturing CUDA graphs (FULL): 0it
 
 vLLM normally captures the whole decode step as one replayable graph, which removes the overhead of launching its many small GPU kernels one by one. These servers had captured none, so every step launched its kernels one at a time. How much that cost each backend I did not measure. What it settles is that this pair does not measure what the backend costs.
 
-![Flowchart: the prediction of 40 to 60 ms leads to two tests. First test, no drafter: no decode graph captured, 6.2 vs 8.7 tok/s, not a backend measurement. Second test, with drafter: decode graph captured, 16.6 vs 110.2 tok/s, the default backend was the cause.](https://raw.githubusercontent.com/dp-craft/r9700/main/docs/articles/s5-4-one-vllm-flag-moe-decode-gap/publish/img/M2.svg)
+![Flowchart: the prediction of 40 to 60 ms leads to two tests. First test, no drafter: no decode graph captured, 6.2 vs 8.7 tok/s, not a backend measurement. Second test, with drafter: decode graph captured, 16.6 vs 110.2 tok/s, the default backend was the cause.](https://raw.githubusercontent.com/pd-craft/r9700/main/docs/articles/s5-4-one-vllm-flag-moe-decode-gap/publish/img/M2.svg)
 
 > **Figure 3.** The same flag, tested twice. Rates are decode at 10k context, default backend against the flag; only the test with the drafter had captured its decode graph.
 
@@ -99,7 +99,7 @@ The gain narrows with depth. At 100k the flag run decodes at 67.3 tok/s, 4.2 tim
 
 No. Both runs kept almost the same number of tokens per step, 2.88 and 2.95. What changed is the time each step takes, which I derive from those counters and the decode rate.
 
-![Paired horizontal bars for 10k, 50k and 100k tokens of context. A decode step with the default backend takes about 173, 187 and 182 milliseconds, just right of a vertical line at 150 milliseconds that marks the estimated floor for unpacking all experts. With the flag a step takes about 27, 32 and 44 milliseconds.](https://dp-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/img/F4-2x.png)
+![Paired horizontal bars for 10k, 50k and 100k tokens of context. A decode step with the default backend takes about 173, 187 and 182 milliseconds, just right of a vertical line at 150 milliseconds that marks the estimated floor for unpacking all experts. With the flag a step takes about 27, 32 and 44 milliseconds.](https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/img/F4-2x.png)
 
 > **Figure 4.** Derived time per decode step. With the default backend every step sits just above the estimated unpacking floor. With the flag a step is several times shorter and grows with context.
 
@@ -115,7 +115,7 @@ For a cold request that matters more the deeper the context is, because reading 
 
 At 100k it dropped from 43.1 s to 34.7 s. Almost all of that time is prompt reading, the part the flag makes slower.
 
-![Stacked horizontal bars, two backends at three context depths, each split into the time to read the prompt and the time to generate 256 tokens. Totals, default backend against the flag: 17.1 and 4.4 seconds at 10k, 27.1 and 16.1 at 50k, 43.1 and 34.7 at 100k. Reading the prompt takes 0.28, 2.85 and 4.22 seconds longer with the flag.](https://dp-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/img/F5-2x.png)
+![Stacked horizontal bars, two backends at three context depths, each split into the time to read the prompt and the time to generate 256 tokens. Totals, default backend against the flag: 17.1 and 4.4 seconds at 10k, 27.1 and 16.1 at 50k, 43.1 and 34.7 at 100k. Reading the prompt takes 0.28, 2.85 and 4.22 seconds longer with the flag.](https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/img/F5-2x.png)
 
 > **Figure 5.** Where a cold request with a 256-token reply spends its time. The flag shrinks the generation part and stretches the prompt part, so the deeper the context, the smaller the gain.
 
@@ -135,7 +135,7 @@ The verdict was wrong, and it did not survive the day. My search had missed a mo
 
 On the same card and the same probe it decoded at 219.8 tok/s at 10k context and 205.0 at 50k. At 100k it fell to 174.5.
 
-![Dot plot of nine requests of Ornith-1.5-35B-A3B on native Radiance 1.16.0 at 10k, 50k and 100k tokens of context, on an axis from 140 to 240 tokens per second. The means are 219.8, 205.0 and 174.5 tokens per second; a vertical line marks the 200 tokens per second goal.](https://dp-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/img/F6-2x.png)
+![Dot plot of nine requests of Ornith-1.5-35B-A3B on native Radiance 1.16.0 at 10k, 50k and 100k tokens of context, on an axis from 140 to 240 tokens per second. The means are 219.8, 205.0 and 174.5 tokens per second; a vertical line marks the 200 tokens per second goal.](https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/img/F6-2x.png)
 
 > **Figure 6.** Decode of a different 35B stack on the same card, every request and the mean per depth; the axis starts at 140, not zero. The dots are hollow because I recomputed these rates from the request times, the way the vLLM rates are defined; this engine's rows store its own server-side timing.
 
@@ -215,7 +215,7 @@ The flag also changed how much context memory the server could reserve at boot: 
 
 ## Reproduce
 
-The repository is [dp-craft/r9700](https://github.com/dp-craft/r9700). The campaign [`campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly`](https://github.com/dp-craft/r9700/tree/main/campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly) holds the request rows of every run named here, under `results/2026-11-04-1557-35b-perf-10k-50k-100k/` (the five vLLM runs) and `results/2026-11-04-1730-ornith15-w4a8-radiance/` (Ornith). The appendices of the [full article](https://dp-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/) print every request of the three runs the story quotes, the exact commands and flags, the cost estimate and the break-even curves.
+The repository is [pd-craft/r9700](https://github.com/pd-craft/r9700). The campaign [`campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly`](https://github.com/pd-craft/r9700/tree/main/campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly) holds the request rows of every run named here, under `results/2026-11-04-1557-35b-perf-10k-50k-100k/` (the five vLLM runs) and `results/2026-11-04-1730-ornith15-w4a8-radiance/` (Ornith). The appendices of the [full article](https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/) print every request of the three runs the story quotes, the exact commands and flags, the cost estimate and the break-even curves.
 
 ## Glossary
 
@@ -235,4 +235,4 @@ I bought the card myself and have no affiliation with AMD, the vLLM project, the
 
 ---
 
-*© 2026 Peter Dajka (dp-craft). All rights reserved. Links and brief attributed quotes are permitted; reproducing, republishing, or commercial use without prior written permission is prohibited.*
+*© 2026 Peter Dajka (pd-craft). All rights reserved. Links and brief attributed quotes are permitted; reproducing, republishing, or commercial use without prior written permission is prohibited.*

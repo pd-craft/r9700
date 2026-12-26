@@ -3,10 +3,10 @@ title: "A 27B coding model on one AMD card: 80 tok/s at 145K tokens of context"
 published: false
 description: "Five months of serving a dense 27B coding model on one 32 GB AMD Radeon AI PRO R9700: what made it fast, what lost, and why the fastest setup is the least faithful."
 tags: localllm, rocm, vllm, amd
-canonical_url: https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/
+canonical_url: https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/
 ---
 
-*Originally published at [https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/).*
+*Originally published at [https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/).*
 
 **In July I had 28 tok/s at 32K and did not know what a draft head was. Five months and six runtimes later: what made it fast, what lost, and why the fastest setup is the least faithful.**
 
@@ -36,7 +36,7 @@ There are three honest ways to put the start next to the end, and they give diff
 
 The first row includes what I learned along the way. The second is the pessimistic pairing: the depths do not overlap, and October is still faster at about 4.5 times the depth. Only the third row ran the same request shape on both sides, a cold 98K prompt and a 256-token reply, so only there is a whole-request time comparable; the two sides still differ in weights, engine, KV type and drafter.
 
-![Two line charts against prompt size from 0 to 150K tokens. Decode: July, Qwen3.6-27B on llama.cpp without a draft head, 29.8 tokens per second at 8K, 27.8 at 32K and 25.5 at 64K; with its draft head, 55.2 at 32K. September, Qwen3.8-27B on llama.cpp with its draft head, 67.4 at 8K, 57.4 at 20K, 49.5 at 40K and 35.4 at about 98K. October, Qwen3.8-27B MXFP4 on Sly vLLM with a drafter model, 100.2 at 10K, 73.9 at 50K, 93.9 at about 98K and 80.5 at 145K. Prefill: July 831 falling to 666 tokens per second, 717 with the draft head at 32K, September 890 falling to 637, October 3,236 falling to 2,125.](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/img/F1-2x.png)
+![Two line charts against prompt size from 0 to 150K tokens. Decode: July, Qwen3.6-27B on llama.cpp without a draft head, 29.8 tokens per second at 8K, 27.8 at 32K and 25.5 at 64K; with its draft head, 55.2 at 32K. September, Qwen3.8-27B on llama.cpp with its draft head, 67.4 at 8K, 57.4 at 20K, 49.5 at 40K and 35.4 at about 98K. October, Qwen3.8-27B MXFP4 on Sly vLLM with a drafter model, 100.2 at 10K, 73.9 at 50K, 93.9 at about 98K and 80.5 at 145K. Prefill: July 831 falling to 666 tokens per second, 717 with the draft head at 32K, September 890 falling to 637, October 3,236 falling to 2,125.](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/img/F1-2x.png)
 
 > **Figure 1.** Decode speed (top) and prompt-reading speed (bottom) against prompt size, July to October. The October line zigzags mostly because decode with a drafter follows how many drafted tokens the model accepts on each reply; depth also slows the drafter a little (about 27 steps per second at 10K, about 22 at 145K).
 
@@ -58,7 +58,7 @@ The first row matters most for agent work. An agent sends the same long prefix a
 
 The third row is the one to remember, because it keeps coming back in this story.
 
-![Paired horizontal bars for 32K and 64K tokens of context. Prefill with a 16-bit KV cache: 756 and 666 tokens per second. With an 8-bit KV cache: 667 and 539, which is 11.8 and 19.1 percent slower.](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/img/F3-2x.png)
+![Paired horizontal bars for 32K and 64K tokens of context. Prefill with a 16-bit KV cache: 756 and 666 tokens per second. With an 8-bit KV cache: 667 and 539, which is 11.8 and 19.1 percent slower.](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/img/F3-2x.png)
 
 > **Figure 2.** Prompt-reading speed with a 16-bit and an 8-bit KV cache in llama.cpp. The penalty grows with depth.
 
@@ -70,7 +70,7 @@ It did. In a coding test at about 133K tokens it kept working and decoded at 46 
 
 So I had a baseline that worked, a decode rate that fell with depth, and a memory picture I did not trust for unattended runs. From there the path forked:
 
-![Flowchart of the route from July to November. July, llama.cpp on Vulkan, leads with 'decode falls with depth' to September, three engines. From there 'slow past 32K' leads to hipfire and stock vLLM, dropped, and 'flat decode at depth' leads to vllm-radiance. vllm-radiance leads with 'flat, but only 44 tok/s' to October: Sly vLLM, MXFP4, drafter. Two arrows marked 'November: how faithful?' lead to 'MXFP4: fastest, furthest' and 'Radiance 4-bit: closest, slower'.](https://raw.githubusercontent.com/dp-craft/r9700/main/docs/articles/s4-0-27b-engine-journey-on-one-r9700/publish/img/M1.svg)
+![Flowchart of the route from July to November. July, llama.cpp on Vulkan, leads with 'decode falls with depth' to September, three engines. From there 'slow past 32K' leads to hipfire and stock vLLM, dropped, and 'flat decode at depth' leads to vllm-radiance. vllm-radiance leads with 'flat, but only 44 tok/s' to October: Sly vLLM, MXFP4, drafter. Two arrows marked 'November: how faithful?' lead to 'MXFP4: fastest, furthest' and 'Radiance 4-bit: closest, slower'.](https://raw.githubusercontent.com/pd-craft/r9700/main/docs/articles/s4-0-27b-engine-journey-on-one-r9700/publish/img/M1.svg)
 
 > **Figure 3.** The route from July to November. Each arrow carries the finding that forced the next step.
 
@@ -89,7 +89,7 @@ In September the next model generation arrived, Qwen3.8-27B, and I went looking 
 
 The exponent summarises a four-point fit; closer to zero is better. The decline is a step at 32,768 tokens (hipfire's dispatch ceiling), so read the exponent as a description of this range, not as a rate law. Each fit runs over four depths from 18K to 73K. Note the second row: the 8-bit KV penalty again, now as a steeper slope.
 
-![Four lines of prefill speed against conversation depth on log axes, 18K to 73K tokens. The two llama.cpp lines, each drawn between its two printed depths, sit highest and fall gently, the 8-bit KV line faster than the 16-bit one. The two hipfire lines start together at about half of llama.cpp's speed and separate after 18K: at its defaults hipfire falls steeply between 37K and 55K, with the two override settings it falls less.](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/img/F8-2x.png)
+![Four lines of prefill speed against conversation depth on log axes, 18K to 73K tokens. The two llama.cpp lines, each drawn between its two printed depths, sit highest and fall gently, the 8-bit KV line faster than the 16-bit one. The two hipfire lines start together at about half of llama.cpp's speed and separate after 18K: at its defaults hipfire falls steeply between 37K and 55K, with the two override settings it falls less.](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/img/F8-2x.png)
 
 > **Figure 4.** Prompt-reading speed of hipfire and llama.cpp against depth, from the September report's tables. Both hipfire lines start at about half of llama.cpp's speed and fall faster; at its defaults the fall is steepest in the middle of the range. The llama.cpp lines only join the two depths the report prints, so the table above carries their slopes.
 
@@ -101,7 +101,7 @@ It took me a while to see that all of these were one problem.
 
 This model has an unusual shape: attention heads of size 256, and 24 query heads sharing 4 key-value heads. Each fast path had been written and tested for another shape, or for another vendor's card, and each fell back to something slow:
 
-![Flowchart: Qwen3.8-27B, head size 256, 24 query heads on 4, feeds three fast paths. hipfire fast prefill, tested to 32,768 tokens, falls to an older kernel beyond. vLLM default attention, whose fast kernel needs head size 128, falls to a slow fallback kernel. vLLM Triton attention, tuned path only for Nvidia, gives slow prompt reading.](https://raw.githubusercontent.com/dp-craft/r9700/main/docs/articles/s4-0-27b-engine-journey-on-one-r9700/publish/img/M2.svg)
+![Flowchart: Qwen3.8-27B, head size 256, 24 query heads on 4, feeds three fast paths. hipfire fast prefill, tested to 32,768 tokens, falls to an older kernel beyond. vLLM default attention, whose fast kernel needs head size 128, falls to a slow fallback kernel. vLLM Triton attention, tuned path only for Nvidia, gives slow prompt reading.](https://raw.githubusercontent.com/pd-craft/r9700/main/docs/articles/s4-0-27b-engine-journey-on-one-r9700/publish/img/M2.svg)
 
 > **Figure 5.** One model shape, three fast paths that did not accept it. Both vLLM gates are read from the engines' source code; hipfire's gate is a 32,768-token ceiling certified on another head count.
 
@@ -115,7 +115,7 @@ The third candidate was `vllm-radiance` 0.9.3: vLLM with Radiance kernels, writt
 
 Had I stopped there, this article would end with llama.cpp. I had a rule by then to measure at least four depths, and the picture turned around.
 
-![Line chart of decode speed against prompt size on a log axis, 8K to about 98K tokens. llama.cpp: 67.4, 57.4, 49.5 and 35.4 tokens per second, a fitted exponent of minus 0.25 with R squared 0.96. The vllm-radiance build: 42.1, 43.4, 50.6 and 44.3, no trend (exponent 0.03, R squared 0.21). The lines cross near 38K.](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/img/F5-2x.png)
+![Line chart of decode speed against prompt size on a log axis, 8K to about 98K tokens. llama.cpp: 67.4, 57.4, 49.5 and 35.4 tokens per second, a fitted exponent of minus 0.25 with R squared 0.96. The vllm-radiance build: 42.1, 43.4, 50.6 and 44.3, no trend (exponent 0.03, R squared 0.21). The lines cross near 38K.](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/img/F5-2x.png)
 
 > **Figure 6.** Decode speed of llama.cpp (with its draft head) and of vllm-radiance from 8K to 98K tokens. llama.cpp falls steadily; vllm-radiance has no depth trend, and past about 38K it is the faster one.
 
@@ -137,7 +137,7 @@ Decode was the weak side: about half of September's llama.cpp, falling to 18 tok
 
 Then I added a drafter: a small second model that proposes the next 7 tokens, which the 27B checks in one step. On that first image it ran under the image's relaxed acceptance rule, which I come back to below. Figure 7 is the fair version, from the final image and weights of the end of October: stock acceptance, with and without the drafter.
 
-![Paired horizontal bars for three context depths. Decode without a drafter: 19.0, 19.5 and 19.1 tokens per second at 10K, 50K and 98K. With the drafter under stock acceptance: 100.2, 73.9 and 93.9, which is 5.3, 3.8 and 4.9 times faster.](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/img/F6-2x.png)
+![Paired horizontal bars for three context depths. Decode without a drafter: 19.0, 19.5 and 19.1 tokens per second at 10K, 50K and 98K. With the drafter under stock acceptance: 100.2, 73.9 and 93.9, which is 5.3, 3.8 and 4.9 times faster.](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/img/F6-2x.png)
 
 > **Figure 7.** Decode speed of the same image and weights with and without the drafter model, stock acceptance. The dots are the two requests behind each bar; the server without the drafter had a smaller window.
 
@@ -151,7 +151,7 @@ What an agent really produces is a conversation that grows turn by turn, and tha
 
 By the end of October I ran the final form: RedHat's MXFP4 build of the same model (`RedHatAI/Qwen3.8-27B-MXFP4`), a newer Sly image, stock acceptance and a 262K window.
 
-![Two line charts against prompt size on a log axis, 10K to 145K tokens. Prefill with the drafter: 3,236, 2,797, 2,416 and 2,125 tokens per second, a fitted exponent of minus 0.15 with R squared 0.92. Prefill with the built-in draft head: 2,964 falling to 2,017. Decode with the drafter: 100.2, 73.9, 93.9 and 80.5 tokens per second. Decode with the built-in draft head: 62.8, 73.7, 73.0 and 68.0.](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/img/F7-2x.png)
+![Two line charts against prompt size on a log axis, 10K to 145K tokens. Prefill with the drafter: 3,236, 2,797, 2,416 and 2,125 tokens per second, a fitted exponent of minus 0.15 with R squared 0.92. Prefill with the built-in draft head: 2,964 falling to 2,017. Decode with the drafter: 100.2, 73.9, 93.9 and 80.5 tokens per second. Decode with the built-in draft head: 62.8, 73.7, 73.0 and 68.0.](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/img/F7-2x.png)
 
 > **Figure 8.** The final setup from 10K to 145K tokens, with the separate drafter model and with the checkpoint's own draft head. Prompt reading falls slowly with depth; decode follows the drafter's acceptance, so it has no clean depth trend.
 
@@ -197,9 +197,9 @@ The review is a whole agent session with tool calls, measured as the median of t
 
 That depends on a number I only measured in November: how far each 4-bit format drifts from the 8-bit reference model. I compared next-token probabilities on 128 prompts, mostly code, as a KL divergence. Lower is closer:
 
-![Eleven runs, one dot each with its 95% interval, on a KL divergence axis. The Q8_0 repeat sits at 0.0018, UD-Q6_K at 0.0045, IQ4R-L-V4 on Radiance at 0.0079 and the two UD-Q4_K_XL runs at 0.0164 and 0.0172. The six MXFP4 runs, from two publishers on two engines, sit between 0.0562 and 0.0662, with intervals from 0.0389 to 0.0878.](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/img/F9-2x.png)
+![Eleven runs, one dot each with its 95% interval, on a KL divergence axis. The Q8_0 repeat sits at 0.0018, UD-Q6_K at 0.0045, IQ4R-L-V4 on Radiance at 0.0079 and the two UD-Q4_K_XL runs at 0.0164 and 0.0172. The six MXFP4 runs, from two publishers on two engines, sit between 0.0562 and 0.0662, with intervals from 0.0389 to 0.0878.](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/img/F9-2x.png)
 
-> **Figure 9.** How far each run's next-token probabilities sit from the 8-bit reference. The 6-bit Q6_K file is there for scale; the RedHat runs without a version ran on Sly 1.11, and "full head" keeps the output layer at full precision. Every MXFP4 interval sits clear of every GGUF and Radiance 4-bit interval. Top-token agreement per run is in an appendix of the [full article](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/).
+> **Figure 9.** How far each run's next-token probabilities sit from the 8-bit reference. The 6-bit Q6_K file is there for scale; the RedHat runs without a version ran on Sly 1.11, and "full head" keeps the output layer at full precision. Every MXFP4 interval sits clear of every GGUF and Radiance 4-bit interval. Top-token agreement per run is in an appendix of the [full article](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/).
 
 IQ4R-L-V4 is the native Radiance engine's own 4-bit format. Its file is the closest 4-bit model I have, and MXFP4 sits 7 to 8 times further out.
 
@@ -219,7 +219,7 @@ This applies to what I measured: one R9700 with a desktop on it, Qwen3.8-27B, on
 | The most faithful 4-bit model | IQ4R-L-V4 on native Radiance, drafter in the file | 74.5 | 1,867 | 0.0079 |
 | No containers | Q4 GGUF on llama.cpp Vulkan, draft head, 8-bit KV | 35.4 | 637 | 0.0164 |
 
-The three rows come from three different runs with different probes and builds; the appendices of the [full article](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) have each one in full. The first row's distance is for its drafter runs (Sly 1.11.0 and 1.8.1), not for the 1.9.1 speed run.
+The three rows come from three different runs with different probes and builds; the appendices of the [full article](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) have each one in full. The first row's distance is for its drafter runs (Sly 1.11.0 and 1.8.1), not for the 1.9.1 speed run.
 
 **Sly vLLM.** For the first row, these are the options that matter, with the ids I ran. I measured image 1.9.1. In a short November check, 1.14.1 read prompts 1 to 2% faster than 1.9.1, with about 2.3 GiB less VRAM while serving, and it is the one I run now; its decode at depth I have not measured.
 
@@ -290,7 +290,7 @@ I reserve the right to be wrong on the KV thread: only the July pair is a contro
 
 ## Reproduce
 
-The repository is [dp-craft/r9700](https://github.com/dp-craft/r9700). Each stage has a campaign folder with the request rows, and an appendix of the [full article](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) lists them with the launch configuration. The projects: [llama.cpp](https://github.com/ggml-org/llama.cpp), [Sly vLLM](https://github.com/slybase/vllm-sly-radiance), [native Radiance](https://codeberg.org/StillDeadcode/radiance); the models are on Hugging Face under the ids in the setup table.
+The repository is [pd-craft/r9700](https://github.com/pd-craft/r9700). Each stage has a campaign folder with the request rows, and an appendix of the [full article](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) lists them with the launch configuration. The projects: [llama.cpp](https://github.com/ggml-org/llama.cpp), [Sly vLLM](https://github.com/slybase/vllm-sly-radiance), [native Radiance](https://codeberg.org/StillDeadcode/radiance); the models are on Hugging Face under the ids in the setup table.
 
 The July server without my wrapper, on a Vulkan build of llama.cpp `b9950`:
 
@@ -324,4 +324,4 @@ I bought the card myself and have no affiliation with AMD, the llama.cpp, hipfir
 
 ---
 
-*© 2026 Peter Dajka (dp-craft). All rights reserved. Links and brief attributed quotes are permitted; reproducing, republishing, or commercial use without prior written permission is prohibited.*
+*© 2026 Peter Dajka (pd-craft). All rights reserved. Links and brief attributed quotes are permitted; reproducing, republishing, or commercial use without prior written permission is prohibited.*

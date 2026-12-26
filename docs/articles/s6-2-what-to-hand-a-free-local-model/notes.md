@@ -49,7 +49,7 @@ The old F2 (a chain of eight boxes for the three days) was cut; a four-row scope
 
 ## Defaults used for open owner decisions
 
-- Data access: the repository is linked as `github.com/dp-craft/r9700` (owner decision carried from version 1).
+- Data access: the repository is linked as `github.com/pd-craft/r9700` (owner decision carried from version 1).
 - Disclosure: a `## Disclosure` section at the bottom, stating that an LLM agent drafted from the owner's reports and the owner edited and owns the text.
 - Post image: the hero is a Mermaid diagram, so the post says "no image" until the publish step renders it.
 

@@ -49,13 +49,13 @@ flowchart TD
 
 The card is an AMD Radeon AI PRO R9700: RDNA4 architecture, `gfx1201`, 32 GB of VRAM, which the driver reports as 32,624 MiB. It sits in a desktop with a Ryzen 5 3600 and 31 GB of RAM, and it also drives my screen.
 
-So the desktop takes a slice of the card in every measurement. How big a slice, I have not published; what I have is the consequence. The speed probe of Ornith in my [article on the free local model](https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/) peaked at 32,511 MiB with 113 MiB of the card free, and my version notes mark that configuration as not safe to run beside the desktop.
+So the desktop takes a slice of the card in every measurement. How big a slice, I have not published; what I have is the consequence. The speed probe of Ornith in my [article on the free local model](https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/) peaked at 32,511 MiB with 113 MiB of the card free, and my version notes mark that configuration as not safe to run beside the desktop.
 
 The card is shared with more than the desktop. I run coding-agent sessions on the same workstation, and they call the local models through llama-swap, a switcher that starts a llama-server whenever any client asks for a model.
 
 Two of the incidents below are that: a server one of those sessions had started was holding memory while a measurement booted, and a campaign script launched from a session died when the session was closed. "Another session" in this article means one of my own agents.
 
-One hardware fact shapes most results. The card's matrix units handle 8-bit floating point (FP8, the E4M3 format) but have no 4-bit instructions. The fastest setup in my [27B engine article](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) runs 4-bit MXFP4 weights with 8-bit activations, so its matrix multiplies use the 8-bit units.
+One hardware fact shapes most results. The card's matrix units handle 8-bit floating point (FP8, the E4M3 format) but have no 4-bit instructions. The fastest setup in my [27B engine article](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) runs 4-bit MXFP4 weights with 8-bit activations, so its matrix multiplies use the 8-bit units.
 
 The software moves faster than the card. This is the state on the day I wrote this page, next to what the three other articles on this site ran on:
 
@@ -66,15 +66,15 @@ The software moves faster than the card. This is the state on the day I wrote th
 | Vulkan driver | Mesa RADV 26.2.6 | not printed | queried today |
 | llama.cpp on Vulkan | b11448, Vulkan SDK 1.4.363.0 | b9950 in July, b10909 in September, b11448 in November | the promoted build link |
 | llama.cpp on ROCm | a community-patched build, linked against ROCm 10.0 | a July build labelled b9950, the same label as one of the two in the naming story below, in the 27B article's dead end at about 8 tok/s; nothing since | the promoted build link |
-| Sly vLLM image | 1.14.1-rocm10.1, reports vLLM 0.34.0 | 1.9.1-rocm10.1 | [the pinned image file](https://github.com/dp-craft/r9700/blob/main/stack/serve/images.conf) |
-| Native Radiance | 2.3.0 | 1.16.0 | [the pinned image file](https://github.com/dp-craft/r9700/blob/main/stack/serve/images.conf) |
+| Sly vLLM image | 1.14.1-rocm10.1, reports vLLM 0.34.0 | 1.9.1-rocm10.1 | [the pinned image file](https://github.com/pd-craft/r9700/blob/main/stack/serve/images.conf) |
+| Native Radiance | 2.3.0 | 1.16.0 | [the pinned image file](https://github.com/pd-craft/r9700/blob/main/stack/serve/images.conf) |
 | Swap | a 4.7 GiB partition, active | none in the July reports; not recorded since | queried today |
 
 Two rows need a word. The Radiance jump is more than a version: the 2.x line refuses the 8-bit float KV cache the free-local-model article ran on and uses an integer one, and it takes a YAML config where the old one took flags. A rerun of that article on today's pin is a different cache, and the pin is untested with Ornith 1.5.
 
 The swap row is a gap of mine. My setup notes say to keep swap off for benchmark runs, the July reports record the box without it, and it was on when I checked today. The reports from September on do not record it, so I cannot say whether it was on during the October and November runs. It is one more thing the run metadata should carry.
 
-Each of the two container-based engines has one pinned version for every model, and [the version matrix](https://github.com/dp-craft/r9700/blob/main/docs/guides/vllm/versions.md) lists which combination produced which measured numbers.
+Each of the two container-based engines has one pinned version for every model, and [the version matrix](https://github.com/pd-craft/r9700/blob/main/docs/guides/vllm/versions.md) lists which combination produced which measured numbers.
 
 The models move as well. The current ones are Qwen3.8-27B, a dense model, served as 4-bit MXFP4 on vLLM and as a 4-bit GGUF file on llama.cpp; Qwen3.5-35B-A3B and Ornith-1.5-35B-A3B, two mixture-of-experts models; and Qwen3.6-35B-A3B on llama.cpp. Qwen3.6-27B and Qwen3.8-27B are different checkpoints, as are Ornith 1.0 and 1.5, and every article names the one it measured. Appendix B has the exact ids.
 
@@ -82,7 +82,7 @@ The models move as well. The current ones are Qwen3.8-27B, a dense model, served
 
 In September I wanted to know how long a context window vLLM could give Qwen3.8-27B with its built-in draft head on and four sequences in parallel. vLLM answers that question at boot. It sizes its KV cache from the memory it finds after loading the weights, and if the cache cannot hold one full window, it refuses to start.
 
-The first boot at a 114,688-token window refused. The cache got 4.35 GiB, room for 108,800 tokens, short of one window. That read like a finding: with the draft head on, this window does not fit. [My report on window budgets](https://github.com/dp-craft/r9700/blob/main/docs/findings/vllm/2026-09-12-1535-vllm-window-budgets-and-rocm-knobs.md) came close to saying so.
+The first boot at a 114,688-token window refused. The cache got 4.35 GiB, room for 108,800 tokens, short of one window. That read like a finding: with the draft head on, this window does not fit. [My report on window budgets](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-09-12-1535-vllm-window-budgets-and-rocm-knobs.md) came close to saying so.
 
 It was wrong because the card was not mine. A client in one of my agent sessions had asked llama-swap for a model, and the llama-server it started was holding memory.
 
@@ -90,7 +90,7 @@ Once it was gone, the same configuration on a clean card got 5.50 GiB for the ca
 
 The mechanism is ordinary. An engine that sizes itself from free memory turns somebody else's process into a smaller cache, and a smaller cache into a refusal that looks like a property of the model. llama-swap loads a model whenever any client asks for one, so a card can be taken while a run is in progress.
 
-The guard is a script that runs before every boot, [`gpu_exclusive.sh`](https://github.com/dp-craft/r9700/blob/main/stack/gpu/gpu_exclusive.sh). It asks llama-swap to unload its model, kills both processes of a hipfire server, waits up to a minute for the memory to come back, and refuses to continue if free VRAM is below a floor. When it refuses, it prints which process holds the card.
+The guard is a script that runs before every boot, [`gpu_exclusive.sh`](https://github.com/pd-craft/r9700/blob/main/stack/gpu/gpu_exclusive.sh). It asks llama-swap to unload its model, kills both processes of a hipfire server, waits up to a minute for the memory to come back, and refuses to continue if free VRAM is below a floor. When it refuses, it prints which process holds the card.
 
 ```bash
 stack/gpu/gpu_exclusive.sh 26000   # floor in MiB; prints the free VRAM, or ABORT and the holding processes
@@ -106,9 +106,9 @@ The campaign generator I use now adds two later checks. After each boot it compa
 
 ## One build carried three version names, so the machine now reports its own build
 
-In July I compared llama.cpp's ROCm and Vulkan builds on this card across three reports. Reading them again later, I found that one ROCm build directory on disk, `b9949-rocm`, is called `b1295` in [the first report](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-10-1810-rdna4-r9700-tuning-optimum.md) and `b9950` in the two that followed, [the sweep](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-11-1833-sweep-35b-rocm-vs-vulkan.md) and [the combination run](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-11-1844-campaign-combo35b.md). The first report even explained a prefill gap by a known regression in the build it named. Today I cannot tie that gap to a build with any confidence.
+In July I compared llama.cpp's ROCm and Vulkan builds on this card across three reports. Reading them again later, I found that one ROCm build directory on disk, `b9949-rocm`, is called `b1295` in [the first report](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-10-1810-rdna4-r9700-tuning-optimum.md) and `b9950` in the two that followed, [the sweep](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-11-1833-sweep-35b-rocm-vs-vulkan.md) and [the combination run](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-11-1844-campaign-combo35b.md). The first report even explained a prefill gap by a known regression in the build it named. Today I cannot tie that gap to a build with any confidence.
 
-The second sign came the same week. In the context-limit run of the 27B model, the build field that llama.cpp reports about itself came back empty, so [that report](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-12-0006-27b-maxctx-f16.md) names the build the campaign plan asked for, not one the server confirmed.
+The second sign came the same week. In the context-limit run of the 27B model, the build field that llama.cpp reports about itself came back empty, so [that report](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-12-0006-27b-maxctx-f16.md) names the build the campaign plan asked for, not one the server confirmed.
 
 The third was quieter. In October, after ROCm 10.1 became the active stack, I checked what the llama.cpp ROCm binaries on disk actually load, against what the system says:
 
@@ -119,13 +119,13 @@ The third was quieter. In October, after ROCm 10.1 became the active stack, I ch
 | the b10969 ROCm build, library path written at link time | 10.0 |
 | what both binaries load at run time | 10.0 |
 
-[The audit](https://github.com/dp-craft/r9700/blob/main/docs/findings/rocm-driver/2026-10-07-0749-rocm-10.1-vs-10.0-7.13.md) shows why. A binary's library search path (its RUNPATH) is written into it when it is linked, and both were linked in September, while 10.0 was active. Every measurement with those binaries since then is a ROCm 10.0 measurement, whatever the system reports. The promoted ROCm build is still linked that way, and the stack table above says so.
+[The audit](https://github.com/pd-craft/r9700/blob/main/docs/findings/rocm-driver/2026-10-07-0749-rocm-10.1-vs-10.0-7.13.md) shows why. A binary's library search path (its RUNPATH) is written into it when it is linked, and both were linked in September, while 10.0 was active. Every measurement with those binaries since then is a ROCm 10.0 measurement, whatever the system reports. The promoted ROCm build is still linked that way, and the stack table above says so.
 
 What I trusted each time was a label. A directory name, a release tag and the installed ROCm version are all written by people or scripts, and none of them is read from the binary that ran.
 
 So the guard reads the running thing. My llama.cpp launcher saves the server's own `/props` and the full command line with every run; the vLLM launcher saves the image digest and the model revision.
 
-The campaign generator refuses to start a measured cell until the weights are pinned by sha256 and the images by digest, and it writes the kernel, Mesa and ROCm versions into the run's metadata first. A new llama.cpp build is compared with the previous one by [a build check](https://github.com/dp-craft/r9700/tree/main/docs/findings/llamacpp/build-checks) before it is promoted. For a ROCm binary, two commands show what it will load:
+The campaign generator refuses to start a measured cell until the weights are pinned by sha256 and the images by digest, and it writes the kernel, Mesa and ROCm versions into the run's metadata first. A new llama.cpp build is compared with the previous one by [a build check](https://github.com/pd-craft/r9700/tree/main/docs/findings/llamacpp/build-checks) before it is promoted. For a ROCm binary, two commands show what it will load:
 
 ```bash
 readelf -d llama-server | grep RUNPATH          # written at link time
@@ -136,7 +136,7 @@ ldd llama-server | grep -E 'amdhip|rocblas'     # what it resolves today
 
 In September I tested hipfire, an engine with hand-written kernels for AMD cards, against llama.cpp on Vulkan: same card, same prompts, Qwen3.8-27B. On a short prompt with a long answer the two tied, within 1.3% on the whole request. Had I stopped there, hipfire would have looked like an equal.
 
-Then came the depth curve, from [the hipfire report](https://github.com/dp-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md):
+Then came the depth curve, from [the hipfire report](https://github.com/pd-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md):
 
 | Prompt reading, tok/s | at 18K tokens | at 73K tokens | fitted exponent | fit quality, R² |
 |---|---:|---:|---:|---:|
@@ -147,7 +147,7 @@ Then came the depth curve, from [the hipfire report](https://github.com/dp-craft
 
 > **Figure 2.** The same two curves, as the report prints them. hipfire's line has all four measured depths; the report prints llama.cpp at two of its four, so that line is a straight segment, and the exponents in the table come from the report's fits over all four.
 
-At 18K llama.cpp led by 1.9 times. At 73K it led by 7.4 times. Same card, same model, same prompts; only the depth moved. My [27B engine article](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) draws these curves with two more variants, and it explains the hipfire part: its fast prompt kernel stops at 32,768 tokens, so the fall is really a step, and the exponent only summarises this range.
+At 18K llama.cpp led by 1.9 times. At 73K it led by 7.4 times. Same card, same model, same prompts; only the depth moved. My [27B engine article](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) draws these curves with two more variants, and it explains the hipfire part: its fast prompt kernel stops at 32,768 tokens, so the fall is really a step, and the exponent only summarises this range.
 
 The values are medians of five runs, and the depth matters for the spread too. At 73K a repeat lands within about ±27%, against ±3% at the shallower depths, because only the 73K turn sustains load long enough for the card to throttle.
 
@@ -157,7 +157,7 @@ Why does one depth mislead so badly? Prompt reading slows with depth roughly as 
 
 The rule I wrote from this draws the line at 36K: a comparison taken at or below it understates a long-context gap of this kind. The figure is the rule's, not a measured crossover; the measured points are 18K and 73K.
 
-Where two curves cross, a shallow test picks the wrong engine outright. The same article shows that case: the first vLLM build lost decode to llama.cpp at 8K and was level by about 40K. [At about 98K](https://github.com/dp-craft/r9700/blob/main/docs/findings/vllm/2026-09-12-1535-vllm-window-budgets-and-rocm-knobs.md) it decoded about 25% faster. A test at 8K would have sent long agent sessions to the slower engine. The two setups also differed in KV cache type and window, so this shows the ranking flipping, not why.
+Where two curves cross, a shallow test picks the wrong engine outright. The same article shows that case: the first vLLM build lost decode to llama.cpp at 8K and was level by about 40K. [At about 98K](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-09-12-1535-vllm-window-budgets-and-rocm-knobs.md) it decoded about 25% faster. A test at 8K would have sent long agent sessions to the slower engine. The two setups also differed in KV cache type and window, so this shows the ranking flipping, not why.
 
 My report also projected both curves to 164K. Those values are derived from a fit over 18K to 73K and are labelled that way. A power law taken 2.2 times past its last point is an assumption, not a measurement.
 
@@ -171,7 +171,7 @@ The generator refuses a depth ladder shorter than four, and the figure tool refu
 
 ## A cache that kept one conversation failed for two agents, so I measure conversations that grow
 
-hipfire has a setting called `memory.prompt_cache_capacity`. I read it as a shared prefix cache, the kind that lets an agent re-send a long system prompt and history cheaply. [It is not](https://github.com/dp-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md). It caches the token ids of the model's own replies. Reuse of the KV cache is a separate mechanism that keeps exactly one conversation and reuses the longest common prefix with it.
+hipfire has a setting called `memory.prompt_cache_capacity`. I read it as a shared prefix cache, the kind that lets an agent re-send a long system prompt and history cheaply. [It is not](https://github.com/pd-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md). It caches the token ids of the model's own replies. Reuse of the KV cache is a separate mechanism that keeps exactly one conversation and reuses the longest common prefix with it.
 
 For one conversation that cache works, and the report checked it with the engine's own cache tracer. An appended turn reused all but 15 of its 15,611 tokens. It cost under 3 s, where a cold turn cost 33 to 35 s.
 
@@ -186,7 +186,7 @@ That is the shape agents really have. They do not send one big cold prompt. They
 | llama.cpp, July, Qwen3.6-27B | 42.7 | 3.1 | 13.7× |
 | vllm-radiance, September, Qwen3.8-27B | 43.9 | 2.5 | 17.4× |
 
-The two rows ran different models and prompts, so they are not a ranking of engines. The [serving-substrate report](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-13-0733-27b-serving-substrate.md) and the [vllm-radiance evaluation](https://github.com/dp-craft/r9700/blob/main/docs/findings/radiance/2026-09-12-1055-vllm-radiance-r9700-evaluation.md) hold the details.
+The two rows ran different models and prompts, so they are not a ranking of engines. The [serving-substrate report](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-13-0733-27b-serving-substrate.md) and the [vllm-radiance evaluation](https://github.com/pd-craft/r9700/blob/main/docs/findings/radiance/2026-09-12-1055-vllm-radiance-r9700-evaluation.md) hold the details.
 
 The probe I now run grows a conversation the way an agent does, about 15K new tokens per turn. On the October Sly image with Qwen3.8-27B, its ninth turn, at 131K tokens with 115,280 of them cached, waited 14.3 s for its first token.
 
@@ -212,7 +212,7 @@ Each rep starts a fresh conversation with a unique first turn, so a rep never hi
 
 In July I asked how deep Qwen3.6-27B could go on this card. I computed its KV cache from the model's dimensions as if every one of its blocks kept a cache: 260 KiB per token at 16 bits. That put the ceiling at 64K tokens with a 16-bit cache and 120K with an 8-bit one, and the run seemed to agree, because those were the largest windows that loaded.
 
-[The report](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-12-0006-27b-maxctx-f16.md) was corrected the same day. Qwen3.6-27B is a hybrid: only 16 of its 65 blocks are full attention. The rest are linear-attention blocks with a fixed-size state that does not grow with the context.
+[The report](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-12-0006-27b-maxctx-f16.md) was corrected the same day. Qwen3.6-27B is a hybrid: only 16 of its 65 blocks are full attention. The rest are linear-attention blocks with a fixed-size state that does not grow with the context.
 
 Only the 16 keep a cache per token, which comes to 64 KiB per token, a quarter of my assumption. By the same arithmetic the 16-bit limit moves to about 240K tokens; 64K and 120K were only the largest windows the run had tried.
 
@@ -220,7 +220,7 @@ The second mistake sat inside the correction. It said that a 200K window with a 
 
 The mechanism behind both: the per-token cache size depends on details a formula has to know, such as which layers keep a cache, how many heads they have and which cache type runs. The real footprint then adds compute buffers, driver staging memory and whatever else uses the card, my desktop included. A calculator can get the cache right and still get the card wrong.
 
-What a sample shows instead came two days later. In a coding test at about 133K tokens of context, I ran 14 configurations of two models and sampled memory throughout. [The report](https://github.com/dp-craft/r9700/blob/main/docs/findings/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b.md) found host memory in use in every one of them.
+What a sample shows instead came two days later. In a coding test at about 133K tokens of context, I ran 14 configurations of two models and sampled memory throughout. [The report](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b.md) found host memory in use in every one of them.
 
 ![Paired horizontal bars for six configurations. Peak VRAM, against the card's 31.9 GiB: 27B Q4_K_M with 16-bit KV 29.1 GiB; 27B UD-Q4_K_XL 16-bit 29.8; 27B Q5_K_M 16-bit 30.7; 27B Q5_K_M 8-bit KV 26.8; 27B Q6_K 8-bit 29.5; 35B-A3B UD-Q4_K_M 16-bit 26.4. Peak host memory (GTT): 1.8, 1.9, 2.8, 1.7, 1.7 and 1.5 GiB. Even the 35B, with the lowest VRAM peak, used 1.5 GiB of host memory.](img/F4.svg)
 
@@ -249,7 +249,7 @@ llama.cpp would have failed loudly in the same spot. It reserves its whole KV wi
 
 The second case was worse. On 7 of 19 boots without its draft model, hipfire hit a GPU memory fault on the first large request. The daemon did not exit. Ten minutes later its health endpoint still answered `{"status":"ok"}`, while the request hung until the process was killed.
 
-The endpoint never touches the GPU. Any supervisor that uses it as a liveness check, llama-swap's default included, keeps sending requests to a dead engine. My [27B engine article](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) tells the October case on the Sly image, a fault traced to one cleared address bit, with a health endpoint that also kept answering.
+The endpoint never touches the GPU. Any supervisor that uses it as a liveness check, llama-swap's default included, keeps sending requests to a dead engine. My [27B engine article](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) tells the October case on the Sly image, a fault traced to one cleared address bit, with a health endpoint that also kept answering.
 
 | Signal | What it said | What was happening |
 |---|---|---|
@@ -265,7 +265,7 @@ In October I started a campaign on Sly vLLM 1.6.0 with a 4-bit MXFP4 checkpoint 
 
 It mattered because I was counting GPU memory faults on that image at the time: the same symptom as the hipfire case above, an engine hung after a memory fault with its health endpoint answering. A stopped boot could easily have gone into the count as one more.
 
-[The report](https://github.com/dp-craft/r9700/blob/main/docs/findings/vllm/2026-10-22-1406-vllm-sly-mxfp4-dflash.md) found the cause. The agent session that had launched the campaign was being closed, and closing it killed the campaign script. The script's exit trap, written to clean up after itself, then ran the server's stop command. The run had been tied to the life of a session that was ending.
+[The report](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-10-22-1406-vllm-sly-mxfp4-dflash.md) found the cause. The agent session that had launched the campaign was being closed, and closing it killed the campaign script. The script's exit trap, written to clean up after itself, then ran the server's stop command. The run had been tied to the life of a session that was ending.
 
 The boot served no requests, so it was not counted as a faulted boot. Its log is kept under its own name, and the campaign was relaunched detached from any session and resumed from its markers. The tally across my two campaigns and a smoke boot on that image reads one fault in 57 requests over three serving boots, and the stopped boot is not in it.
 
@@ -277,15 +277,15 @@ The guard is in how rows get written. My prober writes a probe's rows once, when
 | vLLM boot at a 114,688-token window, September | measured on a shared card | quarantined, measured again on a clean card |
 | four local agent sessions, November | cut or timed out | excluded and named in the article's appendix |
 
-The last row is from my [article on the free local model](https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/), whose comparison leaves out the four cut sessions and the two cloud sessions paired with them.
+The last row is from my [article on the free local model](https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/), whose comparison leaves out the four cut sessions and the two cloud sessions paired with them.
 
 ## A guess was written as a cause, so every number says where it came from
 
 In July I tuned Qwen3.6-27B's sampling and thinking budget on hard agentic tasks. Three configurations had unlimited thinking and the draft head on, and differed only in two draft settings, `--spec-draft-p-min` and `--spec-draft-n-max`. Each of them had a runaway: one of 14 tasks thought until the 8,192-token cap and never answered. Every configuration with a capped budget had none.
 
-The first draft of [the report](https://github.com/dp-craft/r9700/blob/main/docs/findings/quality/2026-07-13-1138-27b-quality-tuning.md) explained it. Tuning the draft acceptance, it said, encourages longer speculative trajectories that spiral. It read like a finding. It was a guess that nobody had measured, written down as the cause.
+The first draft of [the report](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-07-13-1138-27b-quality-tuning.md) explained it. Tuning the draft acceptance, it said, encourages longer speculative trajectories that spiral. It read like a finding. It was a guess that nobody had measured, written down as the cause.
 
-Three days later [a targeted run](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-16-0927-mtp-sampler-tax.md) showed that both draft settings are live, but what they change is how many tokens the draft proposes per step, which shows up as speed. They have no path to how long the model reasons. The report was corrected in place that day: the fix is the cap.
+Three days later [a targeted run](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-16-0927-mtp-sampler-tax.md) showed that both draft settings are live, but what they change is how many tokens the draft proposes per step, which shows up as speed. They have no path to how long the model reasons. The report was corrected in place that day: the fix is the cap.
 
 A review in November narrowed it once more. Every configuration in that test was a single run, so an uncapped budget and an uncapped budget with the draft head on cannot be told apart. The one observation that points at the budget alone, an uncapped configuration with the draft head off that had no runaway, is itself one run, so the question stays open.
 
@@ -301,7 +301,7 @@ What I do about it is a word on every number. In my reports it is an upper-case 
 
 A cause is none of the three. Where I give one, the text says whose reading it is: mine, or the report's estimate.
 
-That vendor headline is a good example of why the third word exists. hipfire's 258 tok/s came from a synthetic prompt; on real prose its speculative decoding lost to plain decoding past 55K tokens, in [my measurement](https://github.com/dp-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md).
+That vendor headline is a good example of why the third word exists. hipfire's 258 tok/s came from a synthetic prompt; on real prose its speculative decoding lost to plain decoding past 55K tokens, in [my measurement](https://github.com/pd-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md).
 
 Each article keeps a ledger in its repository folder with the source of every number it prints. The figure tool recomputes every printed value from the committed rows and stops when one differs from the text. A correction is dated at the spot it corrects, and the old claim stays visible. To check a mean against its rows:
 
@@ -376,35 +376,35 @@ The setup table is the stack table in The box. The exact identifiers it abbrevia
 
 Every document this page is written from, in the public repository:
 
-- [`CLAUDE.md`](https://github.com/dp-craft/r9700/blob/main/CLAUDE.md): the hardware fixpoints, the iron rules 1, 2, 7 and 13 to 19, the current models.
-- [`stack/serve/images.conf`](https://github.com/dp-craft/r9700/blob/main/stack/serve/images.conf): the pinned Sly and Radiance images.
-- [`docs/guides/vllm/versions.md`](https://github.com/dp-craft/r9700/blob/main/docs/guides/vllm/versions.md): which engine, image and model produced which measured row; Sly 1.14.1 reports vLLM 0.34.0; Radiance 2.3.0 with an integer KV cache and a YAML config; the Ornith 1.5 run on Radiance 1.16.0 at 32,511 MiB peak, not desktop-safe.
-- [`stack/serve/vllm/UPGRADES.md`](https://github.com/dp-craft/r9700/blob/main/stack/serve/vllm/UPGRADES.md) and [`stack/serve/radiance/UPGRADES.md`](https://github.com/dp-craft/r9700/blob/main/stack/serve/radiance/UPGRADES.md): the promotions to Sly 1.14.1 and Radiance 2.3.0, and what is untested on them.
-- [`stack/gpu/gpu_exclusive.sh`](https://github.com/dp-craft/r9700/blob/main/stack/gpu/gpu_exclusive.sh): the free-card check, its default floor, the GET unload and the two-process kill.
-- [`stack/gpu/vram_sampler.py`](https://github.com/dp-craft/r9700/blob/main/stack/gpu/vram_sampler.py): the memory sampler.
-- [`bench/core/gen_campaign.py`](https://github.com/dp-craft/r9700/blob/main/bench/core/gen_campaign.py): the campaign generator: pins preflight, depth ladder of four or more, conversation cell, residency check, fault watcher, quarantine, drift check.
-- [`bench/core/capture_engine.py`](https://github.com/dp-craft/r9700/blob/main/bench/core/capture_engine.py): the prober and its conversation mode.
-- [`bench/core/gguf_kv.py`](https://github.com/dp-craft/r9700/blob/main/bench/core/gguf_kv.py): the hybrid-aware KV calculator, a planning bound only.
-- [`docs/findings/vllm/2026-09-12-1535-vllm-window-budgets-and-rocm-knobs.md`](https://github.com/dp-craft/r9700/blob/main/docs/findings/vllm/2026-09-12-1535-vllm-window-budgets-and-rocm-knobs.md): the refused boot on a shared card, its re-collection, the disabled sentinel and the open sentinel work (§2c, methodology note, §5); vLLM about 25% ahead on decode at about 98K after losing at 8K (summary, §2d).
-- [`docs/findings/llamacpp/2026-07-10-1810-rdna4-r9700-tuning-optimum.md`](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-10-1810-rdna4-r9700-tuning-optimum.md), [`docs/findings/llamacpp/2026-07-11-1833-sweep-35b-rocm-vs-vulkan.md`](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-11-1833-sweep-35b-rocm-vs-vulkan.md) and [`docs/findings/llamacpp/2026-07-11-1844-campaign-combo35b.md`](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-11-1844-campaign-combo35b.md): the ROCm build directory under two release numbers.
-- [`docs/articles/CANDIDATES.md`](https://github.com/dp-craft/r9700/blob/main/docs/articles/CANDIDATES.md): the errata entry that records the naming conflict.
-- [`docs/findings/llamacpp/2026-07-12-0006-27b-maxctx-f16.md`](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-12-0006-27b-maxctx-f16.md): the empty build field, the 260 against 64 KiB per token, the unsampled 29.0 GiB and its correction.
-- [`docs/findings/rocm-driver/2026-10-07-0749-rocm-10.1-vs-10.0-7.13.md`](https://github.com/dp-craft/r9700/blob/main/docs/findings/rocm-driver/2026-10-07-0749-rocm-10.1-vs-10.0-7.13.md): ROCm 10.1 active, the llama.cpp ROCm binaries resolving 10.0.
-- [`docs/findings/llamacpp/build-checks/`](https://github.com/dp-craft/r9700/tree/main/docs/findings/llamacpp/build-checks): the build checks before a promotion.
-- [`docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md`](https://github.com/dp-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md): the depth tables, fits and the ±27% repeatability note (§3.1, §3.2), the run-to-run decode spread (§4.3), the cache that keeps one conversation (§3.6) and its tracer check (§9b), the fault with a healthy endpoint (§4.1), the paging under contention (§5.3), the vendor headline (§10), the tie at shallow depth (§9b).
-- [`campaigns/investigation/2026-09-10-0100-hipfire-engine-evaluation/`](https://github.com/dp-craft/r9700/tree/main/campaigns/investigation/2026-09-10-0100-hipfire-engine-evaluation): the campaign behind the hipfire report.
-- [`docs/findings/llamacpp/2026-07-13-0733-27b-serving-substrate.md`](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-13-0733-27b-serving-substrate.md): the 42.7 against 3.1 s warm-prefix result; the ROCm build's 8 tok/s dead end.
-- [`docs/findings/radiance/2026-09-12-1055-vllm-radiance-r9700-evaluation.md`](https://github.com/dp-craft/r9700/blob/main/docs/findings/radiance/2026-09-12-1055-vllm-radiance-r9700-evaluation.md): the 43.9 against 2.5 s warm-prefix result (finding 17).
-- [`docs/findings/vllm/2026-10-22-1406-vllm-sly-mxfp4-dflash.md`](https://github.com/dp-craft/r9700/blob/main/docs/findings/vllm/2026-10-22-1406-vllm-sly-mxfp4-dflash.md) and [`campaigns/perf/2026-10-22-1406-vllm-sly-mxfp4-dflash/`](https://github.com/dp-craft/r9700/tree/main/campaigns/perf/2026-10-22-1406-vllm-sly-mxfp4-dflash): the growing conversation and Figure 3, the aborted boot, the fault tally.
-- [`docs/findings/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b.md`](https://github.com/dp-craft/r9700/blob/main/docs/findings/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b.md), [`campaigns/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b/results/summary.md`](https://github.com/dp-craft/r9700/blob/main/campaigns/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b/results/summary.md) and [`results/vram.jsonl`](https://github.com/dp-craft/r9700/blob/main/campaigns/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b/results/vram.jsonl): the sampled host memory in every configuration and Figure 4 (§Health; the digest's per-cell table; the earlier boots).
-- [`docs/findings/quality/2026-07-13-1138-27b-quality-tuning.md`](https://github.com/dp-craft/r9700/blob/main/docs/findings/quality/2026-07-13-1138-27b-quality-tuning.md): the runaway explained by a guess, and its two corrections.
-- [`docs/findings/llamacpp/2026-07-16-0927-mtp-sampler-tax.md`](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-16-0927-mtp-sampler-tax.md) and [`campaigns/perf/2026-07-16-0927-mtp-sampler-tax/`](https://github.com/dp-craft/r9700/tree/main/campaigns/perf/2026-07-16-0927-mtp-sampler-tax): the run that showed what the draft settings do.
-- [`docs/articles.py`](https://github.com/dp-craft/r9700/blob/main/docs/articles.py) and [`bench/core/figures.py`](https://github.com/dp-craft/r9700/blob/main/bench/core/figures.py): the number checks and the figure tool.
-- The three other articles on this site: [the 27B engine journey](https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/), [one vLLM flag](https://dp-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/), [what to hand a free local model](https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/).
+- [`CLAUDE.md`](https://github.com/pd-craft/r9700/blob/main/CLAUDE.md): the hardware fixpoints, the iron rules 1, 2, 7 and 13 to 19, the current models.
+- [`stack/serve/images.conf`](https://github.com/pd-craft/r9700/blob/main/stack/serve/images.conf): the pinned Sly and Radiance images.
+- [`docs/guides/vllm/versions.md`](https://github.com/pd-craft/r9700/blob/main/docs/guides/vllm/versions.md): which engine, image and model produced which measured row; Sly 1.14.1 reports vLLM 0.34.0; Radiance 2.3.0 with an integer KV cache and a YAML config; the Ornith 1.5 run on Radiance 1.16.0 at 32,511 MiB peak, not desktop-safe.
+- [`stack/serve/vllm/UPGRADES.md`](https://github.com/pd-craft/r9700/blob/main/stack/serve/vllm/UPGRADES.md) and [`stack/serve/radiance/UPGRADES.md`](https://github.com/pd-craft/r9700/blob/main/stack/serve/radiance/UPGRADES.md): the promotions to Sly 1.14.1 and Radiance 2.3.0, and what is untested on them.
+- [`stack/gpu/gpu_exclusive.sh`](https://github.com/pd-craft/r9700/blob/main/stack/gpu/gpu_exclusive.sh): the free-card check, its default floor, the GET unload and the two-process kill.
+- [`stack/gpu/vram_sampler.py`](https://github.com/pd-craft/r9700/blob/main/stack/gpu/vram_sampler.py): the memory sampler.
+- [`bench/core/gen_campaign.py`](https://github.com/pd-craft/r9700/blob/main/bench/core/gen_campaign.py): the campaign generator: pins preflight, depth ladder of four or more, conversation cell, residency check, fault watcher, quarantine, drift check.
+- [`bench/core/capture_engine.py`](https://github.com/pd-craft/r9700/blob/main/bench/core/capture_engine.py): the prober and its conversation mode.
+- [`bench/core/gguf_kv.py`](https://github.com/pd-craft/r9700/blob/main/bench/core/gguf_kv.py): the hybrid-aware KV calculator, a planning bound only.
+- [`docs/findings/vllm/2026-09-12-1535-vllm-window-budgets-and-rocm-knobs.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-09-12-1535-vllm-window-budgets-and-rocm-knobs.md): the refused boot on a shared card, its re-collection, the disabled sentinel and the open sentinel work (§2c, methodology note, §5); vLLM about 25% ahead on decode at about 98K after losing at 8K (summary, §2d).
+- [`docs/findings/llamacpp/2026-07-10-1810-rdna4-r9700-tuning-optimum.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-10-1810-rdna4-r9700-tuning-optimum.md), [`docs/findings/llamacpp/2026-07-11-1833-sweep-35b-rocm-vs-vulkan.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-11-1833-sweep-35b-rocm-vs-vulkan.md) and [`docs/findings/llamacpp/2026-07-11-1844-campaign-combo35b.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-11-1844-campaign-combo35b.md): the ROCm build directory under two release numbers.
+- [`docs/articles/CANDIDATES.md`](https://github.com/pd-craft/r9700/blob/main/docs/articles/CANDIDATES.md): the errata entry that records the naming conflict.
+- [`docs/findings/llamacpp/2026-07-12-0006-27b-maxctx-f16.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-12-0006-27b-maxctx-f16.md): the empty build field, the 260 against 64 KiB per token, the unsampled 29.0 GiB and its correction.
+- [`docs/findings/rocm-driver/2026-10-07-0749-rocm-10.1-vs-10.0-7.13.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/rocm-driver/2026-10-07-0749-rocm-10.1-vs-10.0-7.13.md): ROCm 10.1 active, the llama.cpp ROCm binaries resolving 10.0.
+- [`docs/findings/llamacpp/build-checks/`](https://github.com/pd-craft/r9700/tree/main/docs/findings/llamacpp/build-checks): the build checks before a promotion.
+- [`docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md): the depth tables, fits and the ±27% repeatability note (§3.1, §3.2), the run-to-run decode spread (§4.3), the cache that keeps one conversation (§3.6) and its tracer check (§9b), the fault with a healthy endpoint (§4.1), the paging under contention (§5.3), the vendor headline (§10), the tie at shallow depth (§9b).
+- [`campaigns/investigation/2026-09-10-0100-hipfire-engine-evaluation/`](https://github.com/pd-craft/r9700/tree/main/campaigns/investigation/2026-09-10-0100-hipfire-engine-evaluation): the campaign behind the hipfire report.
+- [`docs/findings/llamacpp/2026-07-13-0733-27b-serving-substrate.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-13-0733-27b-serving-substrate.md): the 42.7 against 3.1 s warm-prefix result; the ROCm build's 8 tok/s dead end.
+- [`docs/findings/radiance/2026-09-12-1055-vllm-radiance-r9700-evaluation.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/radiance/2026-09-12-1055-vllm-radiance-r9700-evaluation.md): the 43.9 against 2.5 s warm-prefix result (finding 17).
+- [`docs/findings/vllm/2026-10-22-1406-vllm-sly-mxfp4-dflash.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-10-22-1406-vllm-sly-mxfp4-dflash.md) and [`campaigns/perf/2026-10-22-1406-vllm-sly-mxfp4-dflash/`](https://github.com/pd-craft/r9700/tree/main/campaigns/perf/2026-10-22-1406-vllm-sly-mxfp4-dflash): the growing conversation and Figure 3, the aborted boot, the fault tally.
+- [`docs/findings/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b.md), [`campaigns/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b/results/summary.md`](https://github.com/pd-craft/r9700/blob/main/campaigns/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b/results/summary.md) and [`results/vram.jsonl`](https://github.com/pd-craft/r9700/blob/main/campaigns/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b/results/vram.jsonl): the sampled host memory in every configuration and Figure 4 (§Health; the digest's per-cell table; the earlier boots).
+- [`docs/findings/quality/2026-07-13-1138-27b-quality-tuning.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-07-13-1138-27b-quality-tuning.md): the runaway explained by a guess, and its two corrections.
+- [`docs/findings/llamacpp/2026-07-16-0927-mtp-sampler-tax.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-16-0927-mtp-sampler-tax.md) and [`campaigns/perf/2026-07-16-0927-mtp-sampler-tax/`](https://github.com/pd-craft/r9700/tree/main/campaigns/perf/2026-07-16-0927-mtp-sampler-tax): the run that showed what the draft settings do.
+- [`docs/articles.py`](https://github.com/pd-craft/r9700/blob/main/docs/articles.py) and [`bench/core/figures.py`](https://github.com/pd-craft/r9700/blob/main/bench/core/figures.py): the number checks and the figure tool.
+- The three other articles on this site: [the 27B engine journey](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/), [one vLLM flag](https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/), [what to hand a free local model](https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/).
 
 ## Reproduce
 
-The repository is [dp-craft/r9700](https://github.com/dp-craft/r9700). The rules live in [`CLAUDE.md`](https://github.com/dp-craft/r9700/blob/main/CLAUDE.md) under "Iron rules". The three data figures rebuild from committed files:
+The repository is [pd-craft/r9700](https://github.com/pd-craft/r9700). The rules live in [`CLAUDE.md`](https://github.com/pd-craft/r9700/blob/main/CLAUDE.md) under "Iron rules". The three data figures rebuild from committed files:
 
 ```bash
 python3 bench/core/figures.py check  --spec docs/articles/s1-1-rules-behind-every-r9700-number/figures.json
@@ -419,15 +419,15 @@ The repository numbers its rules; this page orders them by the life of a measure
 
 | Here | Repository rule | Incident | Report |
 |---|---|---|---|
-| The card is free | 14 | 2026-09-12: a 114,688-token window refused while another session's llama-server held memory | [window budgets](https://github.com/dp-craft/r9700/blob/main/docs/findings/vllm/2026-09-12-1535-vllm-window-budgets-and-rocm-knobs.md), methodology note |
-| The build is read from the machine | 2 | 2026-07-10 and 2026-07-11: one ROCm build directory under two release numbers; 2026-07-12: empty build field | [tuning optimum](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-10-1810-rdna4-r9700-tuning-optimum.md); [sweep](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-11-1833-sweep-35b-rocm-vs-vulkan.md); [combination](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-11-1844-campaign-combo35b.md); [context limit](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-12-0006-27b-maxctx-f16.md) |
-| The build is read from the machine | 2 | 2026-10-07: ROCm 10.1 active, llama.cpp ROCm binaries load ROCm 10.0 | [ROCm 10.1 audit](https://github.com/dp-craft/r9700/blob/main/docs/findings/rocm-driver/2026-10-07-0749-rocm-10.1-vs-10.0-7.13.md) |
-| Curves, not points | 16 | 2026-09-10: llama.cpp's lead over hipfire 1.9 times at 18K, 7.4 times at 73K | [hipfire](https://github.com/dp-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md), §3.2 |
-| Conversations that grow | 17 | 2026-09-10: a 400-character follow-up as slow as a cold first turn with two agents | [hipfire](https://github.com/dp-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md), §3.6 |
-| Memory is sampled | 7 | 2026-07-12: 260 KiB per token assumed, 64 in fact; 29.0 GiB printed without a sample | [context limit](https://github.com/dp-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-12-0006-27b-maxctx-f16.md), banner |
-| Silent failures are looked for | 15 | 2026-09-10: paging with no log line; 7 of 19 boots faulted with health ok | [hipfire](https://github.com/dp-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md), §5.3 and §4.1 |
-| Interrupted runs stay out | 18 | 2026-10-22: a boot stopped when the session that launched it was torn down | [Sly MXFP4 drafter](https://github.com/dp-craft/r9700/blob/main/docs/findings/vllm/2026-10-22-1406-vllm-sly-mxfp4-dflash.md), failed rows |
-| Every number has a source word | 1 | 2026-07-13: a runaway blamed on draft tuning by a guess; corrected 2026-07-16 and 2026-11-23 | [quality tuning](https://github.com/dp-craft/r9700/blob/main/docs/findings/quality/2026-07-13-1138-27b-quality-tuning.md), finding 3 |
+| The card is free | 14 | 2026-09-12: a 114,688-token window refused while another session's llama-server held memory | [window budgets](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-09-12-1535-vllm-window-budgets-and-rocm-knobs.md), methodology note |
+| The build is read from the machine | 2 | 2026-07-10 and 2026-07-11: one ROCm build directory under two release numbers; 2026-07-12: empty build field | [tuning optimum](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-10-1810-rdna4-r9700-tuning-optimum.md); [sweep](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-11-1833-sweep-35b-rocm-vs-vulkan.md); [combination](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-11-1844-campaign-combo35b.md); [context limit](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-12-0006-27b-maxctx-f16.md) |
+| The build is read from the machine | 2 | 2026-10-07: ROCm 10.1 active, llama.cpp ROCm binaries load ROCm 10.0 | [ROCm 10.1 audit](https://github.com/pd-craft/r9700/blob/main/docs/findings/rocm-driver/2026-10-07-0749-rocm-10.1-vs-10.0-7.13.md) |
+| Curves, not points | 16 | 2026-09-10: llama.cpp's lead over hipfire 1.9 times at 18K, 7.4 times at 73K | [hipfire](https://github.com/pd-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md), §3.2 |
+| Conversations that grow | 17 | 2026-09-10: a 400-character follow-up as slow as a cold first turn with two agents | [hipfire](https://github.com/pd-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md), §3.6 |
+| Memory is sampled | 7 | 2026-07-12: 260 KiB per token assumed, 64 in fact; 29.0 GiB printed without a sample | [context limit](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-12-0006-27b-maxctx-f16.md), banner |
+| Silent failures are looked for | 15 | 2026-09-10: paging with no log line; 7 of 19 boots faulted with health ok | [hipfire](https://github.com/pd-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md), §5.3 and §4.1 |
+| Interrupted runs stay out | 18 | 2026-10-22: a boot stopped when the session that launched it was torn down | [Sly MXFP4 drafter](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-10-22-1406-vllm-sly-mxfp4-dflash.md), failed rows |
+| Every number has a source word | 1 | 2026-07-13: a runaway blamed on draft tuning by a guess; corrected 2026-07-16 and 2026-11-23 | [quality tuning](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-07-13-1138-27b-quality-tuning.md), finding 3 |
 
 Two repository rules have no incident in the reports above. Rule 13 is a capacity bound for this card: a Q5_K_M model with a 16-bit cache fits up to about 140K tokens of window, a pessimistic bound, and the July coding test ran one at 163,840 with the host-memory use described above and no margin. Rule 19 keeps temporary results in the project's own ignored folders instead of the machine's `/tmp`, which a restart clears.
 

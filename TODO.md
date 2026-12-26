@@ -17,9 +17,9 @@ Deferred items with a blocking precondition. Owner decisions live in
       fixture on port 19995 (the radiance starters now let the settings file's port win), and it was not run (it uses
       real docker and the real settings file). It never targets port 8000.
 
-## stack repo (github.com/dp-craft/stack — pushed 2026-11-07, commit 4a750a1)
+## stack repo (github.com/pd-craft/stack — pushed 2026-11-07, commit 4a750a1)
 
-- [x] Write the stack repo's `README.md` — done 2026-11-07: `stack/README.md` (231 lines; overview, layout, quick start, current status, links to the three dir readmes + back to `dp-craft/r9700`), commit `4a750a1`. Facts verified by the main session against repo sources; one error (templates symlink) fixed before commit
+- [x] Write the stack repo's `README.md` — done 2026-11-07: `stack/README.md` (231 lines; overview, layout, quick start, current status, links to the three dir readmes + back to `pd-craft/r9700`), commit `4a750a1`. Facts verified by the main session against repo sources; one error (templates symlink) fixed before commit
 
 ## Re-review subagent work — operating mode (from 2026-11-08)
 

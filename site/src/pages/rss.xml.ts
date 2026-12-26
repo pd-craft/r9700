@@ -7,7 +7,7 @@ export async function GET(context: APIContext) {
   return rss({
     title: 'R9700 Local LLM Benchmarks',
     description: 'Measurement-backed local LLM inference benchmarks on AMD Radeon AI PRO R9700 (RDNA4, 32 GB).',
-    site: context.site ?? 'https://dp-craft.github.io/r9700/',
+    site: context.site ?? 'https://pd-craft.github.io/r9700/',
     items: articles.map((entry) => ({
       title: entry.data.title,
       description: entry.data.description,

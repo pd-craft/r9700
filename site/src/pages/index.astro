@@ -13,12 +13,12 @@ const articles = (await getCollection('articles')).sort((a, b) =>
     <p style="color: var(--ink2); font-size: 1.05rem;">
       Measurement-backed engineering reports on serving 27B–35B coding and reasoning models on a single 32 GB RDNA4 GPU
       (gfx1201) across llama.cpp, vLLM, and native Radiance. Every printed number is traced to committed benchmark rows in
-      <a href="https://github.com/dp-craft/r9700" rel="noopener">dp-craft/r9700</a>.
+      <a href="https://github.com/pd-craft/r9700" rel="noopener">pd-craft/r9700</a>.
     </p>
     <blockquote style="margin-top: 1.25rem;">
       <p><strong>The R9700 serving journey (July → November 2026):</strong></p>
       <ul style="margin-bottom: 0;">
-        <li><strong>July (<code>llama.cpp</code> Vulkan):</strong> 27B dense Q4_K_M reached 55.2 tok/s at 32k with same-file MTP (2.0× over 27.8 tok/s), and warm prefix reuse cut 32k TTFT 13.7× (42.66 → 3.12 s). <a href="https://github.com/dp-craft/r9700/tree/main/docs/articles" rel="noopener">Early July archive →</a></li>
+        <li><strong>July (<code>llama.cpp</code> Vulkan):</strong> 27B dense Q4_K_M reached 55.2 tok/s at 32k with same-file MTP (2.0× over 27.8 tok/s), and warm prefix reuse cut 32k TTFT 13.7× (42.66 → 3.12 s). <a href="https://github.com/pd-craft/r9700/tree/main/docs/articles" rel="noopener">Early July archive →</a></li>
         <li><strong>September (<code>hipfire</code> &amp; early <code>vLLM</code>):</strong> <code>hipfire</code> hit fast short decode but collapsed on long prefill; early <code>vllm-radiance</code> proved flat decode scaling to 98k.</li>
         <li><strong>October (<code>Sly vLLM</code> + <code>ROCm 10.1</code>):</strong> MXFP4 W4A8 + fp8 KV + DFlash2 enabled 170k–262k windows once <code>HIP_FORCE_DEV_KERNARG=0</code> cleared a GPU memory-fault bug.</li>
         <li><strong>November (MoE &amp; Radiance):</strong> One vLLM flag lifted 35B-A3B MXFP4 from 16.6 to 110.2 tok/s at 10k, while native Radiance 1.16.0 reached 219.8 tok/s on Ornith 1.5 w4a8.</li>

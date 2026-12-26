@@ -13,7 +13,7 @@ Two things I did not expect. The model's effort setting is connected to nothing.
 
 The caveat: most of this is one run per setting on my own reports. So I trust the direction, not the decimals, and the article says where the gap closed on a second grading pass.
 
-The routing rule, the figures and the commands: https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/
+The routing rule, the figures and the commands: https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/
 
 #LocalLLM #ClaudeCode
 

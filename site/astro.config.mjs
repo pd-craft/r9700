@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://dp-craft.github.io',
+  site: 'https://pd-craft.github.io',
   base: '/r9700',
   trailingSlash: 'always',
   markdown: {

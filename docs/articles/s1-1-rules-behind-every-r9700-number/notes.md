@@ -87,7 +87,7 @@ paragraph stay within the readability gate and full tables sit in the appendix.
 
 - Owner release 2026-12-10: S3.0 is decided; the July articles are a corrected archive, never published. Not mentioned
   in the story at all (the story does not need them).
-- Repository public (https://github.com/dp-craft/r9700): links go to GitHub `blob/main` / `tree/main`.
+- Repository public (https://github.com/pd-craft/r9700): links go to GitHub `blob/main` / `tree/main`.
 - Disclosure: plan §2.8 elements, truthfully stating that an LLM agent drafted from the owner's reports and the owner
   edits and owns the text.
 - Post image: F3 feed variant (1080x1080); the owner may choose "no image".

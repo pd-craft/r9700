@@ -63,4 +63,4 @@ KL divergence against the Q8_0 GGUF of Qwen3.8-27B on llama.cpp, 128 prompts, no
 
 Single requests, two per depth, so a pair can differ by a fifth with a drafter; the probe is one code-review task; nothing measured past 145K in the 262,000 window; one sequence at a time.
 
-Full write-up with every request row: https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/ · data and launch profiles: https://github.com/dp-craft/r9700
+Full write-up with every request row: https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/ · data and launch profiles: https://github.com/pd-craft/r9700

@@ -125,7 +125,7 @@ the November version checks at capped clocks (D); the fault ladder (D); glossary
   `stack/serve/27b.conf`); Appendix B says so in one sentence.
 - **Disclosure and data access.** The S5.4 wording, plus "the repository is not public yet" (carried from version 2).
 - **Post link.** `<ARTICLE-LINK>` as the agent file asks; version 2 had
-  `https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/`.
+  `https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/`.
 - **Post numbers.** Two numbers with their conditions (80 tok/s at 145K, 28 tok/s at 32K); the setup line carries no
   number.
 
@@ -150,7 +150,7 @@ the November version checks at capped clocks (D); the fault ladder (D); glossary
   real-review decode rate, and the Radiance and llama.cpp details in "What to run". See "Cut candidates".
 - OWNER: Sly 1.15.1 is wired in the uncommitted work tree for the RedHat starter (2026-11-28) with no 27B
   measurement; the article does not mention it. Version 2 said "skip 1.15.1", which no measurement supports.
-- OWNER: the repository link (`https://github.com/dp-craft/r9700`) and "not public yet" need your decision before
+- OWNER: the repository link (`https://github.com/pd-craft/r9700`) and "not public yet" need your decision before
   publishing.
 
 ## Could not verify, or verified only in the first pass

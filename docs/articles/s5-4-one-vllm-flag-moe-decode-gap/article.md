@@ -239,7 +239,7 @@ The flag also changed how much context memory the server could reserve at boot: 
 
 ## Reproduce
 
-The repository is [dp-craft/r9700](https://github.com/dp-craft/r9700). The campaign [`campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly`](https://github.com/dp-craft/r9700/tree/main/campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly) holds the request rows of every run named here, under `results/2026-11-04-1557-35b-perf-10k-50k-100k/` (the five vLLM runs) and `results/2026-11-04-1730-ornith15-w4a8-radiance/` (Ornith). Appendix A prints every request of the three runs the story quotes, and Appendix B the exact commands and flags.
+The repository is [pd-craft/r9700](https://github.com/pd-craft/r9700). The campaign [`campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly`](https://github.com/pd-craft/r9700/tree/main/campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly) holds the request rows of every run named here, under `results/2026-11-04-1557-35b-perf-10k-50k-100k/` (the five vLLM runs) and `results/2026-11-04-1730-ornith15-w4a8-radiance/` (Ornith). Appendix A prints every request of the three runs the story quotes, and Appendix B the exact commands and flags.
 
 ## Appendix A: every request
 

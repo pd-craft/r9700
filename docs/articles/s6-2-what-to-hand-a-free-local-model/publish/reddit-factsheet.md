@@ -4,7 +4,7 @@ r/LocalLLaMA does not accept posts that are completely or mainly written by an L
 own words; use this file only to copy the tables and to check numbers. If you ask for a light grammar polish of your
 own draft, say so in the post.
 
-Canonical article: https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/
+Canonical article: https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/
 
 ## 1. Paste-ready setup and tables
 

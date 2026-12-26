@@ -35,4 +35,4 @@ No coding-task comparison across formats yet. Single requests, two or three per 
 Setup: vllm-sly-radiance:1.9.1-rocm10.1, RedHatAI/Qwen3.8-27B-MXFP4, DFlash2 drafter with 7 draft tokens, fp8 KV, RADIANCE_CACTUS_DELTA=0, 210 W cap.
 
 Every request row, the launch config and what I got wrong:
-https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/
+https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/

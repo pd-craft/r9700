@@ -38,4 +38,4 @@ Using 'EMULATION' Mxfp4 MoE backend
 If it is there, try the flag and compare outputs on your own prompts. vLLM 0.32.0 in the Sly 1.9.1 image, 210 W cap.
 
 Every request, the commands and the two things I got wrong:
-https://dp-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/
+https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/

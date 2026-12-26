@@ -308,7 +308,7 @@ I reserve the right to be wrong on the KV thread: only the July pair is a contro
 
 ## Reproduce
 
-The repository is [dp-craft/r9700](https://github.com/dp-craft/r9700). Each stage has a campaign folder with the request rows, and Appendix B lists them with the launch configuration. The projects: [llama.cpp](https://github.com/ggml-org/llama.cpp), [Sly vLLM](https://github.com/slybase/vllm-sly-radiance), [native Radiance](https://codeberg.org/StillDeadcode/radiance); the models are on Hugging Face under the ids in the setup table.
+The repository is [pd-craft/r9700](https://github.com/pd-craft/r9700). Each stage has a campaign folder with the request rows, and Appendix B lists them with the launch configuration. The projects: [llama.cpp](https://github.com/ggml-org/llama.cpp), [Sly vLLM](https://github.com/slybase/vllm-sly-radiance), [native Radiance](https://codeberg.org/StillDeadcode/radiance); the models are on Hugging Face under the ids in the setup table.
 
 The July server without my wrapper, on a Vulkan build of llama.cpp `b9950`:
 
@@ -457,7 +457,7 @@ hipfire config set developer.flash_prefill_min_ctx 1000000
 
 Each run was scored against the Q8_0 GGUF of Qwen3.8-27B on llama.cpp: 128 prompts with 32 scored positions each, the reference's own continuation forced on every run, KL divergence in nats per token. Of the prompts, 90 are TypeScript or Python source, the rest English reports and coding chat turns.
 
-The campaign's own chart of all fifteen runs, with 95% bands and top-token disagreement, is [`kld-scorecard.svg` in the repository](https://github.com/dp-craft/r9700/blob/main/campaigns/perf/2026-11-09-1825-27b-arms-kld/results/kld-final/charts/kld-scorecard.svg); Figure 9 in the story draws the same distances.
+The campaign's own chart of all fifteen runs, with 95% bands and top-token disagreement, is [`kld-scorecard.svg` in the repository](https://github.com/pd-craft/r9700/blob/main/campaigns/perf/2026-11-09-1825-27b-arms-kld/results/kld-final/charts/kld-scorecard.svg); Figure 9 in the story draws the same distances.
 
 > In that chart, as its tool drew it, the short codes before each name are my run labels; hollow marks are repeat runs that show the noise floor. It has four runs more than the table below: two repeat boots, the Q6_K run with a 16-bit KV cache, and "heretic", a fine-tuned model from the Sly publisher in MXFP4, which sits furthest out. Its right panel plots top-token disagreement, which is 100% minus the agreement in the table.
 

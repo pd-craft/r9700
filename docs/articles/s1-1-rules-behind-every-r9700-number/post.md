@@ -7,7 +7,7 @@ Each rule is now a check that runs before, during or after a measurement. Prove 
 
 The rules did not stop every later mistake. They make one findable, and every correction is dated where it was made.
 
-The method page, with the box, today's software stack and the incident behind each rule: <ARTICLE-LINK>
+The method page, with the box, today's software stack and the incident behind each rule: https://pd-craft.github.io/r9700/articles/rules-behind-every-r9700-number/
 
 #LocalLLM #AMD #Benchmarking
 

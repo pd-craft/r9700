@@ -35,4 +35,4 @@ Mostly one run per setting. On four reports its verdicts scored 8 and 9 of 12 ag
 My rule now: checkable work goes local and the check runs after. Incident lists, footnoted caveats, conflicts and verdicts stay on Haiku at high effort.
 
 The routing table, the tool lists and every session:
-https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/
+https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/

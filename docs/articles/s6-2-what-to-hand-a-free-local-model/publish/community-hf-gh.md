@@ -71,9 +71,9 @@ local server and passes the extra arguments on.
   reports the second grading pass scored both 14 of 18.
 
 **Links:** the full write-up with the routing table, tool lists and every session:
-https://dp-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/ · data:
-https://github.com/dp-craft/r9700/tree/main/campaigns/workers/2026-11-05-0320-ornith-usecases and
-https://github.com/dp-craft/r9700/tree/main/campaigns/workers/2026-11-04-2207-docanalysis-ornith-vs-haiku
+https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/ · data:
+https://github.com/pd-craft/r9700/tree/main/campaigns/workers/2026-11-05-0320-ornith-usecases and
+https://github.com/pd-craft/r9700/tree/main/campaigns/workers/2026-11-04-2207-docanalysis-ornith-vs-haiku
 
 ---
 

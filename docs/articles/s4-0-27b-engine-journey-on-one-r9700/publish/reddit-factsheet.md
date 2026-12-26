@@ -77,4 +77,4 @@ inside the fidelity run, with a different probe.
 - Title: plain and factual, with the condition ("one R9700, 145K tokens, one request at a time"), no "up to", no capitals or exclamation marks.
 - Every ratio with both absolutes and the depth; pp and tg in separate columns; n in the table.
 - Put the fidelity caveat in the body, not only in a comment.
-- Links: canonical article `https://dp-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/`, data `https://github.com/dp-craft/r9700`.
+- Links: canonical article `https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/`, data `https://github.com/pd-craft/r9700`.

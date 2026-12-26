@@ -34,12 +34,12 @@ Before generating or finalizing any channel derivative for `docs/articles/<id>-<
    - Confirm `img/` is up to date (re-run `python3 bench/core/figures.py render --spec <folder>/figures.json --png` if `figures.json` changed since the last render).
    - Visually inspect every feed PNG (`img/*-feed-*.png`) with `read_file` at phone-width readability; confirm labels do not clip or overlap.
 3. **Canonical URL & public repo link check:**
-   - Canonical host: `https://dp-craft.github.io/r9700/articles/<slug>/` (Astro + GitHub Pages built from `site/` in `dp-craft/r9700`).
-   - **Public-repo rule:** `https://github.com/dp-craft/r9700` is public — link canonical articles and derivatives directly to committed campaign folders, `results.jsonl` rows, and scripts on GitHub while keeping key numbers and row labels inline.
+   - Canonical host: `https://pd-craft.github.io/r9700/articles/<slug>/` (Astro + GitHub Pages built from `site/` in `pd-craft/r9700`).
+   - **Public-repo rule:** `https://github.com/pd-craft/r9700` is public — link canonical articles and derivatives directly to committed campaign folders, `results.jsonl` rows, and scripts on GitHub while keeping key numbers and row labels inline.
 4. **Placeholder link check:**
    - Ensure no unresolved `[METHOD-ARTICLE-LINK]`, `<ARTICLE-LINK>`, or forward links to unwritten articles remain. Replace links to unwritten series pieces with plain `"forthcoming"` text.
 5. **Disclosure block (§2.8 — bottom placement):**
-   - 4-word independence tag in the byline (`Peter Dajka · ... · independent, self-purchased hardware`), plus the bottom sections `## How I measured` (setup table, method, provenance sentence) and `## Disclosure`: (a) hardware source & affiliation/material connection; (b) who drafted/edited and which parts are human-owned; (c) public data link (`dp-craft/r9700`). (Articles written before 2026-12-03 carry both in one `## Methodology, Hardware & Disclosures` section.)
+   - 4-word independence tag in the byline (`Peter Dajka · ... · independent, self-purchased hardware`), plus the bottom sections `## How I measured` (setup table, method, provenance sentence) and `## Disclosure`: (a) hardware source & affiliation/material connection; (b) who drafted/edited and which parts are human-owned; (c) public data link (`pd-craft/r9700`). (Articles written before 2026-12-03 carry both in one `## Methodology, Hardware & Disclosures` section.)
 6. **Mermaid diagrams:**
    - GitHub renders a fenced `mermaid` block as written. For a channel that does not (the Astro site without a Mermaid plugin, Dev.to, Hashnode, LinkedIn, X), render each block to an image with the Mermaid CLI, pointed at the installed Chrome (`echo '{"executablePath":"/usr/bin/google-chrome","args":["--no-sandbox"]}' > pp.json; PUPPETEER_SKIP_DOWNLOAD=1 npx -y @mermaid-js/mermaid-cli@11 -p pp.json -i <file>.mmd -o publish/img/M<n>.svg`; verified on this box 2026-12-03), look at the result, and reference the image in that derivative. If the CLI cannot run here, tell the owner; never redraw a diagram by hand.
 

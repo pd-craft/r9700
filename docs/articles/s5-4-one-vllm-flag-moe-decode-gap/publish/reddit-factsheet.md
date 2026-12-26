@@ -64,8 +64,8 @@ row. Output of the flag's backend not verified (see below).
 - that the flag's output is correct; that AMD or vLLM recommends it; that MTP works with it; anything past 100k; that Radiance beats vLLM; any 27B rate (three reports disagree); the OS release (not recorded for the run date, so no "Ubuntu 24.04").
 
 **Links**
-- Canonical article: https://dp-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/
-- Request rows: https://github.com/dp-craft/r9700/tree/main/campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly
+- Canonical article: https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/
+- Request rows: https://github.com/pd-craft/r9700/tree/main/campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly
 - Image: `img/F1-feed-1080x1080.png` (alt text in `post.md`).
 
 ## 3. Subreddit checklist
