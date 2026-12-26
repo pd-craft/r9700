@@ -1,0 +1,11 @@
+# Two ignored dir names, anywhere in the tree (docs/guides/GUIDE.md § Layout):
+#   tmp/  reproducible internals + scratch (raw replies, server logs, GPU samples, markers); deleting costs a rerun
+#   var/  machine state running services need (llama.cpp builds, Vulkan SDK, venvs, model caches, pidfiles, logs)
+tmp/
+var/
+node_modules
+__pycache__/
+*.pyc
+.pytest_cache/
+.idea/
+.venv/

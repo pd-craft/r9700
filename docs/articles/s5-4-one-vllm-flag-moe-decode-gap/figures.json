@@ -1,0 +1,583 @@
+{
+ "article": "S5.4 v3: one vLLM flag, 35B MoE decode 16.6 to 110.2 tok/s on one AMD R9700",
+ "sources": {
+  "k7": "campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly/results/2026-11-04-1557-35b-perf-10k-50k-100k/dflash-k7/results.jsonl",
+  "unf": "campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly/results/2026-11-04-1557-35b-perf-10k-50k-100k/dflash-unfused/results.jsonl",
+  "orn": "campaigns/perf/2026-11-04-1527-ornith15-radiance-vs-sly/results/2026-11-04-1730-ornith15-w4a8-radiance/ornith15-w4a8/results.jsonl"
+ },
+ "rounding": "half_up",
+ "figures": [
+  {
+   "id": "F1",
+   "form": "paired_bars",
+   "preset": "article",
+   "article_png": true,
+   "title": "One flag makes decode 4.2× to 6.6× faster; reading the prompt gets slower",
+   "subtitle": "Decode and prefill speed by context depth · bars: mean of 3 requests · dots: each request",
+   "footer": "Qwen3.5-35B-A3B MXFP4 · vLLM 0.32.0 (Sly 1.9.1) · one R9700 at 210 W · default MoE backend (EMULATION) against --moe-backend triton_unfused · DFlash drafter, 7 draft tokens · one request at a time, cold prompts, 256 generated tokens",
+   "alt": "Paired horizontal bars for 10k, 50k and 100k tokens of context. Decode with the default backend: 16.6, 15.4 and 15.8 tokens per second. Decode with the flag: 110.2, 92.9 and 67.3, which is 6.6, 6.0 and 4.2 times faster. A second panel shows prefill falling with the flag from 5,739 to 4,946, from 4,740 to 3,721 and from 3,679 to 3,175 tokens per second, a drop of 13.8, 21.5 and 13.7 percent.",
+   "where": {
+    "kind": "request"
+   },
+   "x": {
+    "from_label": "-(\\d+)$",
+    "name": "context",
+    "fmt": "{:,.0f}k",
+    "scale": 0.001,
+    "values": [
+     10000,
+     50000,
+     100000
+    ]
+   },
+   "series": [
+    {
+     "name": "default backend",
+     "source": "k7",
+     "label_prefix": "dflash-k7-",
+     "color": "grey"
+    },
+    {
+     "name": "with the flag",
+     "source": "unf",
+     "label_prefix": "dflash-unfused-",
+     "color": "accent1"
+    }
+   ],
+   "panels": [
+    {
+     "metric": "decode_tok_s",
+     "stat": "mean",
+     "reps": "dots",
+     "unit": "tok/s",
+     "fmt": "{:.1f}",
+     "label": "decode"
+    },
+    {
+     "metric": "prefill_tok_s",
+     "stat": "mean",
+     "unit": "tok/s",
+     "fmt": "{:,.0f}",
+     "label": "prefill"
+    }
+   ],
+   "expect": {
+    "decode_tok_s": {
+     "default backend": {
+      "10000": "16.6",
+      "50000": "15.4",
+      "100000": "15.8"
+     },
+     "with the flag": {
+      "10000": "110.2",
+      "50000": "92.9",
+      "100000": "67.3"
+     }
+    },
+    "prefill_tok_s": {
+     "default backend": {
+      "10000": "5,739",
+      "50000": "4,740",
+      "100000": "3,679"
+     },
+     "with the flag": {
+      "10000": "4,946",
+      "50000": "3,721",
+      "100000": "3,175"
+     }
+    }
+   },
+   "annotations": [
+    {
+     "panel": 0,
+     "series": "with the flag",
+     "x": 10000,
+     "derive": {
+      "fn": "ratio",
+      "of": [
+       "with the flag",
+       "default backend"
+      ]
+     },
+     "fmt": "{:.1f}×",
+     "text": "{value} faster",
+     "expect": "6.6×"
+    },
+    {
+     "panel": 0,
+     "series": "with the flag",
+     "x": 50000,
+     "derive": {
+      "fn": "ratio",
+      "of": [
+       "with the flag",
+       "default backend"
+      ]
+     },
+     "fmt": "{:.1f}×",
+     "text": "{value} faster",
+     "expect": "6.0×"
+    },
+    {
+     "panel": 0,
+     "series": "with the flag",
+     "x": 100000,
+     "derive": {
+      "fn": "ratio",
+      "of": [
+       "with the flag",
+       "default backend"
+      ]
+     },
+     "fmt": "{:.1f}×",
+     "text": "{value} faster",
+     "expect": "4.2×"
+    },
+    {
+     "panel": 1,
+     "series": "with the flag",
+     "x": 10000,
+     "derive": {
+      "fn": "pct_change",
+      "of": [
+       "with the flag",
+       "default backend"
+      ]
+     },
+     "fmt": "{:.1f}%",
+     "text": "{value}",
+     "expect": "−13.8%"
+    },
+    {
+     "panel": 1,
+     "series": "with the flag",
+     "x": 50000,
+     "derive": {
+      "fn": "pct_change",
+      "of": [
+       "with the flag",
+       "default backend"
+      ]
+     },
+     "fmt": "{:.1f}%",
+     "text": "{value}",
+     "expect": "−21.5%"
+    },
+    {
+     "panel": 1,
+     "series": "with the flag",
+     "x": 100000,
+     "derive": {
+      "fn": "pct_change",
+      "of": [
+       "with the flag",
+       "default backend"
+      ]
+     },
+     "fmt": "{:.1f}%",
+     "text": "{value}",
+     "expect": "−13.7%"
+    }
+   ],
+   "feed": {
+    "preset": "feed-1x1",
+    "x": [
+     10000
+    ],
+    "panels": [
+     0
+    ],
+    "title": "One vLLM flag: 16.6 to 110.2 tok/s decode at 10k context",
+    "subtitle": "Qwen3.5-35B-A3B (4-bit MXFP4) on one AMD R9700 · the cost: prefill 13.8% slower",
+    "footer": "vLLM 0.32.0 in the Sly 1.9.1 image · DFlash drafter, 7 draft tokens · one request at a time · 210 W · mean of 3 requests, dots: each request",
+    "alt": "Two horizontal bars for one AMD Radeon AI PRO R9700 at 10k tokens of context, with a drafter model and one request at a time: the default MoE backend decodes at 16.6 tokens per second, the same model with the flag at 110.2, marked 6.6 times faster. The subtitle says prefill is 13.8 percent slower with the flag."
+   }
+  },
+  {
+   "id": "F4",
+   "form": "paired_bars",
+   "preset": "article",
+   "title": "Every default-backend step sits just above the estimated 150 ms unpacking floor",
+   "subtitle": "Time per decode step = tokens per step ÷ decode rate · derived from counters, not profiled",
+   "footer": "Tokens per step from the server draft counters of each whole run (2.88 default, 2.95 with the flag) · floor: about 96 GB moved per step at the listed 640 GB/s · Qwen3.5-35B-A3B MXFP4 · vLLM 0.32.0 (Sly 1.9.1) · one R9700 at 210 W",
+   "alt": "Paired horizontal bars for 10k, 50k and 100k tokens of context. A decode step with the default backend takes about 173, 187 and 182 milliseconds, just right of a vertical line at 150 milliseconds that marks the estimated floor for unpacking all experts. With the flag a step takes about 27, 32 and 44 milliseconds.",
+   "where": {
+    "kind": "request"
+   },
+   "x": {
+    "from_label": "-(\\d+)$",
+    "name": "context",
+    "fmt": "{:,.0f}k",
+    "scale": 0.001,
+    "values": [
+     10000,
+     50000,
+     100000
+    ]
+   },
+   "series": [
+    {
+     "name": "default backend",
+     "source": "k7",
+     "label_prefix": "dflash-k7-",
+     "color": "grey"
+    },
+    {
+     "name": "with the flag",
+     "source": "unf",
+     "label_prefix": "dflash-unfused-",
+     "color": "accent1"
+    }
+   ],
+   "panels": [
+    {
+     "id": "step_ms",
+     "derived": "step_ms",
+     "stat": "mean",
+     "of": "decode_tok_s",
+     "fmt": "~{:.0f}",
+     "unit": "ms",
+     "label": "time per decode step",
+     "constant": {
+      "default backend": {
+       "value": 2.881,
+       "provenance": "INFERRED",
+       "source": "tokens per step 1 + 1,518 accepted / 807 drafts (server counters, RUN/dflash-k7/spec.txt)"
+      },
+      "with the flag": {
+       "value": 2.953,
+       "provenance": "INFERRED",
+       "source": "tokens per step 1 + 1,734 accepted / 888 drafts (server counters, RUN/dflash-unfused/spec.txt)"
+      }
+     }
+    }
+   ],
+   "expect": {
+    "step_ms": {
+     "default backend": {
+      "10000": "~173",
+      "50000": "~187",
+      "100000": "~182"
+     },
+     "with the flag": {
+      "10000": "~27",
+      "50000": "~32",
+      "100000": "~44"
+     }
+    }
+   },
+   "refs": [
+    {
+     "panel": 0,
+     "value": 150,
+     "label": "~150 ms estimated unpacking floor",
+     "provenance": "INFERRED"
+    }
+   ],
+   "article_png": true
+  },
+  {
+   "id": "F5",
+   "form": "stacked_split",
+   "preset": "article",
+   "title": "The whole request is 3.9× faster at 10k context, but only 1.2× at 100k",
+   "subtitle": "Cold request with a 256-token reply, split into reading the prompt and generating · mean of 3 requests",
+   "footer": "Qwen3.5-35B-A3B MXFP4 · vLLM 0.32.0 (Sly 1.9.1) · one R9700 at 210 W · DFlash drafter · generation time = total time minus time to first token",
+   "alt": "Stacked horizontal bars, two backends at three context depths, each split into the time to read the prompt and the time to generate 256 tokens. Totals, default backend against the flag: 17.1 and 4.4 seconds at 10k, 27.1 and 16.1 at 50k, 43.1 and 34.7 at 100k. Reading the prompt takes 0.28, 2.85 and 4.22 seconds longer with the flag.",
+   "where": {
+    "kind": "request"
+   },
+   "x": {
+    "from_label": "-(\\d+)$",
+    "name": "context",
+    "fmt": "{:,.0f}k",
+    "scale": 0.001,
+    "values": [
+     10000,
+     50000,
+     100000
+    ]
+   },
+   "series": [
+    {
+     "name": "default backend",
+     "source": "k7",
+     "label_prefix": "dflash-k7-",
+     "color": "grey"
+    },
+    {
+     "name": "with the flag",
+     "source": "unf",
+     "label_prefix": "dflash-unfused-",
+     "color": "accent1"
+    }
+   ],
+   "panels": [
+    {
+     "metric": "ttft_s",
+     "stat": "mean",
+     "fmt": "{:.1f}",
+     "unit": "s",
+     "color": "accent3",
+     "label": "reading the prompt (time to first token)"
+    },
+    {
+     "derived": "gen_time",
+     "stat": "mean",
+     "fmt": "{:.1f}",
+     "unit": "s",
+     "color": "accent2",
+     "label": "generating the reply"
+    }
+   ],
+   "total": {
+    "metric": "total_s",
+    "stat": "mean",
+    "fmt": "{:.1f}",
+    "unit": "s",
+    "expect": {
+     "default backend": {
+      "10000": "17.1",
+      "50000": "27.1",
+      "100000": "43.1"
+     },
+     "with the flag": {
+      "10000": "4.4",
+      "50000": "16.1",
+      "100000": "34.7"
+     }
+    }
+   },
+   "annotations": [
+    {
+     "panel": 0,
+     "series": "with the flag",
+     "x": 10000,
+     "derive": {
+      "fn": "difference",
+      "of": [
+       "with the flag",
+       "default backend"
+      ]
+     },
+     "fmt": "+{:.2f} s",
+     "text": "{value} to read the prompt",
+     "expect": "+0.28 s"
+    },
+    {
+     "panel": 0,
+     "series": "with the flag",
+     "x": 50000,
+     "derive": {
+      "fn": "difference",
+      "of": [
+       "with the flag",
+       "default backend"
+      ]
+     },
+     "fmt": "+{:.2f} s",
+     "text": "{value} to read the prompt",
+     "expect": "+2.85 s"
+    },
+    {
+     "panel": 0,
+     "series": "with the flag",
+     "x": 100000,
+     "derive": {
+      "fn": "difference",
+      "of": [
+       "with the flag",
+       "default backend"
+      ]
+     },
+     "fmt": "+{:.2f} s",
+     "text": "{value} to read the prompt",
+     "expect": "+4.22 s"
+    }
+   ],
+   "article_png": true
+  },
+  {
+   "id": "F6",
+   "form": "dot_strip",
+   "preset": "article",
+   "title": "A different 35B stack clears 200 tok/s at 10k and 50k context",
+   "subtitle": "Ornith-1.5-35B-A3B on native Radiance 1.16.0, same card · dots: each request · tick: mean of 3",
+   "footer": "Built-in draft head, 3 draft tokens · 210 W · decode on the client clock: (generated − 1) ÷ (total − time to first token) · model, engine, weight format and drafter all differ from the vLLM runs · output quality not tested",
+   "alt": "Dot plot of nine requests of Ornith-1.5-35B-A3B on native Radiance 1.16.0 at 10k, 50k and 100k tokens of context, on an axis from 140 to 240 tokens per second. The means are 219.8, 205.0 and 174.5 tokens per second; a vertical line marks the 200 tokens per second goal.",
+   "where": {
+    "kind": "request"
+   },
+   "x": {
+    "from_label": "-(\\d+)$",
+    "name": "context",
+    "fmt": "{:,.0f}k",
+    "scale": 0.001,
+    "values": [
+     10000,
+     50000,
+     100000
+    ]
+   },
+   "series": [
+    {
+     "name": "Ornith 1.5 on Radiance",
+     "source": "orn",
+     "label_prefix": "ornith15-w4a8-",
+     "color": "accent5"
+    }
+   ],
+   "panels": [
+    {
+     "id": "client_decode",
+     "derived": "client_decode",
+     "stat": "mean",
+     "reps": "dots",
+     "fmt": "{:.1f}",
+     "unit": "tok/s",
+     "label": "decode",
+     "domain": [
+      140,
+      240
+     ]
+    }
+   ],
+   "expect": {
+    "client_decode": {
+     "Ornith 1.5 on Radiance": {
+      "10000": "219.8",
+      "50000": "205.0",
+      "100000": "174.5"
+     }
+    }
+   },
+   "refs": [
+    {
+     "panel": 0,
+     "value": 200,
+     "label": "my 200 tok/s goal",
+     "provenance": "CLAIMED"
+    }
+   ],
+   "article_png": true
+  },
+  {
+   "id": "F7",
+   "form": "crossing",
+   "preset": "article",
+   "title": "The flag pays off after about 7 generated tokens at 10k context, 88 at 100k",
+   "subtitle": "Estimated time of a cold request against reply length · dots: measured 256-token requests, mean of 3",
+   "footer": "Lines: time to first token + (n − 1) ÷ decode rate, assuming a constant rate · each panel has its own time scale · Qwen3.5-35B-A3B MXFP4 · vLLM 0.32.0 (Sly 1.9.1) · one R9700 at 210 W",
+   "alt": "Three small line charts of request time against reply length from 1 to 256 tokens, one per context depth. The default backend starts slightly lower and rises steeply; the flag starts higher and rises slowly. The lines cross at about 7 tokens at 10k, 53 at 50k and 88 at 100k. Measured 256-token totals, default against flag: 17.1 and 4.4 seconds at 10k, 27.1 and 16.1 at 50k, 43.1 and 34.7 at 100k.",
+   "where": {
+    "kind": "request"
+   },
+   "x": {
+    "from_label": "-(\\d+)$",
+    "name": "context",
+    "fmt": "{:,.0f}k",
+    "scale": 0.001,
+    "values": [
+     10000,
+     50000,
+     100000
+    ]
+   },
+   "series": [
+    {
+     "name": "default backend",
+     "source": "k7",
+     "label_prefix": "dflash-k7-",
+     "color": "grey"
+    },
+    {
+     "name": "with the flag",
+     "source": "unf",
+     "label_prefix": "dflash-unfused-",
+     "color": "accent1"
+    }
+   ],
+   "panels": [
+    {
+     "id": "model",
+     "derived": "rate_model",
+     "stat": "mean",
+     "n": [
+      1,
+      256
+     ],
+     "fmt": "{:.1f}",
+     "unit": "s",
+     "label": "request time"
+    },
+    {
+     "metric": "total_s",
+     "stat": "mean",
+     "fmt": "{:.1f}",
+     "unit": "s",
+     "label": "measured total",
+     "at": 256
+    }
+   ],
+   "expect": {
+    "total_s": {
+     "default backend": {
+      "10000": "17.1",
+      "50000": "27.1",
+      "100000": "43.1"
+     },
+     "with the flag": {
+      "10000": "4.4",
+      "50000": "16.1",
+      "100000": "34.7"
+     }
+    }
+   },
+   "annotations": [
+    {
+     "x": 10000,
+     "derive": {
+      "fn": "crossing",
+      "panel": "model",
+      "of": [
+       "default backend",
+       "with the flag"
+      ]
+     },
+     "fmt": "{:.0f}",
+     "text": "pays off after ~{value} tokens",
+     "expect": "7"
+    },
+    {
+     "x": 50000,
+     "derive": {
+      "fn": "crossing",
+      "panel": "model",
+      "of": [
+       "default backend",
+       "with the flag"
+      ]
+     },
+     "fmt": "{:.0f}",
+     "text": "pays off after ~{value} tokens",
+     "expect": "53"
+    },
+    {
+     "x": 100000,
+     "derive": {
+      "fn": "crossing",
+      "panel": "model",
+      "of": [
+       "default backend",
+       "with the flag"
+      ]
+     },
+     "fmt": "{:.0f}",
+     "text": "pays off after ~{value} tokens",
+     "expect": "88"
+    }
+   ],
+   "article_png": true
+  }
+ ]
+}

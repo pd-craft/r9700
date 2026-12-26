@@ -1,0 +1,90 @@
+{
+ "campaigns/perf/2026-07-11-2200-deep-context/spec.json": {
+  "emit_runsh": "1ef5bfd230fe6603",
+  "emit_readme": "7976de556b78710e"
+ },
+ "campaigns/perf/2026-07-12-0006-27b-maxctx-f16/spec.json": {
+  "emit_runsh": "886bb4d9083a199a",
+  "emit_readme": "9305ebf4e1b8abaf"
+ },
+ "campaigns/perf/2026-07-12-1736-27b-maxctx-v2/spec.json": {
+  "emit_runsh": "9496dcdcef9bfa52",
+  "emit_readme": "6682baeb022941b1"
+ },
+ "campaigns/perf/2026-07-13-0733-27b-serving-substrate/spec.json": {
+  "emit_runsh": "72e92b5c7a9aa5ad",
+  "emit_readme": "6bf24aecb914d950"
+ },
+ "campaigns/perf/2026-09-15-2016-muse-glimmer-vulkan-vs-rocm/spec.json": {
+  "emit_runsh": "KeyError",
+  "emit_readme": "KeyError"
+ },
+ "campaigns/perf/2026-10-22-1324-vllm-sly-mxfp4-depth/spec.json": {
+  "emit_runsh": "1999986575f9477f",
+  "emit_readme": "bf5314c512389307"
+ },
+ "campaigns/perf/2026-10-22-1406-vllm-sly-mxfp4-dflash/spec.json": {
+  "emit_runsh": "d9954560f6190d11",
+  "emit_readme": "193afcebb6a0f34e"
+ },
+ "campaigns/perf/2026-10-22-1506-vllm-sly-mxfp4-dflash-170k/spec.json": {
+  "emit_runsh": "d70f18b4618e18f0",
+  "emit_readme": "2f5d13306e1b3278"
+ },
+ "campaigns/perf/2026-10-30-0742-vllm-redhat-sly-depth/spec.json": {
+  "emit_runsh": "357f6db321023cf8",
+  "emit_readme": "e63d3f7863586dbf"
+ },
+ "campaigns/perf/2026-10-30-0745-vllm-redhat-radiance-depth/spec.json": {
+  "emit_runsh": "5ea9b04e0f96ccb1",
+  "emit_readme": "462aec218cfa6833"
+ },
+ "campaigns/perf/2026-10-30-0759-vllm-heretic-sly-depth/spec.json": {
+  "emit_runsh": "6a48bc39f3b98e1e",
+  "emit_readme": "e12b456915cbdb02"
+ },
+ "campaigns/perf/2026-10-30-0835-vllm-redhat-sly-mtp-depth/spec.json": {
+  "emit_runsh": "50f9ca2093a1c2d1",
+  "emit_readme": "74cb37a3da033605"
+ },
+ "campaigns/perf/2026-10-30-0840-vllm-redhat-sly-dflash-depth/spec.json": {
+  "emit_runsh": "4caae8dda1e02aa0",
+  "emit_readme": "6db0de86383b1f88"
+ },
+ "campaigns/perf/2026-10-30-1932-vllm-redhat-sly191-depth/spec.json": {
+  "emit_runsh": "499f8c891091115c",
+  "emit_readme": "c8d1938aa9f420fe"
+ },
+ "campaigns/perf/2026-10-30-1941-vllm-redhat-sly191-mtp-depth/spec.json": {
+  "emit_runsh": "7cd88bd6f816a989",
+  "emit_readme": "251b8412abf32944"
+ },
+ "campaigns/perf/2026-10-30-1951-vllm-redhat-sly191-dflash-depth/spec.json": {
+  "emit_runsh": "ee8a6b0e2beabac4",
+  "emit_readme": "014bd9c51b09a2ae"
+ },
+ "campaigns/perf/2026-10-30-2232-vllm-redhat-sly191-d0-dflash-depth/spec.json": {
+  "emit_runsh": "e65de1f6331f1d15",
+  "emit_readme": "ad08350722d12311"
+ },
+ "campaigns/perf/2026-10-30-2240-vllm-redhat-sly191-d0-mtp-depth/spec.json": {
+  "emit_runsh": "009f55ab2ebe6dbd",
+  "emit_readme": "bf06c22778fa09e2"
+ },
+ "campaigns/perf/2026-11-09-1825-27b-arms-kld/spec.json": {
+  "emit_runsh": "9c894f165a2bd96c",
+  "emit_readme": "f611a24b7afe155f"
+ },
+ "campaigns/perf/2026-11-13-1143-27b-arms-speed/spec.json": {
+  "emit_runsh": "c631d6c4ece9d935",
+  "emit_readme": "c32cfbbad08225ff"
+ },
+ "campaigns/perf/2026-11-13-1347-27b-iq5r-s-v4-speed-gate/spec.json": {
+  "emit_runsh": "b5477cc6c8be68f0",
+  "emit_readme": "08f25ea8b2be7aa3"
+ },
+ "campaigns/perf/2026-11-27-1417-sly-radiance-upgrade-27b-inkling/spec.json": {
+  "emit_runsh": "c81f98590ed4be75",
+  "emit_readme": "caefaf86c015c8a0"
+ }
+}

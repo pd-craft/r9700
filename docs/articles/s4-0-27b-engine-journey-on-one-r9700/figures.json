@@ -1,0 +1,767 @@
+{
+  "article": "S4.0 v3: a 27B coding model on one AMD R9700, 80 tok/s at 145K tokens of context",
+  "sources": {
+    "jul": "campaigns/perf/2026-07-13-0733-27b-serving-substrate/results/results.jsonl",
+    "sep_lcpp": "campaigns/perf/2026-09-12-1844-vllm-window-budgets/results/2026-09-12-1943-vllm-bigwindow-depthcurve/llamacpp-200k/results.jsonl",
+    "sep_vllm": "campaigns/perf/2026-09-12-1844-vllm-window-budgets/results/2026-09-12-1943-vllm-bigwindow-depthcurve/radiance-ctx114688-mtp3-kvauto/results.jsonl",
+    "sly_df": "campaigns/perf/2026-10-30-2232-vllm-redhat-sly191-d0-dflash-depth/results/results.jsonl",
+    "sly_mtp": "campaigns/perf/2026-10-30-2240-vllm-redhat-sly191-d0-mtp-depth/results/results.jsonl",
+    "sly_ar": "campaigns/perf/2026-10-30-1932-vllm-redhat-sly191-depth/results/results.jsonl",
+    "kld": {
+      "glob": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-*/kld-forced-final.d/kldf2-*.json",
+      "format": "json",
+      "keys": {
+        "run": {
+          "file": "name",
+          "regex": "^kldf2-(.+)\\.json$"
+        }
+      }
+    },
+    "hip31": {
+      "path": "docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md",
+      "format": "md_table",
+      "provenance": "MEASURED",
+      "heading": "3.1 The prefill blocker, and the fix",
+      "table": 0,
+      "melt": {
+        "columns": [
+          "18k",
+          "37k",
+          "55k",
+          "73k"
+        ],
+        "name": "depth",
+        "value": "prefill_tok_s"
+      },
+      "keys": {
+        "label": {
+          "field": "depth"
+        }
+      }
+    },
+    "hip32": {
+      "path": "docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md",
+      "format": "md_table",
+      "provenance": "MEASURED",
+      "heading": "3.2 It still loses to llama.cpp, and by how much",
+      "table": 0,
+      "melt": {
+        "columns": [
+          "@18k",
+          "@73k"
+        ],
+        "name": "depth",
+        "value": "prefill_tok_s"
+      },
+      "keys": {
+        "label": {
+          "field": "depth"
+        }
+      }
+    }
+  },
+  "rounding": "half_up",
+  "figures": [
+    {
+      "id": "F1",
+      "form": "lines",
+      "preset": "article",
+      "article_png": true,
+      "x_scale": "linear",
+      "title": "By October: 80 tok/s at 145K, against 55 at 32K in July",
+      "subtitle": "Decode and prefill speed against prompt size on one R9700 · markers: mean of 2 or 3 cold requests",
+      "footer": "July: Qwen3.6-27B Q4_K_M, llama.cpp b9950, with and without its draft head · September: Qwen3.8-27B UD-Q4_K_XL, llama.cpp b10909, draft head, 8-bit KV · October: Qwen3.8-27B MXFP4, Sly vLLM 1.9.1, DFlash2 drafter, stock acceptance, 210 W · x: nominal size, the last point is 145,120 real tokens",
+      "alt": "Two line charts against prompt size from 0 to 150K tokens. Decode: July, Qwen3.6-27B on llama.cpp without a draft head, 29.8 tokens per second at 8K, 27.8 at 32K and 25.5 at 64K; with its draft head, 55.2 at 32K. September, Qwen3.8-27B on llama.cpp with its draft head, 67.4 at 8K, 57.4 at 20K, 49.5 at 40K and 35.4 at about 98K. October, Qwen3.8-27B MXFP4 on Sly vLLM with a drafter model, 100.2 at 10K, 73.9 at 50K, 93.9 at about 98K and 80.5 at 145K. Prefill: July 831 falling to 666 tokens per second, 717 with the draft head at 32K, September 890 falling to 637, October 3,236 falling to 2,125.",
+      "where": {
+        "kind": "request"
+      },
+      "x": {
+        "from_label": "(?:cr|d)(\\d+)(?:-mtp1)?$",
+        "name": "prompt size (tokens)",
+        "fmt": "{:,.0f}K",
+        "scale": 0.001
+      },
+      "series": [
+        {
+          "name": "July: llama.cpp, Qwen3.6",
+          "source": "jul",
+          "labels": [
+            "pf-cr8000",
+            "pf-cr32000",
+            "pf-cr64000"
+          ],
+          "color": "grey"
+        },
+        {
+          "name": "July: llama.cpp + draft head",
+          "source": "jul",
+          "labels": [
+            "pf-cr32000-mtp1"
+          ],
+          "color": "accent3"
+        },
+        {
+          "name": "September: llama.cpp + draft head",
+          "source": "sep_lcpp",
+          "label_prefix": "d",
+          "color": "accent2"
+        },
+        {
+          "name": "October: Sly vLLM + drafter",
+          "source": "sly_df",
+          "label_prefix": "redhat-sly191-d0-dflash-cr",
+          "color": "accent1"
+        }
+      ],
+      "short_labels": {
+        "July: llama.cpp, Qwen3.6": "July llama.cpp",
+        "September: llama.cpp + draft head": "Sept. llama.cpp",
+        "October: Sly vLLM + drafter": "Oct. Sly vLLM",
+        "July: llama.cpp + draft head": "July + draft head"
+      },
+      "panels": [
+        {
+          "metric": "decode_tok_s",
+          "stat": "mean",
+          "fmt": "{:.1f}",
+          "unit": "tok/s",
+          "label": "decode",
+          "values": "all"
+        },
+        {
+          "metric": "prefill_tok_s",
+          "stat": "mean",
+          "fmt": "{:,.0f}",
+          "unit": "tok/s",
+          "label": "prefill (prompt reading)",
+          "values": "ends"
+        }
+      ],
+      "expect": {
+        "decode_tok_s": {
+          "July: llama.cpp, Qwen3.6": {
+            "8000": "29.8",
+            "32000": "27.8",
+            "64000": "25.5"
+          },
+          "September: llama.cpp + draft head": {
+            "8000": "67.4",
+            "20000": "57.4",
+            "40000": "49.5",
+            "100000": "35.4"
+          },
+          "October: Sly vLLM + drafter": {
+            "10000": "100.2",
+            "50000": "73.9",
+            "100000": "93.9",
+            "150000": "80.5"
+          },
+          "July: llama.cpp + draft head": {
+            "32000": "55.2"
+          }
+        },
+        "prefill_tok_s": {
+          "July: llama.cpp, Qwen3.6": {
+            "8000": "831",
+            "32000": "756",
+            "64000": "666"
+          },
+          "September: llama.cpp + draft head": {
+            "8000": "890",
+            "20000": "882",
+            "40000": "805",
+            "100000": "637"
+          },
+          "October: Sly vLLM + drafter": {
+            "10000": "3,236",
+            "50000": "2,797",
+            "100000": "2,416",
+            "150000": "2,125"
+          },
+          "July: llama.cpp + draft head": {
+            "32000": "717"
+          }
+        }
+      },
+      "feed": {
+        "preset": "feed-4x5",
+        "panels": [
+          0
+        ],
+        "title": "A 27B on one AMD card: 80 tok/s at 145K context",
+        "subtitle": "Decode speed against prompt size · July and September on llama.cpp, October on Sly vLLM with a drafter",
+        "footer": "July: Qwen3.6-27B, no draft head · later: Qwen3.8-27B · October: MXFP4, Sly vLLM 1.9.1, drafter, 210 W · mean of 2 or 3 cold requests",
+        "alt": "Line chart of decode speed against prompt size on one AMD Radeon AI PRO R9700. July, Qwen3.6-27B on llama.cpp without a draft head: 29.8 tokens per second at 8K falling to 25.5 at 64K. September, Qwen3.8-27B on llama.cpp with its draft head: 67.4 at 8K falling to 35.4 at about 98K. October, Qwen3.8-27B MXFP4 on Sly vLLM with a drafter model: 100.2 at 10K and 80.5 at 145K.",
+        "series": [
+          "July: llama.cpp, Qwen3.6",
+          "September: llama.cpp + draft head",
+          "October: Sly vLLM + drafter"
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "form": "paired_bars",
+      "preset": "article",
+      "article_png": true,
+      "title": "An 8-bit KV cache cost llama.cpp 12% of prefill at 32K and 19% at 64K",
+      "subtitle": "Cold prefill speed, 16-bit against 8-bit KV cache · bars: mean of 3 requests · dots: each request",
+      "footer": "Qwen3.6-27B Q4_K_M · llama.cpp Vulkan b9950, -ub 2048 -b 4096 -fa on, window 65,536 · one R9700 · July 2026 · decode was a tie (27.8 against 28.2 tok/s at 32K)",
+      "alt": "Paired horizontal bars for 32K and 64K tokens of context. Prefill with a 16-bit KV cache: 756 and 666 tokens per second. With an 8-bit KV cache: 667 and 539, which is 11.8 and 19.1 percent slower.",
+      "where": {
+        "kind": "request"
+      },
+      "x": {
+        "from_label": "cr(\\d+)",
+        "name": "context",
+        "fmt": "{:,.0f}K",
+        "scale": 0.001,
+        "values": [
+          32000,
+          64000
+        ]
+      },
+      "series": [
+        {
+          "name": "16-bit KV (f16)",
+          "source": "jul",
+          "labels": [
+            "pf-cr32000",
+            "pf-cr64000"
+          ],
+          "color": "grey"
+        },
+        {
+          "name": "8-bit KV (q8_0)",
+          "source": "jul",
+          "labels": [
+            "pf-cr32000-q8",
+            "pf-cr64000-q8"
+          ],
+          "color": "accent3"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "prefill_tok_s",
+          "stat": "mean",
+          "reps": "dots",
+          "unit": "tok/s",
+          "fmt": "{:,.0f}",
+          "label": "prefill"
+        }
+      ],
+      "annotations": [
+        {
+          "panel": 0,
+          "series": "8-bit KV (q8_0)",
+          "x": 32000,
+          "derive": {
+            "fn": "pct_change",
+            "of": [
+              "8-bit KV (q8_0)",
+              "16-bit KV (f16)"
+            ]
+          },
+          "fmt": "{:.1f}%",
+          "text": "{value}",
+          "expect": "−11.8%"
+        },
+        {
+          "panel": 0,
+          "series": "8-bit KV (q8_0)",
+          "x": 64000,
+          "derive": {
+            "fn": "pct_change",
+            "of": [
+              "8-bit KV (q8_0)",
+              "16-bit KV (f16)"
+            ]
+          },
+          "fmt": "{:.1f}%",
+          "text": "{value}",
+          "expect": "−19.1%"
+        }
+      ],
+      "expect": {
+        "prefill_tok_s": {
+          "16-bit KV (f16)": {
+            "32000": "756",
+            "64000": "666"
+          },
+          "8-bit KV (q8_0)": {
+            "32000": "667",
+            "64000": "539"
+          }
+        }
+      }
+    },
+    {
+      "id": "F5",
+      "form": "lines",
+      "preset": "article",
+      "article_png": true,
+      "x_scale": "log",
+      "title": "llama.cpp decode falls with depth, vllm-radiance stays flat, and they cross near 38K",
+      "subtitle": "Decode speed against prompt size, log axis · markers: mean of 3 cold requests · dots: each request",
+      "footer": "Qwen3.8-27B, September 2026 · llama.cpp b10909: UD-Q4_K_XL, 8-bit KV, window 200,000 · vllm-radiance 0.9.3: INT4 weights, 3 draft tokens, window 114,688 · weights, KV type and window differ · real prompt sizes 8.2K to 98K",
+      "alt": "Line chart of decode speed against prompt size on a log axis, 8K to about 98K tokens. llama.cpp: 67.4, 57.4, 49.5 and 35.4 tokens per second, a fitted exponent of minus 0.25 with R squared 0.96. The vllm-radiance build: 42.1, 43.4, 50.6 and 44.3, no trend (exponent 0.03, R squared 0.21). The lines cross near 38K.",
+      "where": {
+        "kind": "request"
+      },
+      "x": {
+        "from_label": "d(\\d+)$",
+        "name": "prompt size (tokens)",
+        "fmt": "{:,.0f}K",
+        "scale": 0.001
+      },
+      "series": [
+        {
+          "name": "llama.cpp + draft head",
+          "source": "sep_lcpp",
+          "label_prefix": "d",
+          "color": "accent2"
+        },
+        {
+          "name": "vllm-radiance 0.9.3",
+          "source": "sep_vllm",
+          "label_prefix": "d",
+          "color": "accent1"
+        }
+      ],
+      "short_labels": {
+        "100K": "98K"
+      },
+      "panels": [
+        {
+          "metric": "decode_tok_s",
+          "stat": "mean",
+          "reps": "dots",
+          "fmt": "{:.1f}",
+          "unit": "tok/s",
+          "label": "decode",
+          "values": "all",
+          "fit": {
+            "fn": "power_law",
+            "expect": {
+              "llama.cpp + draft head": {
+                "exponent": "−0.25",
+                "r2": "0.96"
+              },
+              "vllm-radiance 0.9.3": {
+                "exponent": "0.03",
+                "r2": "0.21"
+              }
+            }
+          }
+        }
+      ],
+      "annotations": [
+        {
+          "panel": 0,
+          "derive": {
+            "fn": "line_crossing",
+            "of": [
+              "llama.cpp + draft head",
+              "vllm-radiance 0.9.3"
+            ]
+          },
+          "fmt": "{:.0f}K",
+          "text": "lines cross near {value}",
+          "expect": "38K"
+        }
+      ],
+      "expect": {
+        "decode_tok_s": {
+          "llama.cpp + draft head": {
+            "8000": "67.4",
+            "20000": "57.4",
+            "40000": "49.5",
+            "100000": "35.4"
+          },
+          "vllm-radiance 0.9.3": {
+            "8000": "42.1",
+            "20000": "43.4",
+            "40000": "50.6",
+            "100000": "44.3"
+          }
+        }
+      }
+    },
+    {
+      "id": "F6",
+      "form": "paired_bars",
+      "preset": "article",
+      "article_png": true,
+      "title": "Under stock acceptance the drafter made decode 3.8 to 5.3 times faster",
+      "subtitle": "Decode speed, same image and weights with and without the drafter · bars: mean of 2 cold requests · dots: each request",
+      "footer": "Qwen3.8-27B MXFP4 (RedHatAI) · Sly vLLM 1.9.1, fp8 KV · drafter: DFlash2, 7 draft tokens, stock acceptance, window 262,000 · no drafter: window 110,000 · one R9700 at 210 W · October 30, 2026 · real prompt sizes 10.2K, 49.3K and 98.0K tokens",
+      "alt": "Paired horizontal bars for three context depths. Decode without a drafter: 19.0, 19.5 and 19.1 tokens per second at 10K, 50K and 98K. With the drafter under stock acceptance: 100.2, 73.9 and 93.9, which is 5.3, 3.8 and 4.9 times faster.",
+      "where": {
+        "kind": "request"
+      },
+      "x": {
+        "from_label": "cr(\\d+)$",
+        "name": "context",
+        "fmt": "{:,.0f}K",
+        "scale": 0.001,
+        "values": [
+          10000,
+          50000,
+          100000
+        ]
+      },
+      "short_labels": {
+        "100K": "98K"
+      },
+      "series": [
+        {
+          "name": "no drafter",
+          "source": "sly_ar",
+          "label_prefix": "redhat-sly191-cr",
+          "color": "grey"
+        },
+        {
+          "name": "with drafter",
+          "source": "sly_df",
+          "label_prefix": "redhat-sly191-d0-dflash-cr",
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "decode_tok_s",
+          "stat": "mean",
+          "reps": "dots",
+          "unit": "tok/s",
+          "fmt": "{:.1f}",
+          "label": "decode"
+        }
+      ],
+      "annotations": [
+        {
+          "panel": 0,
+          "series": "with drafter",
+          "x": 10000,
+          "derive": {
+            "fn": "ratio",
+            "of": [
+              "with drafter",
+              "no drafter"
+            ]
+          },
+          "fmt": "{:.1f}×",
+          "text": "{value} faster",
+          "expect": "5.3×"
+        },
+        {
+          "panel": 0,
+          "series": "with drafter",
+          "x": 50000,
+          "derive": {
+            "fn": "ratio",
+            "of": [
+              "with drafter",
+              "no drafter"
+            ]
+          },
+          "fmt": "{:.1f}×",
+          "text": "{value} faster",
+          "expect": "3.8×"
+        },
+        {
+          "panel": 0,
+          "series": "with drafter",
+          "x": 100000,
+          "derive": {
+            "fn": "ratio",
+            "of": [
+              "with drafter",
+              "no drafter"
+            ]
+          },
+          "fmt": "{:.1f}×",
+          "text": "{value} faster",
+          "expect": "4.9×"
+        }
+      ],
+      "expect": {
+        "decode_tok_s": {
+          "no drafter": {
+            "10000": "19.0",
+            "50000": "19.5",
+            "100000": "19.1"
+          },
+          "with drafter": {
+            "10000": "100.2",
+            "50000": "73.9",
+            "100000": "93.9"
+          }
+        }
+      }
+    },
+    {
+      "id": "F7",
+      "form": "lines",
+      "preset": "article",
+      "article_png": true,
+      "x_scale": "log",
+      "title": "Prompt reading falls slowly with depth, and decode holds near 80 tok/s at 145K",
+      "subtitle": "Prefill and decode against prompt size, log axis · markers: mean of 2 cold requests · dots: each request",
+      "footer": "Qwen3.8-27B MXFP4 · Sly vLLM 1.9.1, fp8 KV, window 262,000, stock draft acceptance · drafter: 7 draft tokens; draft head: 4 · one R9700 at 210 W · real prompt sizes 10.2K, 49.3K, 98.0K and 145.1K",
+      "alt": "Two line charts against prompt size on a log axis, 10K to 145K tokens. Prefill with the drafter: 3,236, 2,797, 2,416 and 2,125 tokens per second, a fitted exponent of minus 0.15 with R squared 0.92. Prefill with the built-in draft head: 2,964 falling to 2,017. Decode with the drafter: 100.2, 73.9, 93.9 and 80.5 tokens per second. Decode with the built-in draft head: 62.8, 73.7, 73.0 and 68.0.",
+      "where": {
+        "kind": "request"
+      },
+      "x": {
+        "from_label": "cr(\\d+)$",
+        "name": "prompt size (tokens)",
+        "fmt": "{:,.0f}K",
+        "scale": 0.001
+      },
+      "short_labels": {
+        "150K": "145K"
+      },
+      "series": [
+        {
+          "name": "drafter model (DFlash2)",
+          "source": "sly_df",
+          "label_prefix": "redhat-sly191-d0-dflash-cr",
+          "color": "accent1"
+        },
+        {
+          "name": "built-in draft head (MTP)",
+          "source": "sly_mtp",
+          "label_prefix": "redhat-sly191-d0-mtp-cr",
+          "color": "accent4"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "prefill_tok_s",
+          "stat": "mean",
+          "fmt": "{:,.0f}",
+          "unit": "tok/s",
+          "label": "prefill (prompt reading)",
+          "values": "ends",
+          "fit": {
+            "fn": "power_law",
+            "series": [
+              "drafter model (DFlash2)"
+            ],
+            "expect": {
+              "drafter model (DFlash2)": {
+                "exponent": "−0.15",
+                "r2": "0.92"
+              }
+            }
+          }
+        },
+        {
+          "metric": "decode_tok_s",
+          "stat": "mean",
+          "reps": "dots",
+          "fmt": "{:.1f}",
+          "unit": "tok/s",
+          "label": "decode",
+          "values": "all"
+        }
+      ],
+      "expect": {
+        "prefill_tok_s": {
+          "drafter model (DFlash2)": {
+            "10000": "3,236",
+            "50000": "2,797",
+            "100000": "2,416",
+            "150000": "2,125"
+          },
+          "built-in draft head (MTP)": {
+            "10000": "2,964",
+            "50000": "2,664",
+            "100000": "2,270",
+            "150000": "2,017"
+          }
+        },
+        "decode_tok_s": {
+          "drafter model (DFlash2)": {
+            "10000": "100.2",
+            "50000": "73.9",
+            "100000": "93.9",
+            "150000": "80.5"
+          },
+          "built-in draft head (MTP)": {
+            "10000": "62.8",
+            "50000": "73.7",
+            "100000": "73.0",
+            "150000": "68.0"
+          }
+        }
+      }
+    },
+    {
+      "id": "F8",
+      "form": "lines",
+      "preset": "article",
+      "article_png": true,
+      "x_scale": "log",
+      "title": "hipfire reads prompts at half llama.cpp's speed at 18K, and falls further behind with depth",
+      "subtitle": "Qwen3.8-27B prefill against conversation depth, both axes log · values as the September report's tables print them",
+      "footer": "hipfire final analysis 2026-09-10, tables of §3.1 and §3.2 (the per-depth rows are not committed) · llama.cpp: the report prints 2 of its 4 depths, so its lines are straight segments",
+      "alt": "Four lines of prefill speed against conversation depth on log axes, 18K to 73K tokens. The two llama.cpp lines, each drawn between its two printed depths, sit highest and fall gently, the 8-bit KV line faster than the 16-bit one. The two hipfire lines start together at about half of llama.cpp's speed and separate after 18K: at its defaults hipfire falls steeply between 37K and 55K, with the two override settings it falls less.",
+      "x": {
+        "from_label": "(\\d+)k$",
+        "name": "conversation depth (tokens)",
+        "fmt": "{:.0f}K"
+      },
+      "series": [
+        {
+          "name": "llama.cpp, 16-bit KV",
+          "source": "hip32",
+          "where": {
+            "arm": "llama.cpp f16 KV"
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "llama.cpp, 8-bit KV",
+          "source": "hip32",
+          "where": {
+            "arm": "llama.cpp q8_0 KV"
+          },
+          "color": "accent2"
+        },
+        {
+          "name": "hipfire, two overrides",
+          "source": "hip31",
+          "where": {
+            "27B prefill, tok/s": "with both flags"
+          },
+          "color": "accent3"
+        },
+        {
+          "name": "hipfire, defaults",
+          "source": "hip31",
+          "where": {
+            "27B prefill, tok/s": "default"
+          },
+          "color": "accent6"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "prefill_tok_s",
+          "stat": "mean",
+          "fmt": "{:g}",
+          "unit": "tok/s",
+          "label": "prefill",
+          "y_scale": "log",
+          "values": "none"
+        }
+      ],
+      "expect": {
+        "prefill_tok_s": {
+          "llama.cpp, 16-bit KV": {
+            "18": "901",
+            "73": "594"
+          },
+          "llama.cpp, 8-bit KV": {
+            "18": "853",
+            "73": "424"
+          },
+          "hipfire, two overrides": {
+            "18": "468.6",
+            "37": "326.4",
+            "55": "231.6",
+            "73": "146.7"
+          },
+          "hipfire, defaults": {
+            "18": "469",
+            "37": "260.5",
+            "55": "108.7",
+            "73": "80.5"
+          }
+        }
+      }
+    },
+    {
+      "id": "F9",
+      "form": "dot_strip",
+      "preset": "article",
+      "article_png": true,
+      "title": "Every MXFP4 run sits 7 to 8 times further from the reference than the closest 4-bit file",
+      "subtitle": "KL divergence per token against the Q8_0 GGUF, 128 prompts, lower is closer · whiskers: 95% interval",
+      "footer": "campaign 2026-11-09-1825-27b-arms-kld · cluster bootstrap by prompt, 2,000 resamples · the Q8_0 repeat shows the noise floor",
+      "alt": "Eleven runs, one dot each with its 95% interval, on a KL divergence axis. The Q8_0 repeat sits at 0.0018, UD-Q6_K at 0.0045, IQ4R-L-V4 on Radiance at 0.0079 and the two UD-Q4_K_XL runs at 0.0164 and 0.0172. The six MXFP4 runs, from two publishers on two engines, sit between 0.0562 and 0.0662, with intervals from 0.0389 to 0.0878.",
+      "where": {
+        "kind": "kld_forced"
+      },
+      "x": {
+        "group": "run",
+        "name": "run",
+        "values": [
+          "q8f",
+          "q6k",
+          "c",
+          "q4kxl",
+          "q4kxlf16",
+          "dfh",
+          "b",
+          "a",
+          "d0",
+          "d",
+          "d181"
+        ],
+        "labels": {
+          "q8f": "Q8_0 repeat (noise floor)",
+          "q6k": "UD-Q6_K, llama.cpp",
+          "c": "IQ4R-L-V4, Radiance 1.17",
+          "q4kxl": "UD-Q4_K_XL, llama.cpp",
+          "q4kxlf16": "UD-Q4_K_XL, 16-bit KV",
+          "dfh": "MXFP4 RedHat, full head",
+          "b": "MXFP4 Quark, Radiance 1.17",
+          "a": "MXFP4 Quark, Radiance 1.11",
+          "d0": "MXFP4 RedHat, no drafter",
+          "d": "MXFP4 RedHat, drafter",
+          "d181": "MXFP4 RedHat, Sly 1.8.1"
+        }
+      },
+      "series": [
+        {
+          "name": "KL",
+          "source": "kld",
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "kl_nats_per_tok",
+          "stat": "mean",
+          "reps": "dots",
+          "fmt": "{:.4f}",
+          "label": "KL divergence, nats per token",
+          "interval": {
+            "lo": "ci95_nats.0",
+            "hi": "ci95_nats.1"
+          }
+        }
+      ],
+      "expect": {
+        "kl_nats_per_tok": {
+          "KL": {
+            "q8f": "0.0018 (0.0007–0.0033)",
+            "q6k": "0.0045 (0.0030–0.0063)",
+            "c": "0.0079 (0.0055–0.0107)",
+            "q4kxl": "0.0164 (0.0095–0.0251)",
+            "q4kxlf16": "0.0172 (0.0098–0.0266)",
+            "dfh": "0.0562 (0.0389–0.0757)",
+            "b": "0.0575 (0.0424–0.0745)",
+            "a": "0.0598 (0.0430–0.0791)",
+            "d0": "0.0607 (0.0433–0.0803)",
+            "d": "0.0638 (0.0461–0.0839)",
+            "d181": "0.0662 (0.0476–0.0878)"
+          }
+        }
+      }
+    }
+  ]
+}
