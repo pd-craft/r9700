@@ -13,7 +13,7 @@
   {
    "id": "answers",
    "path": "docs/articles/s7-1-copies-right-counts-wrong-at-131k/article.md",
-   "sha256": "9f7c0a365be4fe46ea7d5c05947774c884fb142a37347ba3ddc3ead2bca98922",
+   "sha256": "dd693ab3b43a32ab1a952fc2a748f29d460d40b6558102a2ee389d6befb75467",
    "git": "tracked",
    "format": "md_table",
    "heading": "Appendix A: all 35 answers",
@@ -23,7 +23,7 @@
   {
    "id": "bands",
    "path": "docs/findings/quality/2026-09-02-1437-mrcr-v2-qwen38-27b-q6k.md",
-   "sha256": "60308305c8358300d500ee60adb9dd6e68a959ed27a171984db6dc6c96c664f5",
+   "sha256": "0ffcec06a44f7ac03feca9e49fc15145f0945444fa190693701f0c5b94f9a3ca",
    "git": "tracked",
    "format": "md_table",
    "heading": "The distribution is bimodal — this is the main finding",
