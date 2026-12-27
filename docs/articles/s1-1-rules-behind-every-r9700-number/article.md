@@ -1,7 +1,7 @@
 <!-- article
 id: S1.1
-version: 1
-updated: 2026-12-10
+version: 2
+updated: 2026-12-27
 published: none
 -->
 
@@ -55,22 +55,27 @@ Two of the incidents below are that: a server one of those sessions had started 
 
 One hardware fact shapes most results. The card's matrix units handle 8-bit floating point (FP8, the E4M3 format) but have no 4-bit instructions. The fastest setup in my [27B engine article](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) runs 4-bit MXFP4 weights with 8-bit activations, so its matrix multiplies use the 8-bit units.
 
-The software moves faster than the card. This is the state on the day I wrote this page, next to what the three other articles on this site ran on:
+The software moves faster than the card. This is the state on 2026-12-10, the day I wrote this page, next to what the three other articles on this site at the time ran on. The row for llama.cpp on ROCm and the kernel note below the table also name a later article:
 
 | Layer | Today | In the other articles | How I know |
 |---|---|---|---|
-| Operating system | Ubuntu 26.04.1 LTS, kernel 7.0.0-38-generic | kernel 7.0.0-38 in the October and November runs | queried today |
+| Operating system | Ubuntu 26.04.1 LTS | Ubuntu 24.04 | queried today |
+| Linux kernel | 7.0.0-38-generic | 7.0.0-38 in the October and November runs, with one exception; older before that | queried today |
 | ROCm, AMD's compute stack | 10.1.0, HIP 7.16, AMD clang 24 | ROCm 10.1 inside the vLLM images | queried today |
 | Vulkan driver | Mesa RADV 26.2.6 | not printed | queried today |
 | llama.cpp on Vulkan | b11448, Vulkan SDK 1.4.363.0 | b9950 in July, b10909 in September, b11448 in November | the promoted build link |
-| llama.cpp on ROCm | a community-patched build, linked against ROCm 10.0 | a July build labelled b9950, the same label as one of the two in the naming story below, in the 27B article's dead end at about 8 tok/s; nothing since | the promoted build link |
+| llama.cpp on ROCm | a community-patched build, linked against ROCm 10.0 | a July build labelled b9950, the same label as one of the two in the naming story below, in the 27B article's dead end at about 8 tok/s; b10909 in September, in [the article on rankings and depth](https://pd-craft.github.io/r9700/articles/engine-rankings-flip-with-depth/) | the promoted build link |
 | Sly vLLM image | 1.14.1-rocm10.1, reports vLLM 0.34.0 | 1.9.1-rocm10.1 | [the pinned image file](https://github.com/pd-craft/r9700/blob/main/stack/serve/images.conf) |
 | Native Radiance | 2.3.0 | 1.16.0 | [the pinned image file](https://github.com/pd-craft/r9700/blob/main/stack/serve/images.conf) |
-| Swap | a 4.7 GiB partition, active | none in the July reports; not recorded since | queried today |
+| Swap | a 4.7 GiB partition, active | none in the July reports and in one of October 22; 4.7 GiB on November 4 | queried today |
 
-Two rows need a word. The Radiance jump is more than a version: the 2.x line refuses the 8-bit float KV cache the free-local-model article ran on and uses an integer one, and it takes a YAML config where the old one took flags. A rerun of that article on today's pin is a different cache, and the pin is untested with Ornith 1.5.
+Three rows need a word. The kernel changed during the year: the July runs had 6.17, the September runs 7.0.0-30 and then 7.0.0-31. The exception in October is the last boots in [the GPU fault article](https://pd-craft.github.io/r9700/articles/gpu-fault-bit-44-one-variable/), which ran on 7.0.0-34.
 
-The swap row is a gap of mine. My setup notes say to keep swap off for benchmark runs, the July reports record the box without it, and it was on when I checked today. The reports from September on do not record it, so I cannot say whether it was on during the October and November runs. It is one more thing the run metadata should carry.
+The Radiance jump is more than a version: the 2.x line refuses the 8-bit float KV cache the free-local-model article ran on and uses an integer one, and it takes a YAML config where the old one took flags. A rerun of that article on today's pin is a different cache, and the pin is untested with Ornith 1.5.
+
+The swap row is a gap of mine. My setup notes say to keep swap off for benchmark runs, and it was on when I checked today. The July reports record the box without it, and so does [a report of October 22](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-10-22-1643-vllm-mxfp4-atiled-fault-and-llama-swap-serving.md). [The report of November 4](https://github.com/pd-craft/r9700/blob/main/docs/findings/radiance/2026-11-04-1746-ornith15-radiance-vs-sly-35b-27b.md) found the 4.7 GiB there and partly in use, and says that the "no swap" in my setup notes was out of date.
+
+So swap was on in early November, and I cannot say since when. The "no swap" of October may only repeat the notes, as [a report of November 9](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-11-09-1825-27b-arms-kld.md) still does. It is one more thing the run metadata should carry.
 
 Each of the two container-based engines has one pinned version for every model, and [the version matrix](https://github.com/pd-craft/r9700/blob/main/docs/guides/vllm/versions.md) lists which combination produced which measured numbers.
 
@@ -208,17 +213,19 @@ Each rep starts a fresh conversation with a unique first turn, so a rep never hi
 
 ## The memory arithmetic was four times off, so memory is sampled
 
-In July I asked how deep Qwen3.6-27B could go on this card. I computed its KV cache from the model's dimensions as if every one of its blocks kept a cache: 260 KiB per token at 16 bits. That put the ceiling at 64K tokens with a 16-bit cache and 120K with an 8-bit one, and the run seemed to agree, because those were the largest windows that loaded.
+In July I asked how deep Qwen3.6-27B could go on this card. I computed its KV cache from the model's dimensions as if every one of its blocks kept a cache: 260 KiB per token at 16 bits. That put the ceiling at 55K to 59K tokens with a 16-bit cache.
+
+The largest windows the run tested were 64K with the 16-bit cache and 120K with an 8-bit one. Both loaded, and both were already a little above what the formula allowed. I put that down to a cautious memory budget and called them the ceilings. Why the run did not make me doubt the formula is told in [my article on broken checks](https://pd-craft.github.io/r9700/articles/same-answers-two-grades-broken-grader/).
 
 [The report](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-12-0006-27b-maxctx-f16.md) was corrected the same day. Qwen3.6-27B is a hybrid: only 16 of its 65 blocks are full attention. The rest are linear-attention blocks with a fixed-size state that does not grow with the context.
 
-Only the 16 keep a cache per token, which comes to 64 KiB per token, a quarter of my assumption. By the same arithmetic the 16-bit limit moves to about 240K tokens; 64K and 120K were only the largest windows the run had tried.
+Only the 16 keep a cache per token, which comes to 64 KiB per token, a quarter of my assumption. By the same arithmetic the 16-bit limit moves to about 240K tokens; 64K and 120K were only the largest windows the run had tested.
 
-The second mistake sat inside the correction. It said that a 200K window with a 16-bit cache loaded in 31 s with 29.0 GiB of VRAM, all under the measured label. The load time was measured. The 29.0 GiB was not: no memory sample was taken in any part of that run. It stood until a review in November marked it as unsampled.
+The second mistake sat inside the correction. It said that a 200K window with a 16-bit cache, tried later that day, loaded in 31 s with 29.0 GiB of VRAM, all under the measured label. The load time was measured. The 29.0 GiB was not: no memory sample was taken in any part of that run. It stood until a review in November marked it as unsampled.
 
 The mechanism behind both: the per-token cache size depends on details a formula has to know, such as which layers keep a cache, how many heads they have and which cache type runs. The real footprint then adds compute buffers, driver staging memory and whatever else uses the card, my desktop included. A calculator can get the cache right and still get the card wrong.
 
-What a sample shows instead came two days later. In a coding test at about 133K tokens of context, I ran 14 configurations of two models and sampled memory throughout. [The report](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b.md) found host memory in use in every one of them.
+What a sample shows instead came two days later. In a coding test of five tasks, four at about 133K tokens of context and one at about 84K, I ran 14 configurations of two models and sampled memory throughout. [The report](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b.md) found host memory in use in every one of them.
 
 ![Paired horizontal bars for six configurations. Peak VRAM, against the card's 31.9 GiB: 27B Q4_K_M with 16-bit KV 29.1 GiB; 27B UD-Q4_K_XL 16-bit 29.8; 27B Q5_K_M 16-bit 30.7; 27B Q5_K_M 8-bit KV 26.8; 27B Q6_K 8-bit 29.5; 35B-A3B UD-Q4_K_M 16-bit 26.4. Peak host memory (GTT): 1.8, 1.9, 2.8, 1.7, 1.7 and 1.5 GiB. Even the 35B, with the lowest VRAM peak, used 1.5 GiB of host memory.](img/F4.svg)
 
@@ -226,7 +233,7 @@ What a sample shows instead came two days later. In a coding test at about 133K 
 
 The amounts were 1.5 to 2.8 GiB, and the lightest configuration, the 35B mixture-of-experts model with about 5 GiB of VRAM to spare, used them too. So it is not simply a full card, and the cause is still open.
 
-Why the report calls that a risk: the July box ran without swap, so host memory the GPU pins is memory the rest of the machine cannot page out. If the use grows during a long unattended run, the report's word for the outcome is a freeze, and it says so for every configuration in it.
+Why the report calls that a risk: on a box without swap, host memory the GPU pins is memory the rest of the machine cannot page out. The July reports record no swap, but none of them shows a check. If the use grows during a long unattended run, the report's word for the outcome is a freeze, and it says so for every configuration in it.
 
 The same samples settled a question the arithmetic had left open. The 27B at Q5_K_M with a 16-bit cache and the larger thinking budget, a configuration not drawn above, loaded the full 163,840-token window and completed its tasks at about 98% of the card, with 2.8 GiB in host memory as well. It fits, and it has no margin.
 
@@ -247,7 +254,9 @@ llama.cpp would have failed loudly in the same spot. It reserves its whole KV wi
 
 The second case was worse. On 7 of 19 boots without its draft model, hipfire hit a GPU memory fault on the first large request. The daemon did not exit. Ten minutes later its health endpoint still answered `{"status":"ok"}`, while the request hung until the process was killed.
 
-The endpoint never touches the GPU. Any supervisor that uses it as a liveness check, llama-swap's default included, keeps sending requests to a dead engine. My [27B engine article](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) tells the October case on the Sly image, a fault traced to one cleared address bit, with a health endpoint that also kept answering.
+The endpoint never touches the GPU. Any supervisor that uses it as a liveness check, llama-swap's default included, keeps sending requests to a dead engine. My [27B engine article](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) tells the October case on the Sly image, with a health endpoint that also kept answering.
+
+What I saw there is an address that faulted starting with `0x6`, while according to my report all the buffers sat at `0x7`. A lost address bit would fit that, but the two addresses in my report do not prove it. [The GPU fault article](https://pd-craft.github.io/r9700/articles/gpu-fault-bit-44-one-variable/) goes through the evidence.
 
 | Signal | What it said | What was happening |
 |---|---|---|
@@ -331,12 +340,12 @@ bash campaigns/perf/<stamp>-<slug>/run.sh                                # resum
 
 ## What these rules do not catch
 
-- **Later mistakes:** they did not prevent them. Several of my reports carry corrections made in November, after the rules existed; a later article in this series collects them.
+- **Later mistakes:** they did not prevent them. Several of my reports carry corrections made in November, after the rules existed; [my correction log](https://pd-craft.github.io/r9700/articles/right-table-wrong-sentence/) tells a selection of them. This page needed some too, listed under Corrections.
 - **A process that arrives mid-run:** the free-card check runs before the boot. After that, a second process has to show up in the residency check, the memory samples or a drifting repeat.
 - **A second agent:** the two-conversation cache test is still built by hand for each engine, not a cell the generator emits.
 - **The host-memory use in the July coding test:** unexplained. Until it is, the configurations in that report are not cleared for unattended runs.
 - **Other engines:** the allocator and health-check findings are for hipfire and the Sly image. Another engine needs its own look at how it allocates and what its health endpoint touches.
-- **Instruments that measure wrong:** a ruler that is itself broken is a different problem, and a later article in this series covers it.
+- **Instruments that measure wrong:** a ruler that is itself broken is a different problem, and [my article on broken checks](https://pd-craft.github.io/r9700/articles/same-answers-two-grades-broken-grader/) covers it.
 
 ## So, to sum up
 
@@ -367,6 +376,7 @@ The setup table is the stack table in The box. The exact identifiers it abbrevia
 - the growth of the engine gap, from the two ratios;
 - the reports' own percentages for the shallow tie and the deep decode lead;
 - the distance of the 164K projection past the last measured depth;
+- the prompt sizes of 133K and 84K in the July coding test: total tokens minus thinking and answer tokens;
 - the VRAM to spare in the memory figure, and that figure's conversion from MiB to GiB;
 - the per-token cache sizes, which are arithmetic on the model file's layer layout, not a sample.
 
@@ -398,7 +408,8 @@ Every document this page is written from, in the public repository:
 - [`docs/findings/quality/2026-07-13-1138-27b-quality-tuning.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-07-13-1138-27b-quality-tuning.md): the runaway explained by a guess, and its two corrections.
 - [`docs/findings/llamacpp/2026-07-16-0927-mtp-sampler-tax.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-16-0927-mtp-sampler-tax.md) and [`campaigns/perf/2026-07-16-0927-mtp-sampler-tax/`](https://github.com/pd-craft/r9700/tree/main/campaigns/perf/2026-07-16-0927-mtp-sampler-tax): the run that showed what the draft settings do.
 - [`bench/core/rowstat.py`](https://github.com/pd-craft/r9700/blob/main/bench/core/rowstat.py) and [`bench/core/figures.py`](https://github.com/pd-craft/r9700/blob/main/bench/core/figures.py): the row statistics and the figure tool.
-- The three other articles on this site: [the 27B engine journey](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/), [one vLLM flag](https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/), [what to hand a free local model](https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/).
+- The three other articles on this site when I wrote this page: [the 27B engine journey](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/), [one vLLM flag](https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/), [what to hand a free local model](https://pd-craft.github.io/r9700/articles/what-to-hand-a-free-local-model/).
+- For the corrections of 2026-12-27: [the GPU fault article](https://pd-craft.github.io/r9700/articles/gpu-fault-bit-44-one-variable/) and [the fault report](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-10-23-0023-vllm-gpu-fault-solved-hip-kernarg.md) with its note on the address pair; [the b10909 build check](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/build-checks/2026-09-11-1537-llamacpp-b10909-build-check.md), which ran on ROCm, and [the July 19 report](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-07-19-0000-ornith-vs-gemma.md) with the Gemma run; [the hipfire baseline](https://github.com/pd-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-bench-baseline.md) for the first September kernel; [the article on broken checks](https://pd-craft.github.io/r9700/articles/same-answers-two-grades-broken-grader/); [the article on rankings and depth](https://pd-craft.github.io/r9700/articles/engine-rankings-flip-with-depth/); [the correction log](https://pd-craft.github.io/r9700/articles/right-table-wrong-sentence/); the reports of [October 22](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-10-22-1643-vllm-mxfp4-atiled-fault-and-llama-swap-serving.md), [November 4](https://github.com/pd-craft/r9700/blob/main/docs/findings/radiance/2026-11-04-1746-ornith15-radiance-vs-sly-35b-27b.md) and [November 9](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-11-09-1825-27b-arms-kld.md) for what they say about swap; [the article on the thinking budget](https://pd-craft.github.io/r9700/articles/thinking-budget-at-133k-tokens/) and [the July token totals per task](https://github.com/pd-craft/r9700/blob/main/campaigns/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b/results/summary_by_task.json) for the prompt sizes.
 
 ## Reproduce
 
@@ -455,7 +466,12 @@ Two repository rules have no incident in the reports above. Rule 13 is a capacit
 
 ## Corrections
 
-None yet.
+- **2026-12-27, the window formula (the memory section).** This page said that my formula put the ceiling at 64K tokens with a 16-bit cache and 120K with an 8-bit one. It now says that the formula gave 55K to 59K with the 16-bit cache, and that 64K and 120K were the largest windows the run tested, and both loaded. A 200K window with the 16-bit cache loaded later the same day. I had mixed up the calculation and the run; [the report](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-12-0006-27b-maxctx-f16.md) lists both side by side. The 260 KiB per token were wrong whichever limit they gave, and the corrected limit of about 240K stays.
+- **2026-12-27, the GPU fault on the Sly image (the section on the quiet log).** This page called it a fault traced to one cleared address bit. It now says what I saw, an address starting with `0x6` where the buffers sat at `0x7`, and that this does not prove a lost bit. With the bit put back, the address that faulted still lies 6.7 GiB past the weight it was supposed to read (derived; the arithmetic is in [the GPU fault article](https://pd-craft.github.io/r9700/articles/gpu-fault-bit-44-one-variable/)). The cause is not proven.
+- **2026-12-27, the operating system and the kernel (the table in The box).** This page gave kernel 7.0.0-38 for all the October and November runs, and no kernel for the earlier ones. The last boots in the GPU fault article ran on 7.0.0-34. The paragraph below the table now says so, and it adds 6.17 for July and 7.0.0-30, then 7.0.0-31, for September. The table also names Ubuntu 24.04 for the runs of the articles; I upgraded the machine to 26.04 after the November runs.
+- **2026-12-27, llama.cpp on ROCm (the same table).** This page said "nothing since" the July build. That was wrong: I used llama.cpp on ROCm again with other models, among others Gemma 4 31B on July 19 and Qwen3.8-27B on September 11. Both are in [the correction log](https://pd-craft.github.io/r9700/articles/right-table-wrong-sentence/). The run behind the 8 tok/s I did not repeat with its own model and build. The table now names the September build, b10909.
+- **2026-12-27, swap (the same table and the paragraphs on it).** This page said that no report since July records swap, so I could not say whether it was on in October and November. That was wrong. [The report of November 4](https://github.com/pd-craft/r9700/blob/main/docs/findings/radiance/2026-11-04-1746-ornith15-radiance-vs-sly-35b-27b.md) records 4.7 GiB of swap, with 566 MiB in use before one of its runs, and calls the "no swap" in my setup notes out of date. [A report of October 22](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-10-22-1643-vllm-mxfp4-atiled-fault-and-llama-swap-serving.md) prints "no swap". When it was turned on is still unknown. The memory section also said as a fact that the July box ran without swap; it now says that the July reports record it so, without a check.
+- **2026-12-27, the July coding test (the memory section).** This page said that the test ran at about 133K tokens of context. That holds for four of its five tasks; the fifth had 84,425 (derived; [the article on the thinking budget](https://pd-craft.github.io/r9700/articles/thinking-budget-at-133k-tokens/) has the detail). The text and the subtitle of Figure 4 now give both. The memory samples do not change.
 
 ## Disclosure
 

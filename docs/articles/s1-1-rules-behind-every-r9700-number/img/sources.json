@@ -2,11 +2,11 @@
  "tool": {
   "name": "bench/core/figures.py",
   "dirty": false,
-  "python": "3.14.4"
+  "python": "3.13.5"
  },
  "spec": {
   "path": "docs/articles/s1-1-rules-behind-every-r9700-number/figures.json",
-  "sha256": "1f313df599d78860b08040457b6b4ae73f6ec431903042b59ec4b68ed5bc70c8"
+  "sha256": "752c4094cbe43257048b2dfd3f15d90704712ce34f7b85e0cf6726662880466f"
  },
  "draft": false,
  "inputs": [
@@ -104,7 +104,7 @@
   },
   {
    "path": "F4.svg",
-   "sha256": "a09a514e4b77c0475baceee94044eb82066e6806bcd305c903d049456a4bc4c3",
+   "sha256": "5f164748f49b47479366d91560c8be501bf5749381941dbb7e803645bf27ccae",
    "preset": "article",
    "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
   },
@@ -119,8 +119,8 @@
    "svg": "F2.svg",
    "png": "F2-2x.png",
    "svg_sha256": "639770d742f1a625292b429af361430ad92c0920b7a14c6b3279d334800fd0eb",
-   "png_sha256": "55a5834d29b17685b951839074eca8ffcc143ec52ba980f44b5a12e95eed8359",
-   "png_bytes": 140374,
+   "png_sha256": "83d46f9afa2b3dd5e6a9e032eeed27781d56cdbc9e405f076251d3b48829a908",
+   "png_bytes": 143096,
    "svg_size": [
     640,
     511
@@ -135,11 +135,11 @@
    "margin_px": 28,
    "surface": "#fcfcfb",
    "chrome": "/usr/bin/google-chrome-stable",
-   "chrome_version": "Google Chrome 158.0.8127.36",
+   "chrome_version": "Google Chrome 159.0.8154.112",
    "font": "Noto Sans",
    "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
    "font_system_ui": "Noto Sans",
-   "fontconfig": "fontconfig version 2.17.1",
+   "fontconfig": "fontconfig version 2.15.0",
    "pil": "12.1.1"
   },
   {
@@ -147,8 +147,8 @@
    "svg": "F3.svg",
    "png": "F3-2x.png",
    "svg_sha256": "83802cb57ce3619ee2ea0f43fccdf37eaa255de3dd786496fd0cb100f5854144",
-   "png_sha256": "27979f11e2a7a7f74f525d6d33d4aa57408921336cbac1a85efa1919d055db3d",
-   "png_bytes": 121271,
+   "png_sha256": "cf2608f0d0c33eb0ab4017f7496fb599f64593e816777c88a74820515ffc93a7",
+   "png_bytes": 122722,
    "svg_size": [
     640,
     333
@@ -163,11 +163,11 @@
    "margin_px": 28,
    "surface": "#fcfcfb",
    "chrome": "/usr/bin/google-chrome-stable",
-   "chrome_version": "Google Chrome 158.0.8127.36",
+   "chrome_version": "Google Chrome 159.0.8154.112",
    "font": "Noto Sans",
    "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
    "font_system_ui": "Noto Sans",
-   "fontconfig": "fontconfig version 2.17.1",
+   "fontconfig": "fontconfig version 2.15.0",
    "pil": "12.1.1"
   },
   {
@@ -175,8 +175,8 @@
    "svg": "F3-feed.svg",
    "png": "F3-feed-1080x1080.png",
    "svg_sha256": "e6c932fff4e861e8b450daa47502ff2e831fc5d8d3cf5406ff5b0228a60023a3",
-   "png_sha256": "8228ea6b1ae3edca690ca81d47ccc32fb7f13ff91803d66c35560314aee05fc2",
-   "png_bytes": 121774,
+   "png_sha256": "f8c22e20d97ba600235168966e35bf97e9cc41f33367276ea458c0c49c67c990",
+   "png_bytes": 121199,
    "svg_size": [
     540,
     540
@@ -191,20 +191,20 @@
    "margin_px": 40,
    "surface": "#fcfcfb",
    "chrome": "/usr/bin/google-chrome-stable",
-   "chrome_version": "Google Chrome 158.0.8127.36",
+   "chrome_version": "Google Chrome 159.0.8154.112",
    "font": "Noto Sans",
    "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
    "font_system_ui": "Noto Sans",
-   "fontconfig": "fontconfig version 2.17.1",
+   "fontconfig": "fontconfig version 2.15.0",
    "pil": "12.1.1"
   },
   {
    "tool": "bench/core/svg2png.py",
    "svg": "F4.svg",
    "png": "F4-2x.png",
-   "svg_sha256": "a09a514e4b77c0475baceee94044eb82066e6806bcd305c903d049456a4bc4c3",
-   "png_sha256": "75268fb53cf62e5943eaa0d85ebe8570de953ccc0a5ada6b72a7f517f3e74a93",
-   "png_bytes": 176181,
+   "svg_sha256": "5f164748f49b47479366d91560c8be501bf5749381941dbb7e803645bf27ccae",
+   "png_sha256": "0c3a365b5db801ec7c2ce39c7b7e792d91c0dc7e78b70e61afc0ce82ab9008b0",
+   "png_bytes": 184174,
    "svg_size": [
     640,
     623
@@ -219,11 +219,11 @@
    "margin_px": 28,
    "surface": "#fcfcfb",
    "chrome": "/usr/bin/google-chrome-stable",
-   "chrome_version": "Google Chrome 158.0.8127.36",
+   "chrome_version": "Google Chrome 159.0.8154.112",
    "font": "Noto Sans",
    "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
    "font_system_ui": "Noto Sans",
-   "fontconfig": "fontconfig version 2.17.1",
+   "fontconfig": "fontconfig version 2.15.0",
    "pil": "12.1.1"
   }
  ]

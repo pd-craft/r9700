@@ -204,7 +204,7 @@
       "preset": "article",
       "article_png": true,
       "title": "Every one of these runs used host memory, even the 35B with 5.4 GiB of VRAM free",
-      "subtitle": "Sampled peaks, GiB, in a coding test at about 133K tokens, window 163,840 · six of the 14 configurations (thinking budget 4,096) · 16-bit or 8-bit: the KV cache type",
+      "subtitle": "Sampled peaks, GiB, in a coding test of five tasks (four at about 133K tokens, one at about 84K), window 163,840 · six of the 14 configurations (thinking budget 4,096) · 16-bit or 8-bit: the KV cache type",
       "footer": "llama.cpp Vulkan b9950, -ub 2048 -b 4096 -fa on, draft head on · Qwen3.6 GGUF files · one R9700 · July 2026 · peaks as printed in the campaign digest, one boot per configuration",
       "alt": "Paired horizontal bars for six configurations. Peak VRAM, against the card's 31.9 GiB: 27B Q4_K_M with 16-bit KV 29.1 GiB; 27B UD-Q4_K_XL 16-bit 29.8; 27B Q5_K_M 16-bit 30.7; 27B Q5_K_M 8-bit KV 26.8; 27B Q6_K 8-bit 29.5; 35B-A3B UD-Q4_K_M 16-bit 26.4. Peak host memory (GTT): 1.8, 1.9, 2.8, 1.7, 1.7 and 1.5 GiB. Even the 35B, with the lowest VRAM peak, used 1.5 GiB of host memory.",
       "x": {

@@ -143,7 +143,7 @@ This holds for Qwen3.8-27B on one R9700, with prompts of 246 to 4,681 tokens, mo
 
 **Radiance.** I now run 2.3.0, which loads the IQ4R file with an integer 8-bit cache in place of `fp8`. I have not scored that. The model card says that 1.16.0 and older refuse the file; I did not test it.
 
-What does the closer file cost in speed? I have not measured it well enough to print a number here: I have one pilot with two requests per file, usable for decode at a single depth, and that makes no comparison. [The story of my 27B engine tests](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) shows those pilot rows beside the speeds of the other engines. Read them as a first look; my report keeps them as pilot data and not as a result.
+What does the closer file cost in speed? I have not measured it well enough to print a number here: I have one pilot with two requests per file, usable for decode at a single depth, and that makes no comparison. [The story of my 27B engine tests](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) printed those pilot rows until 2026-12-27 and has withdrawn them since; my report keeps them as pilot data and not as a result.
 
 **Sly vLLM.** Whether the full-precision output layer still fits with a window you can work in, and what it costs in speed, I did not measure.
 

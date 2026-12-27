@@ -1,5 +1,5 @@
 {
-  "article": "S4.0 v3: a 27B coding model on one AMD R9700, 80 tok/s at 145K tokens of context",
+  "article": "S4.0 v4: a 27B coding model on one AMD R9700, 80 tok/s at 145K tokens of context",
   "sources": {
     "jul": "campaigns/perf/2026-07-13-0733-27b-serving-substrate/results/results.jsonl",
     "sep_lcpp": "campaigns/perf/2026-09-12-1844-vllm-window-budgets/results/2026-09-12-1943-vllm-bigwindow-depthcurve/llamacpp-200k/results.jsonl",
@@ -206,7 +206,7 @@
       "article_png": true,
       "title": "An 8-bit KV cache cost llama.cpp 12% of prefill at 32K and 19% at 64K",
       "subtitle": "Cold prefill speed, 16-bit against 8-bit KV cache · bars: mean of 3 requests · dots: each request",
-      "footer": "Qwen3.6-27B Q4_K_M · llama.cpp Vulkan b9950, -ub 2048 -b 4096 -fa on, window 65,536 · one R9700 · July 2026 · decode was a tie (27.8 against 28.2 tok/s at 32K)",
+      "footer": "Qwen3.6-27B Q4_K_M · llama.cpp Vulkan b9950, -ub 2048 -b 4096 -fa on, window 65,536 · one R9700 · July 2026 · decode without the draft head was 1.7% higher with the 8-bit cache at 32K (28.2 against 27.8 tok/s)",
       "alt": "Paired horizontal bars for 32K and 64K tokens of context. Prefill with a 16-bit KV cache: 756 and 666 tokens per second. With an 8-bit KV cache: 667 and 539, which is 11.8 and 19.1 percent slower.",
       "where": {
         "kind": "request"
@@ -688,9 +688,9 @@
       "form": "dot_strip",
       "preset": "article",
       "article_png": true,
-      "title": "Every MXFP4 run sits 7 to 8 times further from the reference than the closest 4-bit file",
+      "title": "Six MXFP4 runs sit 7 to 8 times further from the reference than the IQ4R file",
       "subtitle": "KL divergence per token against the Q8_0 GGUF, 128 prompts, lower is closer · whiskers: 95% interval",
-      "footer": "campaign 2026-11-09-1825-27b-arms-kld · cluster bootstrap by prompt, 2,000 resamples · the Q8_0 repeat shows the noise floor",
+      "footer": "campaign 2026-11-09-1825-27b-arms-kld · cluster bootstrap by prompt, 2,000 resamples · the Q8_0 repeat shows the noise floor · not drawn: a fine-tuned MXFP4 model, further out",
       "alt": "Eleven runs, one dot each with its 95% interval, on a KL divergence axis. The Q8_0 repeat sits at 0.0018, UD-Q6_K at 0.0045, IQ4R-L-V4 on Radiance at 0.0079 and the two UD-Q4_K_XL runs at 0.0164 and 0.0172. The six MXFP4 runs, from two publishers on two engines, sit between 0.0562 and 0.0662, with intervals from 0.0389 to 0.0878.",
       "where": {
         "kind": "kld_forced"

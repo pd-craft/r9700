@@ -1,15 +1,15 @@
 <!-- article
 id: S4.0
-version: 3
-updated: 2026-12-04
+version: 4
+updated: 2026-12-27
 published: none
 -->
 
 # A 27B coding model on one AMD card: 80 tok/s at 145K tokens of context
 
-**In July I had 28 tok/s at 32K and did not know what a draft head was. Five months and six runtimes later: what made it fast, what lost, and why the fastest setup is the least faithful.**
+**In July I had 28 tok/s at 32K and did not know what a draft head was. Five months and six runtimes later: what made it fast, what lost, and why the fastest setup is among the least faithful.**
 
-*Peter Dajka · 2026-12-04 · independent, self-purchased hardware*
+*Peter Dajka · 2026-12-04, corrected 2026-12-27 · independent, self-purchased hardware*
 
 In July I put a dense 27B coding model on one 32 GB Radeon AI PRO R9700 and asked one question. Can this card serve it at the depth of a real repository, 100K tokens of context and more, fast enough to work with?
 
@@ -23,7 +23,7 @@ Little of that came from tuning. It came from a second, small model that drafts 
 - **What paid:** the drafter, worth 3.8 to 5.3 times the decode speed of the same server without it under stock acceptance, and, as I read it, kernels that use the card's 8-bit matrix units for prompt reading (not separated from the weight format).
 - **What lost:** hipfire and stock vLLM. Stock vLLM's fast paths are gated on head size and platform; hipfire's 32,768-token ceiling was certified on another head count.
 - **Depth changes the answer:** the first vLLM build lost to llama.cpp at 8K and was level by about 40K; the two curves cross near 38K by interpolation. Test at the depth you will work at.
-- **The catch:** the fastest weight format sits 7 to 8 times further from the 8-bit reference model than the best 4-bit format I measured. If fidelity matters more to you than speed, the choice is different.
+- **The catch:** the MXFP4 weights of the fastest setup sit 7 to 8 times further from the 8-bit reference model than the IQ4R file I ran on Radiance. If fidelity matters more to you than speed, the choice may be different.
 
 There are three honest ways to put the start next to the end, and they give different gains:
 
@@ -43,7 +43,9 @@ Everything here was measured on the one card on my desk, between July and Novemb
 
 ## llama.cpp on Vulkan worked on day one, and its limits showed at depth
 
-I expected AMD's own compute stack, ROCm, to be the fast path. llama.cpp's ROCm build was the first dead end: on prompts of 4K to 12K tokens it read at about 8 tok/s, where the Vulkan build read 831 at 8K, same model, same flags. I stopped that run after 25 minutes and did not go back. ROCm itself came back later in this story; the engine I ended on runs on it.
+I expected AMD's own compute stack, ROCm, to be the fast path. llama.cpp's ROCm build was the first dead end: on prompts of 4K to 12K tokens it read at about 8 tok/s, where the Vulkan build read 831 at 8K, same model, same flags. I stopped that run after 25 minutes.
+
+It was one stopped run and not a verdict. In September [a newer version read a 32K prompt a little faster on ROCm than on Vulkan](https://pd-craft.github.io/r9700/articles/right-table-wrong-sentence/), in one run each and with no noise estimate. ROCm itself came back later in this story too; the engine I ended on runs on it.
 
 On Vulkan the model was the Q4_K_M file of Qwen3.6-27B, which carries a built-in draft head. A draft head lets the model propose a few tokens ahead and check them in one step. On my first day I did not know what one was, so my first numbers ran without it. Three settings decided how usable it was at 32K tokens:
 
@@ -51,11 +53,13 @@ On Vulkan the model was the Q4_K_M file of Qwen3.6-27B, which carries a built-in
 |---|---|---|
 | Reusing a cached prompt prefix | time to first token from 42.7 s to 3.1 s | nothing; it is built in |
 | The draft head | decode from 27.8 to 55.2 tok/s | prefill 5% slower, about 1.4 GiB more VRAM |
-| An 8-bit KV cache | about 2 GiB of VRAM saved | prefill 12% slower, and decode 2 to 3% higher |
+| An 8-bit KV cache | about 2 GiB of VRAM saved | prefill 12% slower; decode 2 to 3% higher without the draft head |
 
 The first row matters most for agent work. An agent sends the same long prefix again on every turn, and with the prefix cached the wait dropped by a factor of 13.7. Raw prompt speed only decides the first turn.
 
 The third row is the one to remember, because it keeps coming back in this story.
+
+The small decode gain comes from runs without the draft head, at 32K and 64K. In [a later July test](https://pd-craft.github.io/r9700/articles/thinking-budget-at-133k-tokens/) with the draft head on, most of it behind about 133K tokens, decode was 18% lower with the 8-bit cache: 35.4 against 43.1 tok/s, means over five tasks, on a Q5_K_M file of the same model.
 
 ![Paired horizontal bars for 32K and 64K tokens of context. Prefill with a 16-bit KV cache: 756 and 666 tokens per second. With an 8-bit KV cache: 667 and 539, which is 11.8 and 19.1 percent slower.](img/F3.svg)
 
@@ -65,7 +69,7 @@ My reading, which I did not isolate: a quantised KV cache has to be unpacked on 
 
 *So did it reach repository depth?*
 
-It did. In a coding test at about 133K tokens it kept working and decoded at 46 tok/s with the draft head. But every configuration in that test spilled 1.5 to 2.8 GiB into host memory, on a machine without swap.
+It did. In that July coding test four of the five tasks came with about 133K tokens of context and the fifth with about 84K. The Q4_K_M file kept working and decoded at 46 tok/s with the draft head. But every configuration in that test spilled 1.5 to 2.8 GiB into host memory, on a machine without swap.
 
 So I had a baseline that worked, a decode rate that fell with depth, and a memory picture I did not trust for unattended runs. From there the path forked:
 
@@ -76,7 +80,7 @@ flowchart TD
   B -->|"flat decode at depth"| D["vllm-radiance"]
   D -->|"flat, but only 44 tok/s"| E["October: Sly vLLM, MXFP4, drafter"]
   E -->|"November: how faithful?"| G["MXFP4: fastest, furthest"]
-  E -->|"November: how faithful?"| H["Radiance 4-bit: closest, slower"]
+  E -->|"November: how faithful?"| H["IQ4R on Radiance: closer, speed open"]
 ```
 
 > **Figure 3.** The route from July to November. Each arrow carries the finding that forced the next step.
@@ -139,7 +143,11 @@ At 98K vllm-radiance decoded at 44 tok/s and llama.cpp at 35. Where the lines cr
 
 *Why does one fall and the other not?*
 
-I do not know. The obvious suspect is the 8-bit KV cache this llama.cpp server ran to fit its 200K window, but my July pair argues against it: there the 8-bit cache cost prompt reading and left decode level, and decode with the 16-bit cache fell with depth too. The two servers also differed in weights and window, so this compares two deployments, not two engines, and the decode slope stays open.
+I do not know. The obvious suspect is the 8-bit KV cache this llama.cpp server ran to fit its 200K window, and my two July pairs disagree about it. Without the draft head, at 32K and 64K, decode was 2 to 3% higher with the 8-bit cache. With the draft head on, mostly behind about 133K tokens, it was 18% lower.
+
+This server had its draft head on, so the cache may explain part of the fall. But decode with the 16-bit cache fell with depth too.
+
+The two servers also differed in weights and window, so this compares two deployments, not two engines, and the decode slope stays open.
 
 The build was still not the answer: decode near 44 tok/s, a window that ended at about 115K tokens, and prompt reading level with llama.cpp's past 20K. Its weights were 4-bit, but its activations stayed at 16 bits. It settled the direction anyway: vLLM with kernels for this card, and something stronger than a built-in draft head.
 
@@ -177,9 +185,13 @@ It is a tight fit. With my desktop running, the card peaked at 31,797 of its 32,
 
 ## Two traps on the way: a fault the health check could not see, and a speed-up that made runs slower
 
-**The fault.** On the first October image, the first real request from my coding agent killed the engine with `HSA_STATUS_ERROR_MEMORY_FAULT` on about 12 of 21 boots. The server then hung for minutes while its health endpoint kept answering: the second engine in this story to report a dead engine as alive.
+**The fault.** On the first October images, my coding agent killed the engine with `HSA_STATUS_ERROR_MEMORY_FAULT` in 10 of 18 boots, in 9 of them on its first request. With prepared prompts it was 2 of 3. Three of the 18 ended on an error of the client, and I count them as not faulted. Many of these boots carried a change I was testing, so the counts describe one evening and are not a fault rate.
 
-I ruled out the kernel version, the context size, the image version and buffer overruns. A pointer log gave the clue: the address that faulted was a valid buffer address with one bit cleared, bit 44.
+The server then hung for minutes while its health endpoint kept answering: the second engine in this story to report a dead engine as alive.
+
+I ruled out the kernel version, the context size, the image version and buffer overruns. A pointer log gave a hint. By my report, every fault address of that night began with `0x6`, while every buffer sat at `0x7`. Those digits are one bit apart, bit 44, so it looks like a pointer that lost a bit on its way to the GPU.
+
+That is my best explanation and not a finding. The one address pair the report prints does not show it: with the bit put back, the address still misses the weight by 6.7 GiB. [The article on this fault](https://pd-craft.github.io/r9700/articles/gpu-fault-bit-44-one-variable/) goes through the evidence.
 
 By default the runtime places a kernel's arguments in GPU memory that the CPU writes over PCIe. One environment variable, `HIP_FORCE_DEV_KERNARG=0`, keeps them in host memory. With it, 3 of 3 boots ran clean, plus a fourth through my model switcher, at the same speed.
 
@@ -199,31 +211,37 @@ Then I ran a real task, a blind code review driven by a coding agent, once per s
 
 The relaxed setting was 65% faster per token and took 2.4 times as long. Half of what it generated was the model repeating itself inside its own reasoning. The score counts how many of the findings of a reference review each run matched, weighted by severity.
 
-Stock drafting accepts a drafted token with the probability the big model gives it, so a repeated line always has a chance of being rejected. The relaxed rule raises that acceptance. On Sly 1.8.1, a token the model gives 0.5 or more probability is accepted with certainty, so a loop has no exit; the 1.9.1 cap restores about half of the stock escape. That is my reading of the code and the transcripts.
+Stock drafting accepts a drafted token with the probability the big model gives it, so a repeated line always has a chance of being rejected. The relaxed rule raises that acceptance.
 
-Setting the rule to zero restores stock acceptance. Neither of my two reviews at zero, this one and an earlier one on the previous image, looped. Since then I judge a serving setup by wall time and tokens generated on a real task. Tokens per second alone can go up while the work goes slower.
+On Sly 1.8.1, a token the model gives 0.5 or more probability is accepted with certainty, which closes the main way out of a loop. One exit stays open: after a fully accepted draft the model adds one token of its own by its normal rule. The 1.9.1 cap restores about half of the stock escape. That is my reading of the code and the transcripts.
+
+Setting the rule to zero restores stock acceptance. I now have [six sessions on this review task at zero](https://pd-craft.github.io/r9700/articles/faster-tokens-slower-agent-task/). My loop detector found no loop in the five it checked. But one of those five was cut at its one-hour limit without a review, and a second check found it working out the same reasoning again. So stock acceptance is no guarantee that a run finishes.
+
+Since the pair above I judge a serving setup by wall time and tokens generated on a real task. Tokens per second alone can go up while the work goes slower.
 
 The table holds one more lesson. Under stock acceptance the real review decoded at 55.8 tok/s, well below the 74 to 100 of the short probes in Figure 8. The drafter accepted about as many tokens per step as in the probes, so acceptance does not explain the gap; I have not measured the drafter's step cost on this task.
 
 The review is a whole agent session with tool calls, measured as the median of the server's own rate log, and I have not separated the causes. On this one review the rate was nearer 56 than 80; one task is not a forecast for real agent work.
 
-## The fastest weight format is the least faithful 4-bit one I measured
+## The fastest setup is among the furthest from the 8-bit model
 
 *So is the fast setup the one to run?*
 
-That depends on a number I only measured in November: how far each 4-bit format drifts from the 8-bit reference model. I compared next-token probabilities on 128 prompts, mostly code, as a KL divergence. Lower is closer:
+That depends on a number I only measured in November: how far each 4-bit file drifts from the 8-bit reference model. I compared next-token probabilities on 128 prompts, mostly code, as a KL divergence. Lower is closer:
 
 ![Eleven runs, one dot each with its 95% interval, on a KL divergence axis. The Q8_0 repeat sits at 0.0018, UD-Q6_K at 0.0045, IQ4R-L-V4 on Radiance at 0.0079 and the two UD-Q4_K_XL runs at 0.0164 and 0.0172. The six MXFP4 runs, from two publishers on two engines, sit between 0.0562 and 0.0662, with intervals from 0.0389 to 0.0878.](img/F9.svg)
 
 > **Figure 9.** How far each run's next-token probabilities sit from the 8-bit reference. The 6-bit Q6_K file is there for scale; the RedHat runs without a version ran on Sly 1.11, and "full head" keeps the output layer at full precision. Every MXFP4 interval sits clear of every GGUF and Radiance 4-bit interval. Top-token agreement per run is in Appendix C.
 
-IQ4R-L-V4 is the native Radiance engine's own 4-bit format. Its file is the closest 4-bit model I have, and MXFP4 sits 7 to 8 times further out.
+IQ4R-L-V4 is the native Radiance engine's own 4-bit format. Its file scored 0.0079, and the six MXFP4 runs in the figure sit 7 to 8 times further out. I do not rank it against the GGUF files in the figure: there the file, the engine and the KV cache differ at once, as [my article on the two 4-bit files](https://pd-craft.github.io/r9700/articles/one-engine-two-four-bit-files/) explains.
 
-One engine is not the cause. Two MXFP4 builds from two publishers, one on Radiance and one on vLLM, landed in the same place, so I read the format as carrying the distance (my inference from two builds). The drafter showed no cost I could resolve, and neither did the 8-bit KV cache on llama.cpp. KV precision, as far as I can measure it, costs speed at depth and not fidelity.
+Two MXFP4 builds from two publishers, one on Radiance and one on vLLM, landed in the same range, so I do not blame one engine. I read the file as carrying the distance (my inference from two builds). "The file" means the whole recipe: the number format, the way it was prepared, and the engine code that runs it. I did not separate them.
+
+Loading the drafter made no difference I could resolve, in a test that never lets it draft. The 8-bit KV cache showed no cost on llama.cpp, but the window and the number of slots changed in the same test. The `fp8` cache of Radiance and Sly I did not test, so what it costs in fidelity is open.
 
 What this number is not: a task score. It measures closeness on short prompts, none longer than 4.7K tokens, and I have not run my coding tests across the formats. An MXFP4 model that drifts further may still write code that passes.
 
-The closest format has a price in speed. At 98K tokens Radiance decoded at about 74 tok/s against 94 for the fast setup, and its prompt reading was behind by a similar share. Those Radiance numbers come from a short pilot inside the fidelity run, with a different probe, so take the gap as roughly a fifth, not as a ranking.
+What does the closer file cost in speed? I have no result to print. The only Radiance run at 98K was a short pilot inside the fidelity run, and my report withdrew its speed tables.
 
 ## What to run
 
@@ -232,10 +250,10 @@ This applies to what I measured: one R9700 with a desktop on it, Qwen3.8-27B, on
 | If you need | Run | Decode at about 98K, tok/s | Prefill at about 98K, tok/s | Distance from reference |
 |---|---|---:|---:|---:|
 | Speed and a long window | MXFP4 on Sly vLLM, drafter, stock acceptance | 93.9 | 2,416 | 0.064 to 0.066 |
-| The most faithful 4-bit model | IQ4R-L-V4 on native Radiance, drafter in the file | 74.5 | 1,867 | 0.0079 |
+| On Radiance, the file closer to the 8-bit model | IQ4R-L-V4, drafter in the file | no result | no result | 0.0079 |
 | No containers | Q4 GGUF on llama.cpp Vulkan, draft head, 8-bit KV | 35.4 | 637 | 0.0164 |
 
-The three rows come from three different runs with different probes and builds; Appendix A has each one in full. The first row's distance is for its drafter runs (Sly 1.11.0 and 1.8.1, Appendix C), not for the 1.9.1 speed run.
+The two rows with speeds come from different runs with different builds; Appendix A has both in full. The last column compares whole setups, so it does not rank the IQ4R file against the GGUF file. The first row's distance is for its drafter runs (Sly 1.11.0 and 1.8.1, Appendix C), not for the 1.9.1 speed run.
 
 **Sly vLLM.** For the first row, these are the options that matter, with the ids I ran. I measured image 1.9.1. In a short November check, 1.14.1 read prompts 1 to 2% faster than 1.9.1, with about 2.3 GiB less VRAM while serving, and it is the one I run now; its decode at depth I have not measured.
 
@@ -270,16 +288,16 @@ Whatever you run, three habits carry over:
 - **The same model across the whole path.** July is Qwen3.6-27B, September onward is Qwen3.8-27B. I never ran the new model on the July build or the old one on vLLM, so the first two comparison rows mix model, format, engine and drafter.
 - **Anything past 145K on the final setup.** The window is 262K. A fill test on the earlier image reached 169K tokens with flat memory, but I have no speed curve there.
 - **Task quality across weight formats.** The fidelity figure is a distance on short prompts. Whether MXFP4 writes worse code than the Radiance format is not answered.
-- **A depth curve for the faithful setup.** Radiance has one point at 98K, from two requests of a pilot. Its newer version is unmeasured at depth.
+- **The speed of the IQ4R file.** Radiance has no speed result at depth that I would quote, in either version.
 - **More than one request at a time.** All probes are single requests, two or three per depth, and with a drafter two requests of the same shape can differ by a fifth. I run two sequences daily; that load is not in these numbers.
 
 ## So, to sum up
 
 1. **Every wrong turn looked right in a short test.** The engine choice, the KV setting, the acceptance rule: each changed sign at depth or on a real task.
 2. **A fast path has an address.** Three fast paths in two engines were fast for some model on some card. Read the engine's dispatch code before you believe a benchmark made on another shape.
-3. **A trade, not a verdict.** Until the faithful setup has a depth curve and the formats a coding-task comparison, the last table is a choice between speed and fidelity.
+3. **A trade, not a verdict.** Until the IQ4R file has a depth curve and the formats a coding-task comparison, the last table is a choice between speed and fidelity, and it does not show what the fidelity costs.
 
-I reserve the right to be wrong on the KV thread: only the July pair is a controlled comparison.
+I reserve the right to be wrong on the KV thread: my only controlled speed comparisons are the two July pairs, and they disagree on decode.
 
 ## How I measured
 
@@ -296,7 +314,7 @@ I reserve the right to be wrong on the KV thread: only the July pair is a contro
 | November, fidelity | reference `Qwen3.8-27B` Q8_0 on llama.cpp `b11448` with 16-bit KV; Sly 1.11.0 and 1.8.1; native Radiance 1.11.0 and 1.17.0. The Radiance file: `qwen3.8-27b-iq4r-l-v4.rad` from `StillDeadcode/qwen3.8-27b-iqr-v4`, drafter merged in, 7 draft tokens, fp8 KV, window 260,000 for two sequences, `--gpu-headroom-mib 596` |
 | November, version checks | Sly 1.14.1 and Radiance 2.3.0 against the versions above, GPU clocks capped at 2350 MHz (core) and 875 MHz (memory) |
 
-**Method.** The speed probes send a code-review task padded to the target size, with a unique prefix so nothing is served from the prefix cache (the cached-prefix row of July shares its prefix on purpose), one request at a time. Each reply is 256 tokens unless a row says otherwise. Prefill is prompt tokens ÷ time to first token on the July, October and vllm-radiance rows; the September llama.cpp rows report the server's own prompt timing, which at 98K is about 3% faster than that ratio (636.6 against 618.6). Decode is the generation rate after the first token. A rate quoted for a depth is the mean of its requests (two or three), except the hipfire rows (medians of five runs) and the blind review (a median of the server's rate log). Depths are named by their nominal size; the real token counts are in Appendix A. My first prefill numbers in July came from prompts of 51 to 99 tokens and read about 200 tok/s; a fixed cost per request dominates at that size, so I discarded them.
+**Method.** The speed probes send a code-review task padded to the target size, with a unique prefix so nothing is served from the prefix cache (the cached-prefix row of July shares its prefix on purpose), one request at a time. Each reply is 256 tokens unless a row says otherwise. Prefill is prompt tokens ÷ time to first token on the July, October and vllm-radiance rows; the September llama.cpp rows report the server's own prompt timing, which at 98K is about 3% faster than that ratio (636.6 against 618.6). Decode is the generation rate after the first token. A rate quoted for a depth is the mean of its requests (two or three), except the blind review (a median of the server's rate log). The hipfire table is outside that rule: my report calls its 73K ratio (1.82 times, 146.7 against 80.5) a median of five runs and names no statistic for the other values. Depths are named by their nominal size; the real token counts are in Appendix A. My first prefill numbers in July came from prompts of 51 to 99 tokens and read about 200 tok/s; a fixed cost per request dominates at that size, so I discarded them.
 
 **Fits.** An exponent is the slope of a straight-line fit of log rate against log prompt size, over four depths. The figure tool computes it on the nominal sizes, so it can differ in the second decimal from a fit on the real token counts. I project nothing beyond the deepest measured point.
 
@@ -341,9 +359,9 @@ All rates are means of the request rows of one run. "Host spill" is the peak of 
 
 The prefill figure of the cached-prefix row is an effective rate (the whole prompt over a short wait), not kernel throughput. The ROCm build of the same llama.cpp version read at a steady 8.06 to 8.23 tok/s over the first 12K tokens of a 32K prompt, from the server's own timing lines; that run never completed a request.
 
-The 133K coding test (five hard TypeScript tasks, three repetitions each, a prompt of about 132.9K tokens, thinking capped at 4,096 tokens): the Q4_K_M file with 16-bit KV decoded at 46.1 tok/s, took 156.9 s per full answer, and peaked at 29,809 MiB VRAM with 1,825 MiB of host spill. Across all 14 configurations of that test, 27B and 35B, the host spill peaked between 1,551 and 2,841 MiB.
+The 133K coding test (five hard TypeScript tasks, three repetitions each, thinking capped at 4,096 tokens; the prompt had 132,715 to 132,796 tokens in four tasks and 84,425 in the fifth, derived from the token totals): the Q4_K_M file with 16-bit KV decoded at 46.1 tok/s, took 156.9 s per full answer, and peaked at 29,809 MiB VRAM with 1,825 MiB of host spill. The Q5_K_M file decoded at 43.1 tok/s with 16-bit KV and at 35.4 with 8-bit KV, draft head on in both. Across all 14 configurations of that test, 27B and 35B, the host spill peaked between 1,551 and 2,841 MiB.
 
-**A2. September, hipfire against llama.cpp, Qwen3.8-27B, prefill in tok/s; the hipfire rows are medians of five runs.**
+**A2. September, hipfire against llama.cpp, Qwen3.8-27B, prefill in tok/s.**
 
 | Run | 18K | 37K | 55K | 73K | Exponent | R² |
 |---|---:|---:|---:|---:|---:|---:|
@@ -352,7 +370,7 @@ The 133K coding test (five hard TypeScript tasks, three repetitions each, a prom
 | llama.cpp, 16-bit KV | 901 | | | 594 | −0.294 | 0.992 |
 | llama.cpp, 8-bit KV | 853 | | | 424 | −0.499 | 0.989 |
 
-The report prints the two middle depths for hipfire only. Deep prefill on hipfire repeated to within ±27%, so these are medians. The two-agent cache test: four requests, 53.4, 52.2, 52.4 and 52.3 s, the third and fourth adding 400 characters each to a conversation of about 18K tokens.
+The report prints the two middle depths for hipfire only. It calls its 73K ratio (1.82 times, 146.7 against 80.5) a median of five runs. Deep prefill on hipfire repeated only to within ±27%, so the report asks for medians there. For the other values it names no statistic. The two-agent cache test: four requests, 53.4, 52.2, 52.4 and 52.3 s, the third and fourth adding 400 characters each to a conversation of about 18K tokens.
 
 Stock vLLM 0.29.0 with the alternative attention backend, a 32,768-token prompt and 2,048 generated tokens: prefill 222.4 tok/s, decode 14.12 tok/s, 147.3 s to the first token, about 292 s for the request. llama.cpp `b10909` on Vulkan did the same shape in 110.2 s (a different tool and weight file, so indicative only). The default backend's run at this size was stopped by hand and is not quoted.
 
@@ -383,7 +401,7 @@ Whole-run memory peaks: llama.cpp 28,101 MiB VRAM with 2,283 MiB of host spill; 
 | no drafter, 136K | 135,689 to 135,690 | 2 | 1,501.8 | 17.94 | 90.35 | 30,039 / 77 |
 | drafter, 8K | 8,139 to 8,141 | 2 | 2,644.8 | 136.62 | 3.09 | 30,442 / 89 |
 | drafter, 20K | 20,081 to 20,082 | 2 | 2,639.7 | 86.68 | 7.61 | 30,442 / 90 |
-| drafter, 40K | 39,981 to 39,982 | 2 | 2,355.9 | 101.77 | 16.97 | 30,442 / 99 |
+| drafter, 40K | 39,981 to 39,982 | 2 | 2,356.0 | 101.77 | 16.97 | 30,442 / 99 |
 | drafter, 136K | 135,691 to 135,692 | 2 | 1,499.2 | 100.53 | 90.51 | 30,442 / 98 |
 
 The first request at a new prompt size compiles kernels and reads slower: the 20K and 40K means without the drafter include one such request each (1,870 and 1,987 tok/s against 2,574 and 2,291 on the clean one). On clean repetitions the drafter's prefill is within 3% of the baseline at all four depths. The relaxed acceptance rule changes only how many drafted tokens are kept, so the decode gain here (2.8 to 5.6 times) is larger than it would be under stock acceptance; Figure 7 shows the stock version on the final image. The KV pool went from 433,957 to 345,297 tokens with the drafter loaded. The growing conversation: nine turns from about 10K to 131K tokens; 184.8 s without the drafter (the one repetition that finished; the other faulted on its last turn) and 108.3 s with it, both under the relaxed rule. With the drafter the last turn added 15,737 new tokens to 115,280 cached ones and waited 14.32 and 14.22 s in the two repetitions, against 90.83 and 90.20 s for the two cold prompts of 135,691 and 135,692 tokens. The fill test in a 170,000-token window peaked at 30,259 MiB during a cold prefill of 148,642 tokens and then held 29,774 MiB until 169.3K tokens.
@@ -406,16 +424,6 @@ The first request at a new prompt size compiles kernels and reads slower: the 20
 | no drafter, 98K | 97,951 | 2 | 2,426.4 | 19.07 | 40.37 | 30,991 / 230 |
 
 Tokens accepted per drafter step, from the server counters of each depth: 3.69 at 10K, 2.87 at 50K, 3.98 at 98K, 3.57 at 145K; the blind review under stock acceptance ran at 3.38. The run without a drafter is a separate campaign on the same image and model with a smaller window and no 145K depth; acceptance rules act only on drafted tokens, so it serves both settings. Whole request at 98K, a 256-token reply: 43.28 s with the drafter, 53.75 s without, and 165.8 s on the September llama.cpp server (Appendix A3, 98,104 to 98,105 prompt tokens).
-
-**A6. November, native Radiance 1.17.0 at 98K, 512-token replies through the completions API, window 260,000 for two sequences.**
-
-<!-- ledger: 205 -->
-| Run | Prompt tokens | Requests | Prefill (tok/s) | Decode (tok/s) | Time to first token (s) | Peak VRAM / host spill (MiB) |
-|---|---:|---:|---:|---:|---:|---:|
-| Radiance 1.17.0, IQ4R-L-V4, 98K | 97,937 to 97,942 | 2 | 1,867.2 | 74.47 | 52.47 | 32,095 / 334 |
-| Radiance 1.17.0, Quark MXFP4, 98K | 97,941 | 2 | 2,022.8 | 88.63 | 48.44 | 32,062 / 341 |
-
-These rows are from the speed pilot of the fidelity run, which my report keeps as pilot data rather than as a speed result. Its 10K rows are not usable for decode (the replies stopped after a few dozen tokens), so there is no curve.
 
 ## Appendix B: campaigns and launch configuration
 
@@ -474,7 +482,7 @@ The campaign's own chart of all fifteen runs, with 95% bands and top-token disag
 | RedHat MXFP4, Sly 1.11.0, drafter | 0.0638 | 0.0461 to 0.0839 | 95.4% |
 | RedHat MXFP4, Sly 1.8.1, drafter | 0.0662 | 0.0476 to 0.0878 | 95.3% |
 
-Paired differences that the story relies on: MXFP4 on Radiance against MXFP4 on Sly vLLM, −0.0032 with an interval from −0.0131 to +0.0076, not resolved. Drafter on against off, +0.0031, interval −0.0002 to +0.0065, not resolved. 16-bit against 8-bit KV at Q6_K, −0.00003, not resolved; at Q4_K_XL, +0.0009 with an interval from +0.0002 to +0.0018, so the 8-bit cache measured marginally closer. The ratio in the story is 0.0562 ÷ 0.0079 = 7.1 and 0.0662 ÷ 0.0079 = 8.3.
+Paired differences that the story relies on: MXFP4 on Radiance against MXFP4 on Sly vLLM, −0.0032 with an interval from −0.0131 to +0.0076, not resolved. Drafter on against off, +0.0031, interval −0.0002 to +0.0065, not resolved. 16-bit against 8-bit KV at Q6_K, −0.00003, not resolved; at Q4_K_XL, +0.0009 with an interval from +0.0002 to +0.0018, so the 8-bit cache measured marginally closer. The 16-bit runs also had a smaller window and one slot in place of two. The ratio in the story is 0.0562 ÷ 0.0079 = 7.1 and 0.0662 ÷ 0.0079 = 8.3.
 
 ## Appendix D: the fault and the November version checks
 
@@ -486,12 +494,12 @@ Paired differences that the story relies on: MXFP4 on Radiance against MXFP4 on 
 | A regression in the new image | the previous image passed once, then faulted | not the image |
 | It depends on the window size | fault at the smallest window tried, 120K | not the window |
 | A kernel reads or writes past a buffer | padded buffers still faulted | not a buffer overrun |
-| Which buffer is it | pointer log: a weight address with bit 44 cleared | a corrupted pointer |
+| Which buffer is it | pointer log: fault at `0x6…`, the weight at `0x7…` | a damaged pointer is likely, not shown |
 | Only the prefill kernels are affected | the decode kernel faulted too | every kernel |
 | The GPU driver of the newer kernel | the older kernel faulted too | not the driver version |
 | Kernel arguments are corrupted on the way to the GPU | `HIP_FORCE_DEV_KERNARG=0`: 3 of 3 boots clean | the fix |
 
-In the pointer log every faulting address started with `0x6…` while every buffer lives at `0x7…`: the same pointer with bit 44 cleared. The fix runs were all on kernel 7.0.0-34. My later launcher profile ran without the variable from 2026-10-24 and got it back on 2026-11-17 as a precaution.
+**The addresses and the counts.** By the report, every fault address started with `0x6…` while every buffer sat at `0x7…`. It prints one pair, and that pair differs in 13 bits. With bit 44 set again, the fault address still lies 6.7 GiB past the weight, so a single lost bit is a hypothesis. The 18 agent boots and the 3 with prepared prompts are the "about 12 of 21" of my report. Two of the agent boots ran the version before, Sly 1.5.1. The fix runs were all on kernel 7.0.0-34. My later launcher profile ran without the variable from 2026-10-24 and got it back on 2026-11-17 as a precaution.
 
 **November version checks.** One request of about 8K tokens and one cold turn of about 10K tokens per version, GPU clocks capped, so the rows compare with each other only.
 
@@ -518,7 +526,21 @@ Decode in these single runs moved with the drafter's acceptance on the sampled r
 
 ## Corrections
 
-None yet.
+2026-12-27. While writing newer articles I checked this one against its sources again. The speeds of the final setup (Appendix A5) did not change. These passages did:
+
+- **The fault address.** The article said that the faulting address was a valid buffer address with bit 44 cleared. The address pair printed in my report does not show that. With the bit put back it still misses by 6.7 GiB, and the two addresses differ in 13 bits. The lost bit is now called a hypothesis ([details](https://pd-craft.github.io/r9700/articles/gpu-fault-bit-44-one-variable/)).
+- **How often it faulted.** It said that the agent's first request killed the engine on about 12 of 21 boots. That count mixed agent sessions with prepared prompts. With the agent it was 10 of 18 boots, 9 of them on the first request; with prepared prompts it was 2 of 3.
+- **Loops at stock acceptance.** It said that a loop on Sly 1.8.1 has no exit, and that neither of my two reviews at zero looped. One narrow exit exists. I now have six such sessions, and one of them was cut at its time limit while going over the same reasoning again ([details](https://pd-craft.github.io/r9700/articles/faster-tokens-slower-agent-task/)).
+- **Radiance speeds, withdrawn.** It printed a pilot at 98K: 74.5 tok/s decode for IQ4R and 88.6 for MXFP4, with their prompt-reading speeds (1,867 and 2,023 tok/s), and called the price of the closer file roughly a fifth. My report does not count that pilot as a result and withdrew its speed tables. The sentences, the two speed cells and Appendix A6 are gone, and nothing replaces them.
+- **IQ4R as the most faithful 4-bit model, withdrawn.** File, engine and KV cache differ at once between IQ4R and the GGUF files, so I no longer rank them. The comparison with MXFP4 stays ([details](https://pd-craft.github.io/r9700/articles/one-engine-two-four-bit-files/)). The title of Figure 9, the last node of Figure 3 and one heading changed with it.
+- **The fastest setup as the least faithful.** The subtitle said so. One MXFP4 run sits further out than that setup: a fine-tuned model that Figure 9 does not draw (Appendix C). The subtitle and the heading of the fidelity section now say "among", and the title of Figure 9 now counts the six MXFP4 runs it draws.
+- **What carries the distance.** It said the 4-bit format. It now says the file as a whole, because I did not separate the format from its preparation and the engine code.
+- **KV cache and fidelity.** It said that KV precision, as far as I can measure it, costs speed at depth and not fidelity. The test behind it covers llama.cpp only and also changed the window and the slots. The `fp8` cache of Radiance and Sly was not tested. The drafter was only loaded in that test, never used.
+- **KV cache and decode.** It said that an 8-bit cache raises decode by 2 to 3%. That holds for the runs without the draft head, at 32K and 64K. With the draft head on, in the long coding test, decode was 18% lower with the 8-bit cache (35.4 against 43.1 tok/s, means over five tasks; [details](https://pd-craft.github.io/r9700/articles/thinking-budget-at-133k-tokens/)). The paragraph on why llama.cpp slows down with depth, the closing remark on the KV cache and the footer of Figure 2 changed with it.
+- **Prompt size of the July coding test.** It gave about 132.9K tokens for all five tasks. Four had 132,715 to 132,796 tokens and the fifth had 84,425, derived from the token totals.
+- **hipfire statistics.** It called all hipfire rows medians of five runs. My report says that about one ratio only, 1.82 times at 73K (146.7 against 80.5), and names no statistic for the other values.
+- **ROCm in llama.cpp.** It said that I did not go back after the first slow run. I did: in September a newer version read a 32K prompt faster on ROCm than on Vulkan (952 against 872 tok/s, one run each; [details](https://pd-craft.github.io/r9700/articles/right-table-wrong-sentence/)).
+- **A rounding, on the first October image.** The prefill at 40K with the drafter in Appendix A4 was 2,355.9 tok/s. The mean of the two requests is 2,355.95, printed now as 2,356.0.
 
 ## Disclosure
 

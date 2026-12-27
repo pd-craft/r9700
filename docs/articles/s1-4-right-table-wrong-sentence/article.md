@@ -1,6 +1,6 @@
 <!-- article
 id: S1.4
-version: 1
+version: 2
 updated: 2026-12-27
 published: none
 -->
@@ -29,7 +29,7 @@ So this article is not about bad measurements. It is about what I wrote next to 
 - **The cost:** I promised that three tries with the 35B take less time than one with the slower 27B, and they take longer. I called one setting harmful without proof, and I wrote off a compute backend after a single stopped run.
 - **What does not help enough:** better measuring. For 11 of the 19 entries, the correction needed no new run.
 - **What to do:** before you publish a ratio, find both rows it comes from and say aloud what each one is. Then search for every other place that repeats the claim.
-- **The limit:** a correction reaches only the page I put it on. On the day I wrote this, two older articles on this site still contradicted newer ones.
+- **The limit:** a correction reaches only the page I put it on. On the day I wrote this, two older articles on this site still contradicted newer ones. I corrected both the same day.
 
 ## I divided the writing speeds and wrote about the waiting time
 
@@ -132,7 +132,7 @@ In September a newer version read [a 32K prompt a little faster on ROCm than on 
 
 The three rows have different models and versions, so they do not show what was wrong in the first run. I don't know, and I have no record of repeating it. They do show that "ROCm is unusable here" was more than one stopped run could carry.
 
-And the claim is still out there. [The July report](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-13-0733-27b-serving-substrate.md) has no correction note on the day I write this. [My 27B article](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) says about ROCm in llama.cpp that I did not go back. I did, twice.
+And the claim is still out there. [The July report](https://github.com/pd-craft/r9700/blob/main/docs/findings/llamacpp/2026-07-13-0733-27b-serving-substrate.md) has no correction note on the day I write this. [My 27B article](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) said about ROCm in llama.cpp that I did not go back. I did, twice, and since 2026-12-27 that page has a correction note.
 
 The second door was a search. In November I looked for a 35B model that writes about 200 tok/s on this card and reported that no candidate had a real chance. [The answer was in another engine's model list](https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/). Ornith 1.5 35B on native Radiance measured about 220 the same afternoon, behind a 10K prompt. (Native Radiance is an engine of its own. vllm-radiance from above is vLLM with kernels by the same developer.)
 
@@ -150,9 +150,9 @@ Superlatives and counts are the first to go stale. Every new row can make "faste
 
 It happens between documents too, and corrections have the same problem. The withdrawn depth claim from above is still standing in another finding of the same report; it is on [my list of open errata](https://github.com/pd-craft/r9700/blob/main/docs/ERRATA.md).
 
-My articles are no better. Before writing this I had the newer ones read against the older ones. The 27B article says that the coding test from the first story had prompts of 133K tokens. The newer article on that test found that one of the five tasks had 84K. The older page still has the old sentence.
+My articles were no better. Before writing this I had the newer ones read against the older ones. The 27B article said that the coding test from the first story had prompts of 133K tokens. The newer article on that test found that one of the five tasks had 84K. The older page still had the old sentence on the day I wrote this one.
 
-Appendix B lists six such places on two pages. In three of them a condition got lost on the way: which client, which task, which part of the file. That is what I would look for first when I retell an old result.
+Appendix B lists six such places on two pages. I corrected all six the same day, each with a dated note on its own page. In three of them a condition got lost on the way: which client, which task, which part of the file. That is what I would look for first when I retell an old result.
 
 ## What to check before you publish a comparison
 
@@ -316,22 +316,22 @@ The last column says whether the correction needed a new run: 11 times no, 7 tim
 | 2026-11-23 | [15.8](https://github.com/pd-craft/r9700/blob/main/docs/research/vllm/2026-11-04-1702-qwen35-35b-a3b-radiance-config-alternatives.md) and [14.22 tok/s](https://github.com/pd-craft/r9700/blob/main/docs/research/vllm/2026-11-04-1630-qwen35-35b-a3b-vllm-rocm-decode-gap.md) for the same three requests | both right: mean and median of 19.22, 14.22 and 14.08 | two statistics that look like a conflict, 11% apart (derived) | note | no |
 | 2026-12-04 | [Haiku takes 3.9 times as long](https://github.com/pd-craft/r9700/blob/main/docs/findings/workers/2026-11-05-0814-ornith-use-cases.md) as my local model, median of 15 pairs of runs | 3.66 times (derived) | not supported by the rows; the reason is not recorded | slip | no |
 
-## Appendix B: where older articles are behind newer ones
+## Appendix B: where older articles were behind newer ones
 
-The state of 2026-12-27. Neither of the two older pages, [27B engines](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) and [method](https://pd-craft.github.io/r9700/articles/rules-behind-every-r9700-number/), has a correction note for these. I list them here so that you do not have to find them yourself; the pages are unchanged.
+When I wrote this article on 2026-12-27, neither of the two older pages, [27B engines](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/) and [method](https://pd-craft.github.io/r9700/articles/rules-behind-every-r9700-number/), had a correction note for these. Both got one the same day. The last column says what each page has now. The table covers these six places; it does not say that nothing else on the two pages is behind.
 
-| Older article | What it says | What the newer source says |
-|---|---|---|
-| 27B engines | the July coding test had prompts of 133K tokens | [one of the five tasks had 84K](https://pd-craft.github.io/r9700/articles/thinking-budget-at-133k-tokens/) |
-| 27B engines | the coding agent's first request killed about 12 of 21 server starts | [with the agent it was 10 of 18](https://pd-craft.github.io/r9700/articles/gpu-fault-bit-44-one-variable/), 9 of them on the first request; the other starts got prepared prompts |
-| 27B engines | the 4-bit format carries the distance from the 8-bit model (marked there as an inference) | [the file as a whole does](https://pd-craft.github.io/r9700/articles/one-engine-two-four-bit-files/); the format was not separated from the rest of it |
-| 27B engines | I did not go back to ROCm in llama.cpp | two later runs, on July 19 and September 11 (told above) |
-| 27B engines, method | the address of a GPU fault was a valid one with a single bit cleared | [the two printed addresses do not show that](https://pd-craft.github.io/r9700/articles/gpu-fault-bit-44-one-variable/). This is an open conflict: the main report still states the claim, with a note |
-| Method | a formula put the largest window at 64K tokens | [the formula gave 55K to 59K](https://pd-craft.github.io/r9700/articles/same-answers-two-grades-broken-grader/), and 64K was the largest window of that run. Both articles say that the formula was wrong |
+| Older article | What it said | What the newer source says | Corrected there, with a note? |
+|---|---|---|---|
+| 27B engines | the July coding test had prompts of 133K tokens | [one of the five tasks had 84K](https://pd-craft.github.io/r9700/articles/thinking-budget-at-133k-tokens/) | yes; it gives both sizes |
+| 27B engines | the coding agent's first request killed about 12 of 21 server starts | [with the agent it was 10 of 18](https://pd-craft.github.io/r9700/articles/gpu-fault-bit-44-one-variable/), 9 of them on the first request; the other starts got prepared prompts | yes; it gives the two groups apart |
+| 27B engines | the 4-bit format carries the distance from the 8-bit model (marked there as an inference) | [the file as a whole does](https://pd-craft.github.io/r9700/articles/one-engine-two-four-bit-files/); the format was not separated from the rest of it | yes; it says the file as a whole, still as an inference |
+| 27B engines | I did not go back to ROCm in llama.cpp | two later runs, on July 19 and September 11 (told above) | yes; it says that I went back, and names the September run |
+| 27B engines, method | the address of a GPU fault was a valid one with a single bit cleared | [the two printed addresses do not show that](https://pd-craft.github.io/r9700/articles/gpu-fault-bit-44-one-variable/). This is an open conflict: the main report still states the claim, with a note | yes, on both pages; neither calls the lost bit proven. The conflict in the report stays open |
+| Method | a formula put the largest window at 64K tokens | [the formula gave 55K to 59K](https://pd-craft.github.io/r9700/articles/same-answers-two-grades-broken-grader/), and 64K was the largest window of that run. Both articles say that the formula was wrong | yes; it gives 55K to 59K, and 64K as the largest window that run tested |
 
 ## Corrections
 
-None yet.
+- **2026-12-27, the two older articles (the short version, the ROCm story, the section on corrections and Appendix B).** The first version of this page said that my 27B article and my method page still contradicted newer articles in six places, had no correction note and were unchanged. That was true when I wrote it. Both pages were corrected the same day, and each now has a dated note for its places. This page now tells it in the past tense, and Appendix B has a column with what each page says now. No measured value changed.
 
 ## Disclosure
 
