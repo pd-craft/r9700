@@ -18,6 +18,7 @@ campaign: campaigns/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b
 > (14 cells × 5 hardest tasks × 3 reps, all at ~132.9k tokens). Flags/params are `MEASURED` from that
 > campaign's `serve_llamacpp.sh` + `capture.py` invocation and its `out/props_*.json`. `INFERRED` = reasoning.
 > (⚠️ **CORRECTED 2026-11-23 (owner decision):** the meta block's `campaign:` line was `campaigns/quality/2026-07-13-1657-27b-quality-at-depth`; it now names `campaigns/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b`, where every table number here comes from: the four config labels this doc cites exist only in that campaign's `results/`, none of the 1657 campaign's ten labels appears here. The file name keeps its 2026-07-13-1657 stamp.)
+> (⚠️ **CORRECTED 2026-12-27:** "all at ~132.9k tokens" holds for four of the five tasks; `pricing-deferred` ran behind 84,425 tokens in every cell, `campaigns/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b/results/summary_by_task.json`, `total_tok` − `think_tok` − `answer_tok`.)
 >
 > **VRAM/speed are measured at ctx 163840 / ~133k-token depth.** At **100k** the KV cache is smaller, so
 > the VRAM columns are **upper bounds** and speeds **lower bounds** (methodology rule 13: Q5_K_M f16 @163840

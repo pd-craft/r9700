@@ -22,10 +22,10 @@ without polluting the generic rules.
   2026-10-25 (⚠️ **CORRECTED 2026-11-23:** was "2026-10-25" alone; git: the user decision is dated 2026-10-24 in the profile's own comment, and the profile was first committed without the variable on 2026-10-25; `settings.md` gives the decision date), set again defensively 2026-11-17 (every Sly profile, via `sly-official/_engine.env`).
 - **Issue / goal:** random `HSA_STATUS_ERROR_MEMORY_FAULT` ("page not present"), then a 5–16 min hang
   and a dead engine. Hit the first request on ~12 of ~21 boots of Sly radiance 1.5.1/1.6.0 MXFP4 +
-  DFlash, at any ctx, with or without llama-swap. Goal: find the root cause and a fix that kept full
+  DFlash, at any ctx, with or without llama-swap (⚠️ **NOTE, noted 2026-12-27:** this pools agent sessions, 10 of 18 boots, with prepared prompts, 2 of 3, and two kernels and image versions; it is not a fault rate for one setup, see the Evidence row of `docs/findings/vllm/2026-10-23-0023-vllm-gpu-fault-solved-hip-kernarg.md`). Goal: find the root cause and a fix that kept full
   speed.
 - **Root cause (INFERRED, strong):** a **corrupted kernel-argument pointer** — the fault address was a
-  valid buffer pointer with **bit 44 cleared** (all fault addresses `0x6…`, all buffers `0x7…`). By
+  valid buffer pointer with **bit 44 cleared** (all fault addresses `0x6…`, all buffers `0x7…`). (⚠️ **OPEN CONFLICT, noted 2026-12-27:** the two addresses printed in the report do not show a cleared bit 44: `0x6c94bc6a2000` with bit 44 set lies 7,227,449,344 bytes (6.7 GiB) past `0x7c930da00000`, and the two differ in 13 bits (arithmetic, INFERRED). The lost bit is a hypothesis; see the Root cause row of `docs/findings/vllm/2026-10-23-0023-vllm-gpu-fault-solved-hip-kernarg.md`.) By
   default HIP places kernel arguments in **device memory that the CPU writes over the PCIe BAR**;
   moving them to **host memory** stops the faults. Ruled out (MEASURED): llama-swap, ctx size, Sly
   version, the A-tiled path, an M-tail over-read/over-write, prefill-only kernels, and the amdgpu

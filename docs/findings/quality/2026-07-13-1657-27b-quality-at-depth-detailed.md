@@ -109,7 +109,7 @@ did not get better and did not run again. Re-grading only replaces a broken *rul
   old/new values are mixed anywhere in the analysis, and **every analytical chart (d1–d8) is built
   from it.**
 - The original grade is preserved as `scores_typescript.orig.jsonl` **only** as an incident record,
-  shown once in §1.4.
+  shown once in §1.4. (⚠️ **CORRECTED 2026-12-27:** the voided scores also stand, without a mark, in this campaign's `results/summary.md`, `summary.json`, `appendix.md` and `scores_typescript.jsonl` (24 to 33 TS%, 0 hard passes). Those files are a frozen record; take TS% and hard-pass from `scores_typescript_regraded.jsonl` or `summary_by_task.json`.)
 - Untouched by the bug and used as-is: the **blind-judge** scores (the judge read raw answers, never
   the grader) and every **timing / token / memory / throughput** number.
 

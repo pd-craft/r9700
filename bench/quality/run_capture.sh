@@ -252,7 +252,8 @@ done
 
 # --- 3. grade every captured reply with the real toolchain ---
 # GRADER SELF-CHECK (the fix): PROVE vitest actually runs in this environment before trusting any
-# grade. selftest runs tsc+eslint+vitest on reference fixtures and asserts good>mediocre>bad. If it
+# grade. selftest runs tsc+eslint+vitest on reference fixtures and asserts the order good>mediocre>bad
+# AND the levels: good > 0.9 with a hard pass, mediocre 0.3-0.8 and bad < 0.2 without one. If it
 # fails (e.g. vitest can't spawn under memory pressure — the bug that voided the previous run), ABORT
 # loudly instead of recording silent zeros.
 echo; echo "=== grader self-check (vitest must run) ==="

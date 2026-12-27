@@ -10,7 +10,7 @@ an issue lives in `settings.md`; a fix that was version/env-specific lives in `h
   deep conversation of a boot**; MEASURED tally **2 faults in 84 requests, 2 of 4 serving boots**,
   both in the 2nd deep conversation.
 - **status:** **resolved / not live** — graduated to `historical.md`. Root cause (INFERRED, strong): a
-  corrupted kernel-argument pointer (bit 44 cleared); fixed by `HIP_FORCE_DEV_KERNARG=0` (kernargs in
+  corrupted kernel-argument pointer (bit 44 cleared; ⚠️ **OPEN CONFLICT, noted 2026-12-27:** the address pair printed in the report does not show a cleared bit 44, it is 6.7 GiB off, see the Root cause row of `docs/findings/vllm/2026-10-23-0023-vllm-gpu-fault-solved-hip-kernarg.md`); fixed by `HIP_FORCE_DEV_KERNARG=0` (kernargs in
   host memory). Not seen on the current images (1.8.1/1.9.1); since 2026-11-17 every Sly profile sets
   the fix again defensively (kernel -38 faulted without it; the fix is verified on -34 only).
 - **version seen:** sly-radiance 1.6.0 / 1.5.1 + kernel 7.0.0-34 / -38.
@@ -96,7 +96,7 @@ an issue lives in `settings.md`; a fix that was version/env-specific lives in `h
 - **workaround:** `RADIANCE_CACTUS_DELTA=0` for bit-exact stock acceptance (what upstream radiance runs).
 - **upstream mitigation (2026-10-30):** Sly 1.9.0 adds a fade (δ falls to 0 between 4,096 and 16,384 output
   tokens; `RADIANCE_CACTUS_FADE_END=0` = off) and a cap (`RADIANCE_CACTUS_CAP_R`, default 0.5; `0` = off; env knobs `CACTUS_FADE_START/END`, `CACTUS_CAP_R`, see `settings.md`); 1.9.1 adds the
-  `v22.5-sly2` template (older turns' reasoning not replayed). CLAIMED: loops 20/32 → 3/32; #164 still open.
+  `v22.5-sly2` template (older turns' reasoning not replayed). CLAIMED: loops 20/32 → 3/32; #164 still open. (⚠️ **SUPERSEDED, noted 2026-12-27:** issue #164 was closed as "not planned" on 2026-12-04, after 10 days without activity, not by a fix. The 20/32 → 3/32 is the effect of the template alone, both arms on 1.9.0 at δ 0.5; a second run with all reasoning replayed had 15/32. Source: the [issue](https://github.com/SlyBase/vllm-sly-radiance/issues/164) and the [1.9.1 release notes](https://github.com/SlyBase/vllm-sly-radiance/releases/tag/v1.9.1), "Measured", read 2026-12-27.)
   The sly-redhat profile runs 1.9.1 since 2026-10-30 (smoke test `campaigns/perf/2026-10-30-1745-sly-1.9.1-smoke/`);
   MEASURED on a real session (`docs/findings/agentic/2026-10-30-1552-dpf-brief-fix-heretic-vs-redhat.md`, Claude Code
   dp-forge brief fix W2-08, RedHat MXFP4 + DFlash2 k=7, budget RUNBOOK): **reduced, not removed**. 10-s decode windows
