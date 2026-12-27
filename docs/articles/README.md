@@ -17,6 +17,7 @@ Long-form write-ups built from the reports. Read them on the site:
 | [llama.cpp led decode by 60% at 8K tokens, vllm-radiance by 25% at 98K](s4-2-engine-rankings-flip-with-depth/article.md) | Why an engine ranking measured with a short prompt does not hold for a long one |
 | [My local 27B at 131K tokens: 35 near-exact copies, 5 of them of the wrong text](s7-1-copies-right-counts-wrong-at-131k/article.md) | What a long-context retrieval benchmark shows about a local 27B, and how its answers fail |
 | [One agent task, one run per draft setting: 65% faster decode, but 2.4 times as long](s5-3-faster-tokens-slower-agent-task/article.md) | Why a faster decode rate made one agent task slower: a case study of reasoning loops |
+| [My table said 2.2 times as fast. My recommendation said 3.7](s1-4-right-table-wrong-sentence/article.md) | A log of the claims I took back in my own reports, and the checks that would have caught them |
 
 Each folder holds the text (`article.md`), a ledger with the source of every printed number (`sources.md`), and the
 figures with their specification (`figures.json`, `img/`). To redraw the figures from the committed rows, see

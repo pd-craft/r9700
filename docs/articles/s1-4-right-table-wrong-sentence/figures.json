@@ -1,0 +1,272 @@
+{
+  "article": "S1.4: corrections to my own benchmark write-ups",
+  "rounding": "half_up",
+  "sources": {
+    "july": {
+      "path": "campaigns/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b/results/summary.md",
+      "format": "md_table",
+      "provenance": "MEASURED",
+      "heading": "Per-cell aggregates",
+      "table": 0,
+      "keys": {
+        "test": {
+          "field": "depth"
+        },
+        "label": {
+          "field": "cell"
+        }
+      }
+    },
+    "h_l": "campaigns/investigation/2026-09-10-0100-hipfire-engine-evaluation/results/baseline-qwen38-noreason.jsonl",
+    "h_off": "campaigns/investigation/2026-09-10-0100-hipfire-engine-evaluation/results/hipfire-mq4pro-dflash-off.jsonl",
+    "h_on": "campaigns/investigation/2026-09-10-0100-hipfire-engine-evaluation/results/hipfire-mq4pro-dflash-on.jsonl",
+    "rad": {
+      "glob": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/radiance-r4d-mtp8/**/results.jsonl"
+    },
+    "lcp": {
+      "glob": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/llamacpp-mtp/**/results.jsonl"
+    }
+  },
+  "figures": [
+    {
+      "id": "F1",
+      "form": "paired_bars",
+      "preset": "article",
+      "article_png": true,
+      "title": "The 35B writes 3.7 times as fast as the 27B Q6_K, but answers only 2.2 times as fast",
+      "subtitle": "The same July coding test, two quantities: writing speed (longer is better) and time to a full answer (shorter is better)",
+      "footer": "Averages of 15 answers per model, ratios computed from them · prompt of about 133K tokens on four of five tasks · 35B: thinking budget 16,384 tokens, 16-bit KV cache · 27B: 4,096, KV cache 16-bit (Q4_K_M) and 8-bit (Q6_K) · llama.cpp Vulkan, July 2026",
+      "alt": "Two panels of horizontal bars for three models on the same coding test. Writing speed: 27B Q4_K_M 46.1 tokens per second, 27B Q6_K 32.6, 35B-A3B 120.1. Time to a full answer: 156.9 seconds, 212.6 seconds and 96.2 seconds. Computed from these averages, the 35B writes 3.7 times as fast as the 27B Q6_K and gets to a full answer 2.2 times as fast.",
+      "x": {
+        "group": "test",
+        "name": "test",
+        "values": [
+          "120k"
+        ],
+        "labels": {
+          "120k": "average of 15"
+        }
+      },
+      "series": [
+        {
+          "name": "27B Q4_K_M",
+          "source": "july",
+          "labels": [
+            "un-d128-f16-rb4096"
+          ],
+          "where": {
+            "cell": "un-d128-f16-rb4096"
+          },
+          "color": "grey"
+        },
+        {
+          "name": "27B Q6_K",
+          "source": "july",
+          "labels": [
+            "q6-d128-q8-rb4096"
+          ],
+          "where": {
+            "cell": "q6-d128-q8-rb4096"
+          },
+          "color": "grey"
+        },
+        {
+          "name": "35B-A3B",
+          "source": "july",
+          "labels": [
+            "a3b-d128-f16-rb16384"
+          ],
+          "where": {
+            "cell": "a3b-d128-f16-rb16384"
+          },
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "decode t/s",
+          "stat": "mean",
+          "fmt": "{:.1f}",
+          "unit": "tok/s",
+          "label": "writing speed"
+        },
+        {
+          "metric": "full s",
+          "stat": "mean",
+          "fmt": "{:.1f}",
+          "unit": "s",
+          "label": "time to a full answer"
+        }
+      ],
+      "expect": {
+        "decode t/s": {
+          "27B Q4_K_M": {
+            "120k": "46.1"
+          },
+          "27B Q6_K": {
+            "120k": "32.6"
+          },
+          "35B-A3B": {
+            "120k": "120.1"
+          }
+        },
+        "full s": {
+          "27B Q4_K_M": {
+            "120k": "156.9"
+          },
+          "27B Q6_K": {
+            "120k": "212.6"
+          },
+          "35B-A3B": {
+            "120k": "96.2"
+          }
+        }
+      },
+      "feed": {
+        "preset": "feed-1x1",
+        "title": "The 35B: writes 3.7 times as fast, answers only 2.2 times",
+        "subtitle": "Against the 27B Q6_K, one coding test. Left: longer is better. Right: shorter is better",
+        "footer": "Averages of 15 answers, ratios computed from them · thinking budget 4,096 tokens (27B), 16,384 (35B) · KV cache 16-bit, 8-bit for Q6_K",
+        "alt": "Two panels of horizontal bars for three models on one coding test. Writing speed: 27B Q4_K_M 46.1 tokens per second, 27B Q6_K 32.6, 35B-A3B 120.1. Time to a full answer: 156.9, 212.6 and 96.2 seconds."
+      }
+    },
+    {
+      "id": "F2",
+      "form": "lines",
+      "preset": "article",
+      "article_png": true,
+      "title": "One task at four sizes: vllm-radiance shows no slowdown, llama.cpp a mild one",
+      "subtitle": "Writing speed while reviewing code · each point is the mean of 3 requests",
+      "footer": "Qwen3.8-27B in 4 bits, draft head on, temperature 0.2, replies of 256 tokens · one server start per engine · largest spread at one point: 8 tok/s · September 2026",
+      "alt": "Line chart of writing speed in tokens per second for two engines on one code review task. vllm-radiance: 37.5 at 8K tokens of prompt, 41.2 at 12K, 35.7 at 20K and 43.8 at 32K, up and down without a direction. llama.cpp: 57.4, 56.1, 49.3 and 49.0, a little lower at every larger size.",
+      "where": {
+        "kind": "request"
+      },
+      "x": {
+        "from_label": "^cr(\\d+)$",
+        "name": "prompt size, tokens",
+        "fmt": "{:,.0f}K",
+        "scale": 0.001
+      },
+      "x_scale": "log",
+      "series": [
+        {
+          "name": "vllm-radiance",
+          "source": "rad",
+          "labels": [
+            "cr8000",
+            "cr12000",
+            "cr20000",
+            "cr32000"
+          ],
+          "color": "accent1"
+        },
+        {
+          "name": "llama.cpp",
+          "source": "lcp",
+          "labels": [
+            "cr8000",
+            "cr12000",
+            "cr20000",
+            "cr32000"
+          ],
+          "color": "accent2"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "decode_tok_s",
+          "stat": "mean",
+          "fmt": "{:.1f}",
+          "unit": "tok/s",
+          "values": "all",
+          "label": "writing speed",
+          "domain": [
+            0,
+            70
+          ]
+        }
+      ],
+      "expect": {
+        "decode_tok_s": {
+          "vllm-radiance": {
+            "8000": "37.5",
+            "12000": "41.2",
+            "20000": "35.7",
+            "32000": "43.8"
+          },
+          "llama.cpp": {
+            "8000": "57.4",
+            "12000": "56.1",
+            "20000": "49.3",
+            "32000": "49.0"
+          }
+        }
+      }
+    },
+    {
+      "id": "F3",
+      "form": "paired_bars",
+      "preset": "article",
+      "article_png": true,
+      "title": "One name, two hipfire setups: llama.cpp led by 1.4 times or by 1.7",
+      "subtitle": "Prompt reading at about 6,400 tokens · bars: median · dots: each request",
+      "footer": "Qwen3.8-27B, each engine with its own 4-bit file · September 10, 2026 · 3 requests each, except drafter off: 6 requests in two passes of 3 · early values, replaced by a later report",
+      "alt": "Three horizontal bars of prompt-reading speed at about 6,400 tokens. llama.cpp 858 tokens per second, hipfire without its drafter 615, hipfire with its drafter 497. llama.cpp is 1.4 times as fast as the first hipfire setup and 1.7 times as fast as the second.",
+      "where": {
+        "kind": "run",
+        "workload": "prefill"
+      },
+      "x": {
+        "group": "workload",
+        "name": "prompt",
+        "values": [
+          "prefill"
+        ],
+        "labels": {
+          "prefill": "median"
+        }
+      },
+      "series": [
+        {
+          "name": "llama.cpp",
+          "source": "h_l",
+          "color": "accent2"
+        },
+        {
+          "name": "hipfire, drafter off",
+          "source": "h_off",
+          "color": "accent1"
+        },
+        {
+          "name": "hipfire, drafter on",
+          "source": "h_on",
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "prefill_tok_s",
+          "stat": "median",
+          "fmt": "{:,.0f}",
+          "unit": "tok/s",
+          "reps": "dots",
+          "label": "prompt reading"
+        }
+      ],
+      "expect": {
+        "prefill_tok_s": {
+          "llama.cpp": {
+            "prefill": "858"
+          },
+          "hipfire, drafter off": {
+            "prefill": "615"
+          },
+          "hipfire, drafter on": {
+            "prefill": "497"
+          }
+        }
+      }
+    }
+  ]
+}

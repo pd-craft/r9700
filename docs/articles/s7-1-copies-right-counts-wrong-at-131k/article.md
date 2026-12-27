@@ -415,7 +415,7 @@ One miss more or less moves a row by 0.1 to 0.2. The table shows neither a weak 
 
 None for this article so far. It uses the text of the September report as corrected in November 2026.
 
-One error in that report is not corrected there yet. Found on 2026-12-27: its comparison table lists GPT-5.2 with 0.856 among the MRCR v2 scores. That number is from [OpenAI's own MRCR](https://openai.com/index/introducing-gpt-5-2/), a test with the same idea and a similar name. It does not belong next to these scores, so Appendix B leaves it out.
+One error in that report was found on 2026-12-27 and carries a correction note there since that day: its comparison table lists GPT-5.2 with 0.856 among the MRCR v2 scores. That number is from [OpenAI's own MRCR](https://openai.com/index/introducing-gpt-5-2/), a test with the same idea and a similar name. It does not belong next to these scores, so Appendix B leaves it out.
 
 ## Disclosure
 
