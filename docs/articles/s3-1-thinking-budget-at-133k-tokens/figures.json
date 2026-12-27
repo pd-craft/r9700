@@ -1,0 +1,388 @@
+{
+  "article": "S3.1 v1: thinking budget, sampling, formats and retries at 133K tokens",
+  "sources": {
+    "rows": {
+      "path": "campaigns/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b/results/scores_typescript.jsonl"
+    },
+    "july": {
+      "path": "campaigns/quality/2026-07-13-1657-27b-quality-at-depth/results/scores_typescript_regraded.jsonl",
+      "keys": {
+        "label": {
+          "field": "config"
+        },
+        "finished": {
+          "field": "score",
+          "regex": "^[01](\\.)(?!417$)"
+        }
+      }
+    },
+    "results": {
+      "path": "docs/findings/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b.md",
+      "format": "md_table",
+      "provenance": "MEASURED",
+      "heading": "Results — all 14 cells",
+      "table": 0,
+      "keys": {
+        "model_key": {
+          "field": "cell",
+          "regex": "^`?(un|q5|a3b)-d128-f16-rb(?:4096|16384)`?$"
+        },
+        "budget_key": {
+          "field": "cell",
+          "regex": "^`?(?:un|q5|a3b)-d128-f16-rb(4096|16384)`?$"
+        }
+      }
+    },
+    "retries": {
+      "path": "docs/findings/quality/2026-07-14-0000-hardest-tasks-27b-vs-35b.md",
+      "format": "md_table",
+      "provenance": "MEASURED",
+      "heading": "Fluctuation and rerun value — the mean hides both",
+      "table": 0
+    }
+  },
+  "rounding": "half_up",
+  "figures": [
+    {
+      "id": "F1",
+      "form": "paired_bars",
+      "preset": "article",
+      "article_png": true,
+      "title": "Four times the thinking budget: a minute more on the 27B Q4_K_M, for 0.3 points",
+      "subtitle": "Average score, 0 to 100, and time to a complete answer, by thinking budget · 15 answers per bar",
+      "footer": "Five tasks, three tries each · prompts of about 133K tokens in four tasks, 84K in the fifth · Qwen3.6-27B and Qwen3.6-35B-A3B, llama.cpp Vulkan b9950, one R9700 · 16-bit KV cache · July 2026",
+      "alt": "Paired bars for two models in three weight files, at a thinking budget of 4,096 and of 16,384 tokens. Score: Qwen3.6-27B in Q4_K_M format 78.3 and 78.6; the same model in Q5_K_M 74.3 and 77.5; Qwen3.6-35B-A3B 73.3 and 77.5. Time to a complete answer in seconds: 156.9 and 216.7; 157.0 and 230.8; 60.9 and 96.2.",
+      "x": {
+        "group": "model_key",
+        "name": "model",
+        "values": [
+          "un",
+          "q5",
+          "a3b"
+        ],
+        "labels": {
+          "un": "27B Q4_K_M",
+          "q5": "27B Q5_K_M",
+          "a3b": "35B-A3B"
+        }
+      },
+      "series": [
+        {
+          "name": "4,096 thinking tokens",
+          "source": "results",
+          "where": {
+            "budget_key": "4096"
+          },
+          "color": "grey"
+        },
+        {
+          "name": "16,384 thinking tokens",
+          "source": "results",
+          "where": {
+            "budget_key": "16384"
+          },
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "TS %",
+          "id": "score",
+          "stat": "mean",
+          "fmt": "{:.1f}",
+          "unit": "",
+          "label": "score",
+          "domain": [
+            0,
+            100
+          ]
+        },
+        {
+          "metric": "full s",
+          "id": "time",
+          "stat": "mean",
+          "fmt": "{:.1f}",
+          "unit": "s",
+          "label": "complete answer"
+        }
+      ],
+      "expect": {
+        "score": {
+          "4,096 thinking tokens": {
+            "un": "78.3",
+            "q5": "74.3",
+            "a3b": "73.3"
+          },
+          "16,384 thinking tokens": {
+            "un": "78.6",
+            "q5": "77.5",
+            "a3b": "77.5"
+          }
+        },
+        "time": {
+          "4,096 thinking tokens": {
+            "un": "156.9",
+            "q5": "157.0",
+            "a3b": "60.9"
+          },
+          "16,384 thinking tokens": {
+            "un": "216.7",
+            "q5": "230.8",
+            "a3b": "96.2"
+          }
+        }
+      },
+      "feed": {
+        "preset": "feed-4x5",
+        "x": [
+          "un",
+          "a3b"
+        ],
+        "title": "27B, 4x the thinking budget: +0.3 points for +60 s",
+        "subtitle": "Score, 0 to 100, and time to a full answer, by thinking budget in tokens",
+        "footer": "15 answers per bar · prompts of 133K tokens, one task 84K · Qwen3.6, llama.cpp, R9700 · July 2026",
+        "alt": "Paired bars for two models at a thinking budget of 4,096 and of 16,384 tokens. Score: Qwen3.6-27B 78.3 and 78.6, Qwen3.6-35B-A3B 73.3 and 77.5. Time to a complete answer: 156.9 and 216.7 seconds for the 27B, 60.9 and 96.2 seconds for the 35B.",
+        "short_labels": {
+          "4,096 thinking tokens": "4,096",
+          "16,384 thinking tokens": "16,384",
+          "27B Q4_K_M": "27B",
+          "35B-A3B": "35B"
+        }
+      },
+      "short_labels": {
+        "4,096 thinking tokens": "4,096 tokens",
+        "16,384 thinking tokens": "16,384 tokens"
+      }
+    },
+    {
+      "id": "F2",
+      "form": "lines",
+      "preset": "article",
+      "article_png": true,
+      "title": "With a long prompt, the 1,024-token cap scored lowest",
+      "subtitle": "Average score of Qwen3.6-27B against the thinking budget · 6 tasks, 2 tries: 12 answers per point, 11 at 128K with 2,048",
+      "footer": "One reply that was cut off at the output limit is left out; each task is averaged first · the earlier July test, with its own tasks and an older grader: do not compare these scores with the other figures · Q4_K_M, 16-bit KV cache, llama.cpp Vulkan b9950 · the score axis starts at 50",
+      "alt": "Two lines of the average score against a thinking budget of 1,024, 2,048 and 4,096 tokens. With about 64K tokens of context the score rises from 67.8 to 74.8 to 79.4. With about 128K tokens it goes from 68.1 to 74.0 and is 72.8 at the largest budget.",
+      "x": {
+        "from_label": "-rb(\\d+)$",
+        "name": "thinking budget, tokens",
+        "fmt": "{:,.0f}"
+      },
+      "x_scale": "log",
+      "series": [
+        {
+          "name": "64K context",
+          "source": "july",
+          "label_prefix": "un-d64-f16-",
+          "color": "accent1"
+        },
+        {
+          "name": "128K context",
+          "source": "july",
+          "label_prefix": "un-d128-f16-",
+          "color": "grey"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "score",
+          "stat": "rep_mean",
+          "scale": 100,
+          "domain": [
+            50,
+            90
+          ],
+          "fmt": "{:.1f}",
+          "unit": "",
+          "label": "score",
+          "values": "all",
+          "rep_field": "task_id"
+        }
+      ],
+      "expect": {
+        "score": {
+          "64K context": {
+            "1024": "67.8",
+            "2048": "74.8",
+            "4096": "79.4"
+          },
+          "128K context": {
+            "1024": "68.1",
+            "2048": "74.0",
+            "4096": "72.8"
+          }
+        }
+      },
+      "where": {
+        "finished": "."
+      }
+    },
+    {
+      "id": "F3",
+      "form": "dot_strip",
+      "preset": "article",
+      "article_png": true,
+      "title": "On the 35B, the general recipe scored 15 points below the coding recipe",
+      "subtitle": "Score of Qwen3.6-35B-A3B at a thinking budget of 16,384 · tick: average of 15 answers · dots: each of the three tries",
+      "footer": "A dot is the average of one try over the five tasks; its height has no meaning · everything not named is the coding recipe: temperature 0.6, top_p 0.95, top_k 20, min_p 0, presence_penalty 0 · the axis starts at 50",
+      "alt": "Average score of five sampling settings on Qwen3.6-35B-A3B, with the average of each of three tries. Coding recipe at temperature 0.6: 77.5, tries from 73.5 to 81.5. Temperature 0.3: 70.0, tries from 61.8 to 78.5. Temperature 1.0: 68.4, tries from 65.9 to 71.2. General recipe, temperature 1.0 with presence penalty 1.5: 62.1, tries from 59.4 to 65.6. Unsloth's reasoning preset: 63.0, tries from 53.0 to 68.5.",
+      "x": {
+        "group": "config",
+        "name": "sampling",
+        "values": [
+          "a3b-d128-f16-rb16384",
+          "a3b-d128-f16-rb16384-t03",
+          "a3b-d128-f16-rb16384-t10",
+          "a3b-d128-f16-rb16384-qwen-gen",
+          "a3b-d128-f16-rb16384-unsloth-reason"
+        ],
+        "labels": {
+          "a3b-d128-f16-rb16384": "coding recipe",
+          "a3b-d128-f16-rb16384-t03": "temperature 0.3",
+          "a3b-d128-f16-rb16384-t10": "temperature 1.0",
+          "a3b-d128-f16-rb16384-qwen-gen": "general recipe",
+          "a3b-d128-f16-rb16384-unsloth-reason": "Unsloth preset"
+        }
+      },
+      "series": [
+        {
+          "name": "35B-A3B",
+          "source": "rows",
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "score",
+          "stat": "rep_mean",
+          "rep_field": "rep",
+          "reps": "dots",
+          "scale": 100,
+          "domain": [
+            50,
+            90
+          ],
+          "fmt": "{:.1f}",
+          "unit": "",
+          "label": "score"
+        }
+      ],
+      "expect": {
+        "score": {
+          "35B-A3B": {
+            "a3b-d128-f16-rb16384": "77.5",
+            "a3b-d128-f16-rb16384-t03": "70.0",
+            "a3b-d128-f16-rb16384-t10": "68.4",
+            "a3b-d128-f16-rb16384-qwen-gen": "62.1",
+            "a3b-d128-f16-rb16384-unsloth-reason": "63.0"
+          }
+        }
+      }
+    },
+    {
+      "id": "F4",
+      "form": "dumbbell_pair",
+      "preset": "article",
+      "article_png": true,
+      "title": "Picked with hidden tests, the best of three tries scored 4.6 to 17.5 points higher",
+      "subtitle": "Average score of one try, and the average when the best of three is kept for each task",
+      "footer": "15 answers per average, five tasks · picked by the full score, with tests a user would not have; without them the gain was 2.5 to 17.5 points · gains cover all 14 configurations · think = thinking budget, tokens · the axis starts at 60",
+      "alt": "Eight dumbbells from the average score of one try to the best of three, picked with the hidden tests. 27B Q4_K_M with 4,096 thinking tokens 78.3 to 82.9; with 16,384 78.6 to 83.8. 27B Q6_K 80.9 to 86.8. 35B-A3B with 4,096 73.3 to 85.5; with 16,384 77.5 to 85.3; at temperature 0.3 70.0 to 81.2; with the general recipe 62.1 to 75.7; with Unsloth's preset 63.0 to 80.5.",
+      "x": {
+        "group": "cell",
+        "name": "configuration",
+        "values": [
+          "Q4_K_M (f16)",
+          "un-f16-rb16384",
+          "Q6_K (q8_0)",
+          "35B-A3B rb4096",
+          "35B-A3B rb16384",
+          "35B t03",
+          "35B qwen-gen",
+          "35B unsloth-reason"
+        ],
+        "labels": {
+          "Q4_K_M (f16)": "27B Q4_K_M, think 4,096",
+          "un-f16-rb16384": "27B Q4_K_M, think 16,384",
+          "Q6_K (q8_0)": "27B Q6_K, think 4,096",
+          "35B-A3B rb4096": "35B, think 4,096",
+          "35B-A3B rb16384": "35B, think 16,384",
+          "35B t03": "35B, temperature 0.3",
+          "35B qwen-gen": "35B, general recipe",
+          "35B unsloth-reason": "35B, Unsloth preset"
+        }
+      },
+      "series": [
+        {
+          "name": "average try",
+          "source": "retries",
+          "metric": "mean",
+          "color": "grey"
+        },
+        {
+          "name": "best of three",
+          "source": "retries",
+          "metric": "best-of-R",
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "mean",
+          "id": "score",
+          "stat": "mean",
+          "domain": [
+            60,
+            90
+          ],
+          "fmt": "{:.1f}",
+          "unit": "",
+          "label": "score"
+        }
+      ],
+      "expect": {
+        "score": {
+          "average try": {
+            "Q4_K_M (f16)": "78.3",
+            "un-f16-rb16384": "78.6",
+            "Q6_K (q8_0)": "80.9",
+            "35B-A3B rb4096": "73.3",
+            "35B-A3B rb16384": "77.5",
+            "35B t03": "70.0",
+            "35B qwen-gen": "62.1",
+            "35B unsloth-reason": "63.0"
+          },
+          "best of three": {
+            "Q4_K_M (f16)": "82.9",
+            "un-f16-rb16384": "83.8",
+            "Q6_K (q8_0)": "86.8",
+            "35B-A3B rb4096": "85.5",
+            "35B-A3B rb16384": "85.3",
+            "35B t03": "81.2",
+            "35B qwen-gen": "75.7",
+            "35B unsloth-reason": "80.5"
+          }
+        }
+      },
+      "feed": {
+        "preset": "feed-4x5",
+        "x": [
+          "Q4_K_M (f16)",
+          "Q6_K (q8_0)",
+          "35B-A3B rb4096",
+          "35B-A3B rb16384"
+        ],
+        "title": "Best of three tries: 4.6 to 12.3 points more",
+        "subtitle": "Score of the average try and of the best of three, picked with hidden tests",
+        "footer": "Prompts of 133K tokens, one task 84K · thinking budget 4,096 tokens where not shown · without hidden tests the gain is smaller at 16,384 · Qwen3.6, llama.cpp, R9700",
+        "alt": "Four dumbbells from the average score of one try to the best of three, picked with hidden tests. 27B Q4_K_M 78.3 to 82.9, 27B Q6_K 80.9 to 86.8, 35B-A3B with 4,096 thinking tokens 73.3 to 85.5, with 16,384 77.5 to 85.3.",
+        "short_labels": {
+          "27B Q4_K_M, think 4,096": "27B Q4_K_M",
+          "27B Q6_K, think 4,096": "27B Q6_K",
+          "35B, think 4,096": "35B, 4,096",
+          "35B, think 16,384": "35B, 16,384"
+        }
+      }
+    }
+  ]
+}

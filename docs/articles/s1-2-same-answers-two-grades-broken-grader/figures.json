@@ -1,0 +1,58 @@
+{
+  "article": "S1.2 v1: the same 120 answers, two grades",
+  "sources": {
+    "voided": "campaigns/quality/2026-07-13-1657-27b-quality-at-depth/results/scores_typescript.orig.jsonl",
+    "regraded": "campaigns/quality/2026-07-13-1657-27b-quality-at-depth/results/scores_typescript_regraded.jsonl"
+  },
+  "rounding": "half_up",
+  "figures": [
+    {
+      "id": "F1",
+      "form": "dumbbell_pair",
+      "preset": "article",
+      "article_png": true,
+      "title": "Same answers, two grades: the broken grader cost every configuration 39 to 47 points",
+      "subtitle": "Average TypeScript score, 0 to 100 · 10 configurations of two local 27B models, 12 saved answers each",
+      "footer": "Qwen = Qwen3.6-27B, Qwopus = a fine-tune of it, both Q4_K_M · llama.cpp Vulkan b9950 · 64K or 128K tokens of context · think = thinking budget in tokens, 2,048 where not shown · 16-bit KV cache unless marked · types and style graded pass or fail · points lost: derived from the two averages · July 2026",
+      "alt": "Ten horizontal dumbbells on one 0 to 100 scale, each joining the score from the broken grader to the score from the repaired grader for the same 12 saved answers. Qwen at 64K context: 26 to 68 with a thinking budget of 1,024 tokens, 28 to 75 with 2,048, 33 to 79 with 4,096. Qwen at 128K: 24 to 68, 30 to 73, 26 to 73, and with an 8-bit KV cache 28 to 71. Qwopus: 27 to 72 at 64K, 25 to 67 at 128K, and 28 to 67 at 128K with an 8-bit KV cache.",
+      "x": {
+        "group": "config",
+        "name": "configuration",
+        "values": ["un-d64-f16-rb1024", "un-d64-f16-rb2048", "un-d64-f16-rb4096", "un-d128-f16-rb1024", "un-d128-f16-rb2048", "un-d128-f16-rb4096", "un-d128-q8-rb2048", "jr-d64-f16-rb2048", "jr-d128-f16-rb2048", "jr-d128-q8-rb2048"],
+        "labels": {
+          "un-d64-f16-rb1024": "Qwen 64K, think 1,024",
+          "un-d64-f16-rb2048": "Qwen 64K, think 2,048",
+          "un-d64-f16-rb4096": "Qwen 64K, think 4,096",
+          "un-d128-f16-rb1024": "Qwen 128K, think 1,024",
+          "un-d128-f16-rb2048": "Qwen 128K, think 2,048",
+          "un-d128-f16-rb4096": "Qwen 128K, think 4,096",
+          "un-d128-q8-rb2048": "Qwen 128K, 8-bit KV",
+          "jr-d64-f16-rb2048": "Qwopus 64K",
+          "jr-d128-f16-rb2048": "Qwopus 128K",
+          "jr-d128-q8-rb2048": "Qwopus 128K, 8-bit KV"
+        }
+      },
+      "series": [
+        {"name": "broken grader", "source": "voided", "color": "grey"},
+        {"name": "repaired grader", "source": "regraded", "color": "accent1"}
+      ],
+      "panels": [
+        {"metric": "score", "stat": "mean", "scale": 100, "domain": [0, 100], "fmt": "{:.0f}", "unit": "", "label": "score"}
+      ],
+      "expect": {
+        "score": {
+          "broken grader": {"un-d64-f16-rb1024": "26", "un-d64-f16-rb2048": "28", "un-d64-f16-rb4096": "33", "un-d128-f16-rb1024": "24", "un-d128-f16-rb2048": "30", "un-d128-f16-rb4096": "26", "un-d128-q8-rb2048": "28", "jr-d64-f16-rb2048": "27", "jr-d128-f16-rb2048": "25", "jr-d128-q8-rb2048": "28"},
+          "repaired grader": {"un-d64-f16-rb1024": "68", "un-d64-f16-rb2048": "75", "un-d64-f16-rb4096": "79", "un-d128-f16-rb1024": "68", "un-d128-f16-rb2048": "73", "un-d128-f16-rb4096": "73", "un-d128-q8-rb2048": "71", "jr-d64-f16-rb2048": "72", "jr-d128-f16-rb2048": "67", "jr-d128-q8-rb2048": "67"}
+        }
+      },
+      "feed": {
+        "preset": "feed-4x5",
+        "x": ["un-d64-f16-rb1024", "un-d64-f16-rb2048", "un-d64-f16-rb4096", "un-d128-f16-rb1024", "un-d128-f16-rb2048", "un-d128-f16-rb4096"],
+        "title": "Same saved answers, two grades: the tests had never run",
+        "subtitle": "Average score, 0 to 100 · Qwen3.6-27B, six of 10 configurations",
+        "footer": "12 answers per row · 64K or 128K context · think = thinking budget, tokens · llama.cpp, R9700 · July 2026 grader: types and style pass or fail",
+        "alt": "Six dumbbells on one 0 to 100 scale, from the broken grader to the repaired grader, for the same saved answers of Qwen3.6-27B. At 64K context: 26 to 68, 28 to 75 and 33 to 79 for thinking budgets of 1,024, 2,048 and 4,096 tokens. At 128K: 24 to 68, 30 to 73 and 26 to 73."
+      }
+    }
+  ]
+}

@@ -1,0 +1,486 @@
+{
+  "article": "S2.1 v1: prefix reuse decides how long an agent waits",
+  "sources": {
+    "sub": "campaigns/perf/2026-07-13-0733-27b-serving-substrate/results/results.jsonl",
+    "tail": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/t1-llamacpp-mtp/results.jsonl",
+    "dfl": "campaigns/perf/2026-10-22-1406-vllm-sly-mxfp4-dflash/results/results.jsonl"
+  },
+  "rounding": "half_up",
+  "figures": [
+    {
+      "id": "F1",
+      "form": "dumbbell_pair",
+      "preset": "article",
+      "article_png": true,
+      "title": "With its prefix cached, a 32K-token prompt gets its first token in 3.1 s instead of 42.7 s",
+      "subtitle": "Time to first token on llama.cpp, seconds · mean of 3 cold or 4 cached requests",
+      "footer": "Qwen3.6-27B Q4_K_M, llama.cpp b9950 on Vulkan, 16-bit KV cache, draft head off · one R9700, 13 July 2026 · cached: the same prompt sent again",
+      "alt": "Time to first token for three prompt sizes on llama.cpp. A cold prompt of 8K tokens waited 9.79 seconds, a cold prompt of 32K tokens 42.66 seconds and a cold prompt of 64K tokens 93.63 seconds. Sent again with its prefix cached, the 32K prompt waited 3.12 seconds. The 8K and 64K prompts were measured cold only.",
+      "where": {
+        "kind": "request"
+      },
+      "x": {
+        "from_label": "cr(\\d+)$",
+        "name": "prompt size",
+        "fmt": "{:,.0f}K tokens",
+        "scale": 0.001
+      },
+      "series": [
+        {
+          "name": "cold",
+          "source": "sub",
+          "labels": [
+            "pf-cr8000",
+            "pf-cr32000",
+            "pf-cr64000"
+          ],
+          "color": "grey"
+        },
+        {
+          "name": "prefix cached",
+          "source": "sub",
+          "labels": [
+            "warm-cr32000"
+          ],
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "ttft_s",
+          "stat": "mean",
+          "fmt": "{:.2f}",
+          "unit": "s",
+          "label": "time to first token"
+        }
+      ],
+      "missing_text": "cold only",
+      "expect": {
+        "ttft_s": {
+          "cold": {
+            "8000": "9.79",
+            "32000": "42.66",
+            "64000": "93.63"
+          },
+          "prefix cached": {
+            "32000": "3.12"
+          }
+        }
+      },
+      "feed": {
+        "preset": "feed-1x1",
+        "title": "Same 32K text: 42.7 s cold, 3.1 s with its prefix cached",
+        "subtitle": "Wait for the first token, llama.cpp, one R9700",
+        "footer": "Qwen3.6-27B Q4_K_M, b9950 Vulkan · July 2026 · cached: the same prompt sent again",
+        "alt": "Time to first token on llama.cpp and one AMD R9700. A prompt of 32K tokens waited 42.66 seconds cold and 3.12 seconds when it was sent again with its prefix cached. Cold prompts of 8K and 64K tokens waited 9.79 and 93.63 seconds; they were measured cold only."
+      }
+    },
+    {
+      "id": "F2",
+      "form": "paired_bars",
+      "preset": "article",
+      "article_png": true,
+      "title": "A tiny prompt makes a server look far slower than it is",
+      "subtitle": "One llama.cpp server, four prompt sizes, nothing cached · mean of 3 requests, dots: each request",
+      "footer": "Qwen3.6-27B Q4_K_M, llama.cpp b9950 on Vulkan, 16-bit KV cache, draft head off · one R9700, 13 July 2026 · apparent speed = prompt tokens / time to first token · the 238-token row is another probe: a thinking prompt through the chat API",
+      "alt": "Paired horizontal bars for four prompt sizes on one llama.cpp server. Apparent prompt-reading speed: 358 tokens per second on a 238-token prompt, 831 at 8K tokens, 756 at 32K and 666 at 64K. Time to first token: 0.66 seconds on the tiny prompt, then 9.79, 42.66 and 93.63 seconds.",
+      "where": {
+        "kind": "request"
+      },
+      "x": {
+        "group": "kind",
+        "name": "prompt size",
+        "values": [
+          "request"
+        ],
+        "labels": {
+          "request": "Prompt size"
+        }
+      },
+      "series": [
+        {
+          "name": "238 tokens",
+          "source": "sub",
+          "labels": [
+            "dec-think"
+          ],
+          "color": "grey"
+        },
+        {
+          "name": "8K tokens",
+          "source": "sub",
+          "labels": [
+            "pf-cr8000"
+          ],
+          "color": "accent1"
+        },
+        {
+          "name": "32K tokens",
+          "source": "sub",
+          "labels": [
+            "pf-cr32000"
+          ],
+          "color": "accent1"
+        },
+        {
+          "name": "64K tokens",
+          "source": "sub",
+          "labels": [
+            "pf-cr64000"
+          ],
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "prefill_tok_s",
+          "stat": "mean",
+          "reps": "dots",
+          "fmt": "{:.0f}",
+          "unit": "tok/s",
+          "label": "apparent speed"
+        },
+        {
+          "metric": "ttft_s",
+          "stat": "mean",
+          "reps": "dots",
+          "fmt": "{:.2f}",
+          "unit": "s",
+          "label": "time to first token"
+        }
+      ],
+      "expect": {
+        "prefill_tok_s": {
+          "238 tokens": {
+            "request": "358"
+          },
+          "8K tokens": {
+            "request": "831"
+          },
+          "32K tokens": {
+            "request": "756"
+          },
+          "64K tokens": {
+            "request": "666"
+          }
+        },
+        "ttft_s": {
+          "238 tokens": {
+            "request": "0.66"
+          },
+          "8K tokens": {
+            "request": "9.79"
+          },
+          "32K tokens": {
+            "request": "42.66"
+          },
+          "64K tokens": {
+            "request": "93.63"
+          }
+        }
+      }
+    },
+    {
+      "id": "F3",
+      "form": "paired_bars",
+      "preset": "article",
+      "article_png": true,
+      "title": "A new question on the same 32K text waits no longer than the same question again",
+      "subtitle": "Eight requests in a row to one llama.cpp server, one bar each",
+      "footer": "Qwen3.8-27B, llama.cpp on Vulkan, 8-bit KV cache, draft head on · one R9700, 12 September 2026 · about 25 tokens at the end differ between questions",
+      "alt": "Eight horizontal bars, one per request, for the time to first token on llama.cpp with a shared text of about 32K tokens. Request 1, cold, waited 38.17 seconds. Requests 2 to 4, each with a new closing question, waited 3.33, 3.36 and 3.32 seconds. Requests 5 to 8, which repeat requests 1 to 4 exactly, waited 3.37, 3.33, 3.38 and 3.35 seconds.",
+      "where": {
+        "kind": "request"
+      },
+      "x": {
+        "group": "label",
+        "name": "request",
+        "values": [
+          "cr32000-tail"
+        ],
+        "labels": {
+          "cr32000-tail": "Request"
+        }
+      },
+      "series": [
+        {
+          "name": "1 · cold",
+          "source": "tail",
+          "where": {
+            "rep": 0
+          },
+          "color": "grey"
+        },
+        {
+          "name": "2 · new question",
+          "source": "tail",
+          "where": {
+            "rep": 1
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "3 · new question",
+          "source": "tail",
+          "where": {
+            "rep": 2
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "4 · new question",
+          "source": "tail",
+          "where": {
+            "rep": 3
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "5 · repeat of 1",
+          "source": "tail",
+          "where": {
+            "rep": 4
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "6 · repeat of 2",
+          "source": "tail",
+          "where": {
+            "rep": 5
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "7 · repeat of 3",
+          "source": "tail",
+          "where": {
+            "rep": 6
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "8 · repeat of 4",
+          "source": "tail",
+          "where": {
+            "rep": 7
+          },
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "ttft_s",
+          "stat": "mean",
+          "fmt": "{:.2f}",
+          "unit": "s",
+          "label": "time to first token"
+        }
+      ],
+      "expect": {
+        "ttft_s": {
+          "1 · cold": {
+            "cr32000-tail": "38.17"
+          },
+          "2 · new question": {
+            "cr32000-tail": "3.33"
+          },
+          "3 · new question": {
+            "cr32000-tail": "3.36"
+          },
+          "4 · new question": {
+            "cr32000-tail": "3.32"
+          },
+          "5 · repeat of 1": {
+            "cr32000-tail": "3.37"
+          },
+          "6 · repeat of 2": {
+            "cr32000-tail": "3.33"
+          },
+          "7 · repeat of 3": {
+            "cr32000-tail": "3.38"
+          },
+          "8 · repeat of 4": {
+            "cr32000-tail": "3.35"
+          }
+        }
+      }
+    },
+    {
+      "id": "F4",
+      "form": "paired_bars",
+      "preset": "article",
+      "article_png": true,
+      "title": "After the first turn, each turn reads a similar amount, but waits longer as the history grows",
+      "subtitle": "Nine turns of one growing conversation · mean of 2 runs, dots: each run · a cold prompt of about 136K tokens waited 90.5 s",
+      "footer": "Qwen3.8-27B MXFP4, Sly vLLM 1.6.0, drafter on, fp8 KV, reasoning effort low, answers up to 256 tokens · one R9700, 22 October 2026 · cold prompt: mean of 2 requests, not drawn",
+      "alt": "Paired horizontal bars for the nine turns of one growing conversation: thousands of tokens read new, and time to first token. Turn 1 at 10K tokens read 10.4 and waited 3.7 seconds; turn 2 at 26K read 17.6, waited 7.4; turn 3 at 41K 16.8 and 8.2; turn 4 at 56K 15.4 and 8.5; turn 5 at 71K 16.8 and 11.0; turn 6 at 87K 16.8 and 13.2; turn 7 at 102K 15.6 and 13.4; turn 8 at 116K 15.9 and 14.0; turn 9 at 131K 15.7 and 14.3 seconds. A cold prompt of about 136K tokens, not drawn, waited 90.5 seconds.",
+      "where": {
+        "kind": "turn"
+      },
+      "x": {
+        "group": "label",
+        "name": "turn",
+        "values": [
+          "dx-conv"
+        ],
+        "labels": {
+          "dx-conv": "Turn · size"
+        }
+      },
+      "series": [
+        {
+          "name": "1 · 10K",
+          "source": "dfl",
+          "where": {
+            "turn": 0
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "2 · 26K",
+          "source": "dfl",
+          "where": {
+            "turn": 1
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "3 · 41K",
+          "source": "dfl",
+          "where": {
+            "turn": 2
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "4 · 56K",
+          "source": "dfl",
+          "where": {
+            "turn": 3
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "5 · 71K",
+          "source": "dfl",
+          "where": {
+            "turn": 4
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "6 · 87K",
+          "source": "dfl",
+          "where": {
+            "turn": 5
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "7 · 102K",
+          "source": "dfl",
+          "where": {
+            "turn": 6
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "8 · 116K",
+          "source": "dfl",
+          "where": {
+            "turn": 7
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "9 · 131K",
+          "source": "dfl",
+          "where": {
+            "turn": 8
+          },
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "new_tokens",
+          "stat": "mean",
+          "reps": "dots",
+          "scale": 0.001,
+          "fmt": "{:.1f}",
+          "unit": "K tokens",
+          "label": "tokens read new"
+        },
+        {
+          "metric": "ttft_s",
+          "stat": "mean",
+          "reps": "dots",
+          "fmt": "{:.1f}",
+          "unit": "s",
+          "label": "time to first token"
+        }
+      ],
+      "expect": {
+        "new_tokens": {
+          "1 · 10K": {
+            "dx-conv": "10.4"
+          },
+          "2 · 26K": {
+            "dx-conv": "17.6"
+          },
+          "3 · 41K": {
+            "dx-conv": "16.8"
+          },
+          "4 · 56K": {
+            "dx-conv": "15.4"
+          },
+          "5 · 71K": {
+            "dx-conv": "16.8"
+          },
+          "6 · 87K": {
+            "dx-conv": "16.8"
+          },
+          "7 · 102K": {
+            "dx-conv": "15.6"
+          },
+          "8 · 116K": {
+            "dx-conv": "15.9"
+          },
+          "9 · 131K": {
+            "dx-conv": "15.7"
+          }
+        },
+        "ttft_s": {
+          "1 · 10K": {
+            "dx-conv": "3.7"
+          },
+          "2 · 26K": {
+            "dx-conv": "7.4"
+          },
+          "3 · 41K": {
+            "dx-conv": "8.2"
+          },
+          "4 · 56K": {
+            "dx-conv": "8.5"
+          },
+          "5 · 71K": {
+            "dx-conv": "11.0"
+          },
+          "6 · 87K": {
+            "dx-conv": "13.2"
+          },
+          "7 · 102K": {
+            "dx-conv": "13.4"
+          },
+          "8 · 116K": {
+            "dx-conv": "14.0"
+          },
+          "9 · 131K": {
+            "dx-conv": "14.3"
+          }
+        }
+      }
+    }
+  ]
+}

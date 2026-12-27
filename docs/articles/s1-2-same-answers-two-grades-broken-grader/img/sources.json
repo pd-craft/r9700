@@ -1,0 +1,102 @@
+{
+ "tool": {
+  "name": "bench/core/figures.py",
+  "dirty": false,
+  "python": "3.13.5"
+ },
+ "spec": {
+  "path": "docs/articles/s1-2-same-answers-two-grades-broken-grader/figures.json",
+  "sha256": "64b5d17ded952815dedac9fe03d65257de1e9b92e094f2a6ea66718a8dbdb118"
+ },
+ "draft": false,
+ "inputs": [
+  {
+   "id": "regraded",
+   "path": "campaigns/quality/2026-07-13-1657-27b-quality-at-depth/results/scores_typescript_regraded.jsonl",
+   "sha256": "01acd0464f1f9fd9b8298ef5f5c09b5f11ba9a70bb3b12856a348edbf7537c33",
+   "git": "tracked"
+  },
+  {
+   "id": "voided",
+   "path": "campaigns/quality/2026-07-13-1657-27b-quality-at-depth/results/scores_typescript.orig.jsonl",
+   "sha256": "d7deea6a41fce75a7ed5248ea1258d6b386444f87e0b5c97416fdb683c9fe691",
+   "git": "tracked"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "F1.svg",
+   "sha256": "2bdcdbdae373eba49c4c41125c795c31b2c6e6aa3e0e495588c466a55142aee2",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F1-feed.svg",
+   "sha256": "8be11c568d2cf4ec6a4c3ff94a155c5a39a33b4227551afb9cfdf18429d0536e",
+   "preset": "feed-4x5",
+   "font": "'Noto Sans',sans-serif"
+  },
+  {
+   "path": "F1-table.md",
+   "sha256": "ed84d49dcbe49963089e8116a072d95cd0f93653b12662bfdc2725c3796cb3fe"
+  }
+ ],
+ "png": [
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F1.svg",
+   "png": "F1-2x.png",
+   "svg_sha256": "2bdcdbdae373eba49c4c41125c795c31b2c6e6aa3e0e495588c466a55142aee2",
+   "png_sha256": "23c5c84f39ba7a058bf12e651c64942b00a8d8dc071c026d4988ae3c8408013e",
+   "png_bytes": 213460,
+   "svg_size": [
+    640,
+    612
+   ],
+   "png_size": [
+    1280,
+    1224
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F1-feed.svg",
+   "png": "F1-feed-1080x1350.png",
+   "svg_sha256": "8be11c568d2cf4ec6a4c3ff94a155c5a39a33b4227551afb9cfdf18429d0536e",
+   "png_sha256": "b2187b431745617964a9089c219b05aadac6c403a3f16b21c9dbca105efe3301",
+   "png_bytes": 167251,
+   "svg_size": [
+    540,
+    675
+   ],
+   "png_size": [
+    1080,
+    1350
+   ],
+   "scale": 2.0,
+   "target": "1080x1350",
+   "theme": "light",
+   "margin_px": 40,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  }
+ ]
+}
