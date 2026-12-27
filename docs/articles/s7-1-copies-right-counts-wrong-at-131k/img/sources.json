@@ -8,13 +8,13 @@
   "path": "docs/articles/s7-1-copies-right-counts-wrong-at-131k/figures.json",
   "sha256": "4d67a5552dcdbf2eaa71a84eb9c70755726e02378400f586b5cc35007acfbc40"
  },
- "draft": true,
+ "draft": false,
  "inputs": [
   {
    "id": "answers",
    "path": "docs/articles/s7-1-copies-right-counts-wrong-at-131k/article.md",
-   "sha256": "ab07832bc9ab434ee8f1f0d8824864c87a22867c25d792129edd270563aac788",
-   "git": "untracked",
+   "sha256": "9f7c0a365be4fe46ea7d5c05947774c884fb142a37347ba3ddc3ead2bca98922",
+   "git": "tracked",
    "format": "md_table",
    "heading": "Appendix A: all 35 answers",
    "table": 0,
