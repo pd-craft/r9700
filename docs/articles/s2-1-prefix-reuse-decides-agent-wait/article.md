@@ -70,7 +70,7 @@ If everything is cached, why does it still take 3 s? I first suspected that some
 
 The server's own counters point to the rest. In the September test, every one of the seven cached requests read about 2,090 tokens again, as I derive it from the speed and the wait that were logged. llama.cpp works through a prompt in pieces, 2,048 tokens each in my July setup (`-ub 2048`), and one such piece fits the count.
 
-[A long benchmark](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-09-02-1437-mrcr-v2-qwen38-27b-q6k.md) on prompts four times as long read almost the same number again. So I take it as the usual case on llama.cpp, and no sign of a broken cache.
+[A long benchmark](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-09-02-1437-mrcr-v2-qwen38-27b-q6k.md) on prompts four times as long read almost the same number again. So I take it as the usual case on llama.cpp, and no sign of a broken cache. What that benchmark found is in [my article on copying at 131K tokens](https://pd-craft.github.io/r9700/articles/copies-right-counts-wrong-at-131k/).
 
 Why would a server throw away the last piece of a perfect match? My reading, which I did not trace in the code: this model is a hybrid, most of its layers keep a running state instead of a record per token, and [such a state cannot be wound back](https://github.com/pd-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md) to an arbitrary point. The server has to restart from a state it saved earlier.
 
@@ -88,7 +88,7 @@ By the ninth turn the server took most of the 131K tokens from its cache, and it
 
 The right-hand bars also show what the cache does not remove. The second turn and the ninth read a similar amount, 17.6K and 15.7K tokens, yet the ninth waited almost twice as long. So the wait does not depend on the new tokens alone. As I read it, they still have to attend to all the cached ones, and a deep conversation makes every added file more expensive.
 
-With the cache working, what is left to tune? I ran [the same conversation without](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-10-22-1324-vllm-sly-mxfp4-depth.md) and [with a drafter](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-10-22-1406-vllm-sly-mxfp4-dflash.md), a small model that speeds up the writing part. The image also drafts by looking up repeated text. No run has separated the two, so the gain may come from either or both:
+With the cache working, what is left to tune? I ran [the same conversation without](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-10-22-1324-vllm-sly-mxfp4-depth.md) and [with a drafter](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-10-22-1406-vllm-sly-mxfp4-dflash.md), a small model that speeds up the writing part. It ran under the image's default rule for keeping drafted tokens, a relaxed one that accepts them more readily than the stock rule. The image also drafts by looking up repeated text. No run has separated the two, so the gain may come from either or both:
 
 | Nine turns to 131K tokens, first run of each | waiting for first tokens, s | writing, s | total, s |
 |---|---:|---:|---:|
@@ -101,17 +101,17 @@ For turns of this shape two levers remain. The drafter report names faster readi
 
 ## In three real sessions on one task, more than nine tokens in ten came from the cache
 
-A synthetic conversation can be kinder than real work, so I also looked at three real sessions. In October I let Claude Code run against the local model on [one task, reviewing and fixing a written brief](https://github.com/pd-craft/r9700/blob/main/docs/findings/agentic/2026-10-30-1552-dpf-brief-fix-heretic-vs-redhat.md), with two builds of the model and two versions of the Sly image.
+A synthetic conversation can be kinder than real work, so I also looked at three real sessions. In October I let Claude Code run against the local model on [one task, reviewing and fixing a written brief](https://github.com/pd-craft/r9700/blob/main/docs/findings/agentic/2026-10-30-1552-dpf-brief-fix-heretic-vs-redhat.md), with two builds of the model and two versions of the Sly image. All three rows cover the same brief. For heretic it was the last of three in one longer session, and the row counts only that part.
 
 | Session | requests | median context | tokens sent | tokens read | from the cache |
 |---|---:|---:|---:|---:|---:|
 | heretic (Swift-1.5), Sly 1.8.1 | 43 | 104K | 4.2M | 0.19M | 95.5% |
-| RedHat, Sly 1.8.1, strict drafts | 208 | 90K | 19.0M | 1.23M | 93.5% |
+| RedHat, Sly 1.8.1, stock acceptance | 208 | 90K | 19.0M | 1.23M | 93.5% |
 | RedHat, Sly 1.9.1 | 174 | 88K | 15.0M | 1.21M | 91.9% |
 
-The table leaves out a fourth run. At the default draft setting of Sly 1.8.1, the same RedHat build fell into loops and finished none of its three briefs in three hours. "Strict drafts" in the second row means that I had set `RADIANCE_CACTUS_DELTA` to 0 to stop that.
+The table leaves out a fourth run. Under relaxed acceptance, the default of Sly 1.8.1, the same RedHat build fell into loops and finished none of its three briefs in three hours. For the second row I had set `RADIANCE_CACTUS_DELTA` to 0, which is stock acceptance, to stop that. [My article on the two rules](https://pd-craft.github.io/r9700/articles/faster-tokens-slower-agent-task/) has the full story.
 
-The other two sessions ran their image's default. The one on Sly 1.9.1 still looped three times, once up to the output limit, and its averages include that.
+The other two sessions ran their image's default, which is the relaxed rule, with added limits on Sly 1.9.1. The one on Sly 1.9.1 still looped three times, once up to the output limit, and its averages include that.
 
 The median request brought between 2,300 and 4,400 new tokens, depending on the session, on top of a context more than twenty times as long. A cold prompt of 90K tokens should be rare in such work: even after the agent had condensed its history, it went on from 14K to 29K tokens.
 
@@ -160,7 +160,7 @@ In the October conversation the match ended shortly before the end of the previo
 
 ## A benchmark has to say which prompt it sent
 
-The cache also ruins measurements in the other direction. In September I repeated one 6K-token prompt to time llama.cpp's reading. The server found it in its cache, processed about four tokens and reported 18.5 tok/s. With a random line at the front, [two llama.cpp runs at that size](https://github.com/pd-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-bench-baseline.md) read at 805 and 843 tok/s.
+The cache also ruins measurements in the other direction. In September I repeated one 6K-token prompt to time llama.cpp's reading. The server found it in its cache, processed about four tokens and reported 18.5 tok/s. With a random line at the front, [two llama.cpp runs at that size](https://github.com/pd-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-bench-baseline.md) read at 806 and 843 tok/s. The case is told in full in [my article on broken measurements](https://pd-craft.github.io/r9700/articles/same-answers-two-grades-broken-grader/).
 
 The speed an engine reports for a cached prompt does not help either. Some divide the whole prompt by the wait, others count only the tokens they read again, and neither is the speed of the card. With a cache in play I compare the time to the first token and nothing else.
 
@@ -251,18 +251,18 @@ Every number is measured on one card unless the text calls it derived, or gives 
 | Used in | Figures 1 and 2 | Figure 3 | the two-engine table | Figure 4, the drafter table |
 | Model | Qwen3.6-27B, `Qwen3.6-27B-MTP-Q4_K_M.gguf` | Qwen3.8-27B, `UD-Q4_K_XL` GGUF | `RedHatAI/Qwen3.8-27B-INT4` at `bf08f3db` | `amd/Qwen3.8-27B-Quark-AWQ-MXFP4` at `5233554c` |
 | Engine | b9950-961e4b26a, Vulkan | Vulkan, my production profile of the time | `stilldeadcode/vllm-radiance:0.9.3`, vLLM 0.27.1 | `ghcr.io/slybase/vllm-sly-radiance:1.6.0-rocm10.1`, vLLM 0.31.0 |
-| KV cache | `f16` | `q8_0` | `fp8` in the report's command | `fp8` |
+| KV cache | `f16` | `q8_0` | not printed beside this test | `fp8` |
 | Window | 65,536 | 200,000 | not printed beside this test | 150,000 |
-| Speculation | draft head off | draft head on | draft head, 8 tokens | off, or `syvai/Qwen3.8-27B-DFlash2-W4A16`, 7 tokens |
+| Speculation | draft head off | draft head on | draft head, 8 tokens | off, or `syvai/Qwen3.8-27B-DFlash2-W4A16`, 7 tokens, relaxed acceptance |
 | Batching | `-ub 2048 -b 4096 -fa on`, one slot | not printed beside this test | not printed beside this test | one sequence |
 | Requests | 3 cold, 4 cached, after one untimed warm-up | 8 in a row | 8 in a row | 2 conversations of 9 turns and 2 cold, each with and without the drafter; one without it stopped in turn 9 |
 
-Hardware in all of them: one AMD Radeon AI PRO R9700 (RDNA4, `gfx1201`, 32 GB), a Ryzen 5 3600 and 31 GB of RAM. The October runs had a 210 W power cap. For the September llama.cpp run, the KV type and window are part of the model name logged in its rows. The build and the piece size were not recorded beside the test.
+Hardware in all of them: one AMD Radeon AI PRO R9700 (RDNA4, `gfx1201`, 32 GB), a Ryzen 5 3600 and 31 GB of RAM. The October runs in the table had a 210 W power cap, a −100 mV voltage offset and a −21 MHz clock offset. For the September llama.cpp run, the KV type and window are part of the model name logged in its rows. The build and the piece size were not recorded beside the test.
 
 - **Figures.** They show means of the request rows. Figure 3 shows single requests. The repeated 32K requests behind Figure 1 landed within 0.2 s of each other, cold and cached alike.
 - **The long benchmark.** MRCR v2 with 8 needles ran on `Qwen3.8-27B-UD-Q6_K.gguf`, llama.cpp master `6fdd0ac` on Vulkan, `q8_0` KV, a 204,800-token window and `-ub 2048`. The report notes that no build number was recorded.
-- **The real sessions.** The models were `slybase/Swift-1.5-Qwen3.8-27B-heretic-MXFP4-GPTQ` and `RedHatAI/Qwen3.8-27B-MXFP4`, both with the 7-token DFlash2 drafter and `fp8` KV. Token counts come from the usage blocks in the session transcripts. The brief was the same, the sessions were not otherwise controlled: they differ in model build, server image, chat template, the setting for accepting drafts, length, and in the third one also the written instructions.
-- **How drafts were accepted.** `RADIANCE_CACTUS_DELTA` was 0.5 in the heretic session, 0 in the first RedHat session, and 0.5 with the fade and cap of Sly 1.9.1 in the second. The RedHat run at 0.5 on Sly 1.8.1 was stopped at its 3-hour limit with none of three briefs finished, and is not counted here.
+- **The real sessions.** The models were `slybase/Swift-1.5-Qwen3.8-27B-heretic-MXFP4-GPTQ` and `RedHatAI/Qwen3.8-27B-MXFP4`, both with the 7-token DFlash2 drafter and `fp8` KV. Token counts come from the usage blocks in the session transcripts. The brief was the same in all three rows. The heretic session ran three briefs, and the row holds the 43 of its 149 requests that belong to the last one; by then it had read the instructions. Both RedHat sessions ran that brief alone. The sessions were not otherwise controlled: they differ in model build, server image, chat template, the setting for accepting drafts, length, and in the third one also the written instructions.
+- **How drafts were accepted.** `RADIANCE_CACTUS_DELTA` at 0 is stock acceptance, above 0 it is relaxed. The drafter run of Figure 4 left it at the image's default of 0.5. It was 0.5 in the heretic session, 0 in the first RedHat session, and 0.5 with the fade and cap of Sly 1.9.1 in the second. The RedHat run at 0.5 on Sly 1.8.1 was stopped at its 3-hour limit with none of three briefs finished, and is not counted here.
 - **hipfire.** Version 0.3.0-beta with Qwen3.8-27B, one run of four requests.
 
 **Derived on this page:** the ratios in Appendix A; the tokens read again in the September tests, from logged speed times wait; the MRCR gain without the model load, (551.3 − 70) / 39.5, where the 70 s is itself the report's estimate; the share the server read over nine turns, from the sums of the first run; "almost twice", "about a sixth" and the 86%; "more than twenty times"; the shares from the cache and the averages per request in the real sessions; the reading speeds and the gaps in Appendix B.
@@ -323,7 +323,7 @@ The rows are separate experiments. They differ in model, build, prompt and what 
 
 The cold prompts of July carry one extra line with a random id, which is why they are some 20 tokens longer.
 
-**The last piece at 133K tokens.** MRCR asks many questions about one long transcript. The report's row for the later questions shows what is read again:
+**The last piece at 133K tokens.** MRCR asks many questions about one long transcript; [the article on that run](https://pd-craft.github.io/r9700/articles/copies-right-counts-wrong-at-131k/) has the scores. The report's row for the later questions shows what is read again:
 
 | MRCR, one question at 133K tokens | first question | each later question |
 |---|---:|---:|
@@ -339,7 +339,7 @@ The 2,052 tokens are one piece plus four. The time covers the whole question, an
 
 ## Appendix B: the growing conversation, turn by turn
 
-Both runs of the server with the drafter, and the first run without it. The second run without the drafter lost its ninth turn to a GPU memory fault: the request hung for more than six minutes, then the engine was dead. So only the first run is complete. All these runs predate the setting that [a later report](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-10-23-0023-vllm-gpu-fault-solved-hip-kernarg.md) credits with ending those faults, on the evidence of three clean boots on one kernel.
+Both runs of the server with the drafter, and the first run without it. The second run without the drafter lost its ninth turn to a GPU memory fault: the request hung for more than six minutes, then the engine was dead. So only the first run is complete. All these runs predate the setting that [a later report](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-10-23-0023-vllm-gpu-fault-solved-hip-kernarg.md) credits with ending those faults, on the evidence of three clean boots on one kernel. [My article on the fault](https://pd-craft.github.io/r9700/articles/gpu-fault-bit-44-one-variable/) tells how I got there.
 
 <!-- ledger: 61 -->
 | Turn | context | from the cache | read new | wait with drafter, s, run 1 | run 2 | wait without drafter, s, run 1 |

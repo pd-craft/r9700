@@ -1,0 +1,256 @@
+{
+  "article": "S7.2 v1: one engine, two 4-bit files",
+  "sources": {
+    "kld": {
+      "glob": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-*/kld-forced-final.d/kldf2-*.json",
+      "format": "json",
+      "keys": {
+        "run": {
+          "file": "name",
+          "regex": "^kldf2-(.+)\\.json$"
+        }
+      }
+    },
+    "diff": {
+      "glob": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-*/kld-diffs.d/diff2-*.json",
+      "format": "json",
+      "keys": {
+        "pair": {
+          "file": "name",
+          "regex": "^diff2-(.+)\\.json$"
+        }
+      }
+    }
+  },
+  "rounding": "half_up",
+  "figures": [
+    {
+      "id": "F1",
+      "form": "dot_strip",
+      "preset": "article",
+      "article_png": true,
+      "title": "On the same engine, the MXFP4 file sits about 7 times further from Q8_0 than IQ4R",
+      "subtitle": "Distance from the 8-bit Q8_0 file, lower is closer · black bar: the score · blue whiskers: 95% interval, also printed at the right",
+      "footer": "128 prompts, 32 positions each, prompts of at most 4,681 tokens · grouped by engine, not ranked · Sly: a community vLLM image · KV cache: 16-bit in the first row, 8-bit in all others · one R9700, November 2026 · about 7 times: 0.0575 / 0.0079, derived",
+      "alt": "Ten rows, one dot each with a 95% interval, on an axis of KL divergence from the 8-bit Q8_0 file. llama.cpp: Q8_0 run again 0.0018, UD-Q6_K 0.0045, UD-Q4_K_XL 0.0164. Radiance: IQ4R-L-V4 0.0079, the Quark MXFP4 file 0.0575 on version 1.17.0 and 0.0598 on 1.11.0. Sly vLLM: the RedHat MXFP4 build 0.0638 on version 1.11.0, 0.0607 without a drafter, 0.0562 with a full-precision output layer, and 0.0662 on version 1.8.1. The six MXFP4 intervals run from 0.0389 to 0.0878 and do not touch the others.",
+      "where": {
+        "kind": "kld_forced"
+      },
+      "x": {
+        "group": "run",
+        "name": "build",
+        "values": [
+          "q8f",
+          "q6k",
+          "q4kxl",
+          "c",
+          "b",
+          "a",
+          "d",
+          "d0",
+          "dfh",
+          "d181"
+        ],
+        "labels": {
+          "q8f": "llama.cpp: Q8_0 again",
+          "q6k": "llama.cpp: UD-Q6_K",
+          "q4kxl": "llama.cpp: UD-Q4_K_XL",
+          "c": "Radiance 1.17: IQ4R-L-V4",
+          "b": "Radiance 1.17: MXFP4 Quark",
+          "a": "Radiance 1.11: MXFP4 Quark",
+          "d": "Sly 1.11: MXFP4 RedHat",
+          "d0": "Sly 1.11: no drafter",
+          "dfh": "Sly 1.11: full output layer",
+          "d181": "Sly 1.8.1: MXFP4 RedHat"
+        }
+      },
+      "series": [
+        {
+          "name": "KL",
+          "source": "kld",
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "kl_nats_per_tok",
+          "stat": "mean",
+          "reps": "dots",
+          "fmt": "{:.4f}",
+          "label": "KL divergence, nats per token",
+          "interval": {
+            "lo": "ci95_nats.0",
+            "hi": "ci95_nats.1"
+          },
+          "domain": [
+            0,
+            0.1
+          ]
+        }
+      ],
+      "expect": {
+        "kl_nats_per_tok": {
+          "KL": {
+            "q8f": "0.0018 (0.0007–0.0033)",
+            "q6k": "0.0045 (0.0030–0.0063)",
+            "q4kxl": "0.0164 (0.0095–0.0251)",
+            "c": "0.0079 (0.0055–0.0107)",
+            "b": "0.0575 (0.0424–0.0745)",
+            "a": "0.0598 (0.0430–0.0791)",
+            "d": "0.0638 (0.0461–0.0839)",
+            "d0": "0.0607 (0.0433–0.0803)",
+            "dfh": "0.0562 (0.0389–0.0757)",
+            "d181": "0.0662 (0.0476–0.0878)"
+          }
+        }
+      },
+      "feed": {
+        "preset": "feed-1x1",
+        "x": [
+          "q8f",
+          "c",
+          "b",
+          "d"
+        ],
+        "title": "Same engine, two 4-bit files: one drifts about 7 times further",
+        "subtitle": "Distance from the 8-bit file of Qwen3.8-27B",
+        "footer": "IQ4R, MXFP4: Radiance, same settings · MXFP4*: other build, vLLM · Q8_0: repeat run · 128 prompts, 246 to 4,681 tokens · black: score, blue: 95% interval · 7 times: derived",
+        "alt": "Four dots with 95% intervals on an axis of distance from the 8-bit Q8_0 file of Qwen3.8-27B. Q8_0 run again: 0.0018. On the Radiance engine, the IQ4R-L-V4 file sits at 0.0079 and the MXFP4 file at 0.0575. A second MXFP4 build on a vLLM engine sits at 0.0638. The two MXFP4 intervals overlap each other and neither touches the IQ4R interval.",
+        "short_labels": {
+          "llama.cpp: Q8_0 again": "Q8_0",
+          "Radiance 1.17: IQ4R-L-V4": "IQ4R",
+          "Radiance 1.17: MXFP4 Quark": "MXFP4",
+          "Sly 1.11: MXFP4 RedHat": "MXFP4*"
+        }
+      }
+    },
+    {
+      "id": "F3",
+      "form": "dot_strip",
+      "preset": "article",
+      "article_png": true,
+      "title": "Against RedHat's MXFP4 on vLLM: IQ4R is far closer to 8-bit, Quark's MXFP4 is not resolved",
+      "subtitle": "Difference in distance from Q8_0 · left of zero: closer to Q8_0 than the RedHat build",
+      "footer": "Qwen3.8-27B · 128 prompts, 4,096 positions per pair · black bar on the dot: the difference · whiskers: 95% interval · Radiance 1.17.0, Sly vLLM 1.11.0, a drafter loaded on both",
+      "alt": "Two rows, each a difference with its 95% interval, against RedHat's MXFP4 build on Sly vLLM. IQ4R on Radiance: −0.0558, interval −0.0746 to −0.0398, far left of zero. Quark's MXFP4 file on Radiance: −0.0063, interval −0.0163 to +0.0040, across zero.",
+      "where": {
+        "kind": "kld_forced_diff"
+      },
+      "x": {
+        "group": "pair",
+        "name": "pair",
+        "values": [
+          "c-d",
+          "b-d"
+        ],
+        "labels": {
+          "c-d": "IQ4R, Radiance",
+          "b-d": "MXFP4 Quark, Radiance"
+        }
+      },
+      "series": [
+        {
+          "name": "difference",
+          "source": "diff",
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "diff_nats_per_tok",
+          "stat": "mean",
+          "reps": "dots",
+          "fmt": "{:+.4f}",
+          "domain": [
+            -0.1,
+            0.05
+          ],
+          "label": "difference in KL, nats per token",
+          "interval": {
+            "lo": "ci95_nats.0",
+            "hi": "ci95_nats.1",
+            "text": "{value} ({lo} to {hi})"
+          }
+        }
+      ],
+      "expect": {
+        "diff_nats_per_tok": {
+          "difference": {
+            "c-d": "-0.0558 (-0.0746 to -0.0398)",
+            "b-d": "-0.0063 (-0.0163 to +0.0040)"
+          }
+        }
+      }
+    },
+    {
+      "id": "F4",
+      "form": "dot_strip",
+      "preset": "article",
+      "article_png": true,
+      "title": "Six swaps: each measured difference is under 0.005, but the intervals reach up to 0.0088",
+      "subtitle": "Difference in distance, first-named minus second · right of zero: the first is further from Q8_0",
+      "footer": "Same prompts and positions as Figure 1 · black bar on the dot: the difference · whiskers: 95% interval · the window also differs in the first four rows, the slot count in the first three · KV rows: llama.cpp · Radiance row: Quark MXFP4 file · Sly, drafter and output-layer rows: RedHat MXFP4 build",
+      "alt": "Six rows, each a difference in distance from Q8_0 with its 95% interval. Full-precision against 4-bit output layer: −0.00451, interval −0.00578 to −0.00325; window and slot count differ too. 16-bit against 8-bit KV cache on UD-Q4_K_XL: +0.00087, interval +0.00015 to +0.00176, so the 16-bit run is slightly further. The same on UD-Q6_K: −0.00003, interval −0.00031 to +0.00031. Drafter loaded against none: +0.00312, interval −0.00017 to +0.00651. Radiance 1.11 against 1.17: +0.00231, interval −0.00072 to +0.00541. Sly 1.8.1 against 1.11.0: +0.00243, interval −0.00330 to +0.00884. The last four intervals include zero.",
+      "where": {
+        "kind": "kld_forced_diff"
+      },
+      "x": {
+        "group": "pair",
+        "name": "pair",
+        "values": [
+          "dfh-d0",
+          "q4kxlf16-q4kxl",
+          "q6kf16-q6k",
+          "d-d0",
+          "a-b",
+          "d181-d"
+        ],
+        "labels": {
+          "dfh-d0": "full vs 4-bit output layer",
+          "q4kxlf16-q4kxl": "KV 16 vs 8-bit, Q4_K_XL",
+          "q6kf16-q6k": "KV 16 vs 8-bit, Q6_K",
+          "d-d0": "drafter loaded vs none",
+          "a-b": "Radiance 1.11 vs 1.17",
+          "d181-d": "Sly 1.8.1 vs 1.11.0"
+        }
+      },
+      "series": [
+        {
+          "name": "difference",
+          "source": "diff",
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "diff_nats_per_tok",
+          "stat": "mean",
+          "reps": "dots",
+          "fmt": "{:+.5f}",
+          "domain": [
+            -0.01,
+            0.01
+          ],
+          "label": "difference in KL, nats per token",
+          "interval": {
+            "lo": "ci95_nats.0",
+            "hi": "ci95_nats.1",
+            "text": "{value} ({lo}, {hi})"
+          }
+        }
+      ],
+      "expect": {
+        "diff_nats_per_tok": {
+          "difference": {
+            "dfh-d0": "-0.00451 (-0.00578, -0.00325)",
+            "q4kxlf16-q4kxl": "+0.00087 (+0.00015, +0.00176)",
+            "q6kf16-q6k": "-0.00003 (-0.00031, +0.00031)",
+            "d-d0": "+0.00312 (-0.00017, +0.00651)",
+            "a-b": "+0.00231 (-0.00072, +0.00541)",
+            "d181-d": "+0.00243 (-0.00330, +0.00884)"
+          }
+        }
+      }
+    }
+  ]
+}

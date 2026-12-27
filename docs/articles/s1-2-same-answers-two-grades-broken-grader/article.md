@@ -135,7 +135,7 @@ The fix puts all control tokens into one bucket and adds up entries that share a
 
 Is the corrected floor low enough? For the 4-bit version, yes: it is about 3% of the distance. The closest version I tested, a 6-bit GGUF, is only 0.0045 away, and there the floor is about 40% of the reading. The report still separates the two, because it compares them position by position and not only by their averages. The first scorer never saw this version, but a floor of 0.1106 would have drowned a distance that small.
 
-The fault was visible only because the batch included that second run of the reference. When you compare models, spend one slot on comparing a model with itself. Since then my script also asks the engines for token ids, which do not depend on spelling. The numbers above are from before that change.
+The fault was visible only because the batch included that second run of the reference. When you compare models, spend one slot on comparing a model with itself. Since then my script also asks the engines for token ids, which do not depend on spelling. The numbers above are from before that change. The corrected distances of all the versions are in [my article on two 4-bit files](https://pd-craft.github.io/r9700/articles/one-engine-two-four-bit-files/).
 
 ## The cache answered in the engine's place, and the speed it reported was too low
 
@@ -160,7 +160,7 @@ python3 bench/core/capture_engine.py probe --url http://127.0.0.1:8080/v1 \
   --prompt-file prompt.txt --prefix-mode unique --reps 3   # a new id at the start of each prompt
 ```
 
-My campaign generator sets this by default. The prober on its own does not, so check yours. And if you want to measure the cache, which matters more for agents, do it on purpose with a conversation that grows. The method page shows how.
+My campaign generator sets this by default. The prober on its own does not, so check yours. And if you want to measure the cache, which matters more for agents, do it on purpose with a conversation that grows. The method page shows how, and [my article on prefix reuse](https://pd-craft.github.io/r9700/articles/prefix-reuse-decides-agent-wait/) has the results.
 
 ## A flag and six checks read green because each looked at something else
 
@@ -380,6 +380,8 @@ Mean of 12 answers per row, repaired scores from the July version of the grader.
 | Qwopus 64K, thinking 2,048 | `jr-d64-f16-rb2048` | 27.3 | 72.3 | 0 | 1 |
 | Qwopus 128K, thinking 2,048 | `jr-d128-f16-rb2048` | 25.0 | 66.6 | 0 | 0 |
 | Qwopus 128K, 8-bit KV, thinking 2,048 | `jr-d128-q8-rb2048` | 27.9 | 66.7 | 0 | 3 |
+
+One of the 12 answers behind the 73.4 was cut off at its limit of 8,192 tokens, and I count it here with the score it got. [My article on thinking budgets](https://pd-craft.github.io/r9700/articles/thinking-budget-at-133k-tokens/) leaves it out and prints 74.0 for the same configuration: the other 11 answers, averaged per task first and then over the tasks.
 
 ## Appendix C: two more models with two blocks on the same coding task
 

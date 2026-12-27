@@ -1,0 +1,397 @@
+{
+ "tool": {
+  "name": "bench/core/figures.py",
+  "dirty": false,
+  "python": "3.13.5"
+ },
+ "spec": {
+  "path": "docs/articles/s7-2-one-engine-two-four-bit-files/figures.json",
+  "sha256": "b6ce079602a4040712b36ddabf2326238d9ffdf053ac890474a9dbc0782d90f2"
+ },
+ "draft": false,
+ "inputs": [
+  {
+   "id": "diff",
+   "glob": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-*/kld-diffs.d/diff2-*.json",
+   "format": "json",
+   "files": [
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-a-b.json",
+     "sha256": "4a62550233b8ebc17b21453ed6f8de258b26e1872d34bc4150118f3a5e195bc9",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-a-bf.json",
+     "sha256": "045a1f1f0f7219ec3abfd5d7f80e1081d426f105d15570517db72a3328fe566a",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-b-d.json",
+     "sha256": "ec9dbb23d6d97d35f43d2557fedecea59761cca840e17540d43fcd0f3a99b767",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-b-d0f.json",
+     "sha256": "3e821dfffe341597beed820a3889d64c33dead3dc7390869572535d9df5cda83",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-bf-b.json",
+     "sha256": "8f0742ec5c467c6e94e0b97f3d51dbc40dfd36ba502ce97733225129c3611948",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-c-d.json",
+     "sha256": "797eb4089d33e6a3594e41d84e2a30736d32764f0c1589ba97bc5cef2fe29280",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-c-q4kxl.json",
+     "sha256": "48fb980d428622427c5f83811de60951999d21f226fd9b3cdd44b1ea097b3848",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-c-q8f.json",
+     "sha256": "238a72ab084cc6e73dbbaa96165888aa4713d184d5cbae93192b27803a1b93d0",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-d-d0.json",
+     "sha256": "aac8aa819d71b764770149aafd1976a531a8a839675490ddee291ef4e3fbe3bf",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-d-d0f.json",
+     "sha256": "0481ee46e0947f8886f648731cde338a5b8b1f63c7f98172e87a332913346b38",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-d-q8f.json",
+     "sha256": "756c18593f2bd8f3e05f8f9c70510f6654be9f3a69417aa3098082609ad5bb1d",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-d0f-d0.json",
+     "sha256": "45de313546b244e0b8c541167da03c561ccf8e8004652319b979cd0aefc1289a",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-dfh-d0.json",
+     "sha256": "0bb9e7d3c2f1af490ea9d0bad55ed0a5ac66ab83af341561d160dcc0a0da3e6c",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-dfh-d0f.json",
+     "sha256": "90be5b322061eb71734a9f189a8acd029661ba50484be0ced11cd685a4ea6133",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-e-d.json",
+     "sha256": "903afd958b8bd04a4f42ae8c10ef06904bb9b5ff8320a2a1fd6c05480eb9fd84",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-diffs.d/diff2-q4kxl-q8f.json",
+     "sha256": "eea87cba0d8bfd9a25826c83ad208d185eb8c493ef727e77cd7c07310d272085",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-r2-20261112-200238/kld-diffs.d/diff2-d181-b.json",
+     "sha256": "d4eee6e20fe0fb3b64a4a266eccf02650be62c5aa5a1ad605029cc64d39901d8",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-r2-20261112-200238/kld-diffs.d/diff2-d181-d.json",
+     "sha256": "b003670f0820507434ef8e5cadf0445be77dc2dfc807919b6349a5324ac96723",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-r2-20261112-200238/kld-diffs.d/diff2-d181-d0f.json",
+     "sha256": "f2bb7c0d7a54a209f0ccf862232a1af51529baea6dcfc6590d4857617edd8690",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-r2-20261112-200238/kld-diffs.d/diff2-e-d181.json",
+     "sha256": "e8887d2e75c070eb8997c49c3bb9314f4d2e4342a08accc3776858038e5a18b6",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-r3-20261113-090142/kld-diffs.d/diff2-c-q6k.json",
+     "sha256": "f1abb0f9575737a7b1bc2bced60395bc0b4dacfd1baf924812d1bd76176009e7",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-r3-20261113-090142/kld-diffs.d/diff2-q4kxlf16-q4kxl.json",
+     "sha256": "42980a2acb49c53f53233f380cefe218c09e8c7c2e56ef5521f57ea25a65e027",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-r3-20261113-090142/kld-diffs.d/diff2-q4kxlf16-q6kf16.json",
+     "sha256": "cd1410b3d3166e9da90f58da9f5a9bbd6edd4c282fdfefbb9253f43239c12aa7",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-r3-20261113-090142/kld-diffs.d/diff2-q6k-q4kxl.json",
+     "sha256": "82aa7dbed9614d9fb324bc8e9015cbf7052c167ef7f44f9ec5c7b358e07a2aaa",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-r3-20261113-090142/kld-diffs.d/diff2-q6k-q8f.json",
+     "sha256": "7b624f6c3409dd5e6a582ad7252fa47e4e164b3db7f6b40e5285ffd33d36b75f",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-r3-20261113-090142/kld-diffs.d/diff2-q6kf16-q6k.json",
+     "sha256": "fd6d300b3cef513853a8d74491c922305d9cfbca3d96ce8c796695c9244811dc",
+     "git": "tracked"
+    }
+   ],
+   "keys": {
+    "pair": {
+     "file": "name",
+     "regex": "^diff2-(.+)\\.json$"
+    }
+   }
+  },
+  {
+   "id": "kld",
+   "glob": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-*/kld-forced-final.d/kldf2-*.json",
+   "format": "json",
+   "files": [
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-forced-final.d/kldf2-a.json",
+     "sha256": "49630003375eda3817fb1041ddfae22a33a806f720569fc24e746926f7534832",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-forced-final.d/kldf2-b.json",
+     "sha256": "5f0b0ddd4e82c8d040a36a2d57ae97a77f77436d1e4f85cbf70ae1f63aaaa865",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-forced-final.d/kldf2-bf.json",
+     "sha256": "3e86a5a21083427810b346bdbbf50665d026d413767d84d35153dc14861ee714",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-forced-final.d/kldf2-c.json",
+     "sha256": "cf33bad101e89d6023813b9944bd8e4dfbd993b42dc9e205dad2c817fd94d4f7",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-forced-final.d/kldf2-d.json",
+     "sha256": "2da4243dfbfe96ac24c2a0f6431013ac3d17c5400d0abfc1404379b82a8c05fd",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-forced-final.d/kldf2-d0.json",
+     "sha256": "08d63b7d5e8bf7a98713c809bc7be0f00e055d01922a54cf0422a6050b41d248",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-forced-final.d/kldf2-d0f.json",
+     "sha256": "3e91b02601b8b972d6bc4c8d83b28114e774d1b78f08caa3b112bcd7e1053b27",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-forced-final.d/kldf2-dfh.json",
+     "sha256": "3abf934a08c6d814286ad43a297a53c324ec1e13f8e58688744ecf5ebdfe83df",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-forced-final.d/kldf2-e.json",
+     "sha256": "a37eed1ccea4483a2941cad4ac7f958c1945617fe2284be438909412d4e09684",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-forced-final.d/kldf2-q4kxl.json",
+     "sha256": "eb4e625c7c865bca1d1cb5aaeb0445618d2d1724f262398cf44ab9b9964747ea",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-20261112-093746/kld-forced-final.d/kldf2-q8f.json",
+     "sha256": "7ff5f6d36c14c652caf218906b90ff143da59dc741eea3ae50f8e9c93205980e",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-r2-20261112-200238/kld-forced-final.d/kldf2-d181.json",
+     "sha256": "58493e9e928fd1b44a6d3982c6fad73d0c01f046b4302ef7e735aebb6a5e1725",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-r3-20261113-090142/kld-forced-final.d/kldf2-q4kxlf16.json",
+     "sha256": "1b09da8bf4133c595e1d73e2661aa40d977d7532835f0b7efc306a8f8f571964",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-r3-20261113-090142/kld-forced-final.d/kldf2-q6k.json",
+     "sha256": "ebdb6074a4b969f084bd9312d62b72a3d588c32f1902a6833b7b28d10fe73236",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-11-09-1825-27b-arms-kld/results/forced-r3-20261113-090142/kld-forced-final.d/kldf2-q6kf16.json",
+     "sha256": "6d048390593a32585161a9364f82b0544c20246a045b408a3964d3b6a53042b7",
+     "git": "tracked"
+    }
+   ],
+   "keys": {
+    "run": {
+     "file": "name",
+     "regex": "^kldf2-(.+)\\.json$"
+    }
+   }
+  }
+ ],
+ "outputs": [
+  {
+   "path": "F1.svg",
+   "sha256": "a37b92d64c16be749e8a65158ee9c4ac83bf0b45a1a5fc69e8a24601005b6824",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F1-feed.svg",
+   "sha256": "46d2658dff05c7061b8553ff2df7f788702b06ae30fc5db65a1a523bbd08027d",
+   "preset": "feed-1x1",
+   "font": "'Noto Sans',sans-serif"
+  },
+  {
+   "path": "F1-table.md",
+   "sha256": "40ad705aa271d64c41d20c58b4dd2994d7eda5c8aa226b46a4677d1d1e060400"
+  },
+  {
+   "path": "F3.svg",
+   "sha256": "09805f5a5c821a458f4a4c6c8a1a5eff7c06bfd63f2d461fc1e375a35e680948",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F3-table.md",
+   "sha256": "4fc4a16fe922a9a0a5536cb530117723de238463e895722ef04ab1e539491654"
+  },
+  {
+   "path": "F4.svg",
+   "sha256": "fc16960a035c04fcc2491c964f9a6e04938efe47fb4324ef140272289eb6aaa1",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F4-table.md",
+   "sha256": "259555f3ff2ea690ac8bb49e42b20a68d12fbd9105e99796afa2c41a08eb76a3"
+  }
+ ],
+ "png": [
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F1.svg",
+   "png": "F1-2x.png",
+   "svg_sha256": "a37b92d64c16be749e8a65158ee9c4ac83bf0b45a1a5fc69e8a24601005b6824",
+   "png_sha256": "a9b0e3df2521419a5043e271de4f422c7fcdcb20e995efc7aaf8f0fd0404ab29",
+   "png_bytes": 226549,
+   "svg_size": [
+    640,
+    534
+   ],
+   "png_size": [
+    1280,
+    1068
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F1-feed.svg",
+   "png": "F1-feed-1080x1080.png",
+   "svg_sha256": "46d2658dff05c7061b8553ff2df7f788702b06ae30fc5db65a1a523bbd08027d",
+   "png_sha256": "01440736cff69b582a43c637aff7c2114e16936c6dda4ac0258c4ba0f2512c19",
+   "png_bytes": 133842,
+   "svg_size": [
+    540,
+    540
+   ],
+   "png_size": [
+    1080,
+    1080
+   ],
+   "scale": 2.0,
+   "target": "1080x1080",
+   "theme": "light",
+   "margin_px": 40,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F3.svg",
+   "png": "F3-2x.png",
+   "svg_sha256": "09805f5a5c821a458f4a4c6c8a1a5eff7c06bfd63f2d461fc1e375a35e680948",
+   "png_sha256": "ffab8931f31e03ad2b027f468582ab1bc2a1207286fade00e480bb549a9b3944",
+   "png_bytes": 109618,
+   "svg_size": [
+    640,
+    293
+   ],
+   "png_size": [
+    1280,
+    586
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F4.svg",
+   "png": "F4-2x.png",
+   "svg_sha256": "fc16960a035c04fcc2491c964f9a6e04938efe47fb4324ef140272289eb6aaa1",
+   "png_sha256": "2fd4f8c497e16080d7c8c419f96ed07747b4140d10b822018cd14f0a45f050d5",
+   "png_bytes": 170974,
+   "svg_size": [
+    640,
+    422
+   ],
+   "png_size": [
+    1280,
+    844
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  }
+ ]
+}

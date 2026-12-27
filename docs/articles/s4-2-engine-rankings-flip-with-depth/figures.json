@@ -1,0 +1,499 @@
+{
+  "article": "S4.2: engine rankings that change with context depth",
+  "rounding": "half_up",
+  "sources": {
+    "ev_l": "campaigns/perf/2026-09-12-1844-vllm-window-budgets/results/2026-09-12-1943-vllm-bigwindow-depthcurve/llamacpp-200k/results.jsonl",
+    "ev_r": "campaigns/perf/2026-09-12-1844-vllm-window-budgets/results/2026-09-12-1943-vllm-bigwindow-depthcurve/radiance-ctx114688-mtp3-kvauto/results.jsonl",
+    "af_l": {
+      "glob": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/llamacpp-mtp/d*/results.jsonl"
+    },
+    "af_r": {
+      "glob": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/radiance-r4d-mtp8/d*/results.jsonl"
+    },
+    "bc_v": {
+      "path": "campaigns/build-check/2026-09-11-1537-llamacpp-b10909/results/2026-09-11-1540-model-buildcmp-b10909-vulkan/llama-bench.json",
+      "format": "json",
+      "keys": {
+        "label": {
+          "field": "n_depth"
+        }
+      }
+    },
+    "bc_r": {
+      "path": "campaigns/build-check/2026-09-11-1537-llamacpp-b10909/results/2026-09-11-1547-model-buildcmp-b10909-rocm/llama-bench.json",
+      "format": "json",
+      "keys": {
+        "label": {
+          "field": "n_depth"
+        }
+      }
+    },
+    "sly_no": "campaigns/perf/2026-10-22-1324-vllm-sly-mxfp4-depth/results/results.jsonl",
+    "sly_df": "campaigns/perf/2026-10-22-1406-vllm-sly-mxfp4-dflash/results/results.jsonl",
+    "jul": "campaigns/perf/2026-07-11-2200-deep-context/results/results.jsonl"
+  },
+  "figures": [
+    {
+      "id": "F1",
+      "form": "lines",
+      "preset": "article",
+      "article_png": true,
+      "x_scale": "log",
+      "title": "The server that decodes faster at 8K tokens is the slower one at 98K",
+      "subtitle": "Decode speed against prompt size · markers: mean of 3 cold requests · dots: each request",
+      "footer": "Qwen3.8-27B on one R9700, September 12, 2026, both with a draft head · weights, KV cache and window differ · llama.cpp b10909 (window 200,000) kept 2.2 GiB in host memory; vllm-radiance 0.9.3 (window 114,688) stayed on the card",
+      "alt": "Line chart of decode speed against prompt size on a log axis. llama.cpp falls from 67.4 tokens per second at 8K to 57.4 at 20K, 49.5 at 40K and 35.4 at 98K. vllm-radiance reads 42.1, 43.4, 50.6 and 44.3 at the same depths. By interpolation the lines cross near 38K, right of a marker at 32K, where my first test had ended.",
+      "where": {
+        "kind": "request"
+      },
+      "x": {
+        "from_label": "d(\\d+)$",
+        "name": "prompt size (tokens)",
+        "fmt": "{:,.0f}K",
+        "scale": 0.001
+      },
+      "series": [
+        {
+          "name": "llama.cpp",
+          "source": "ev_l",
+          "label_prefix": "d",
+          "color": "accent2"
+        },
+        {
+          "name": "vllm-radiance",
+          "source": "ev_r",
+          "label_prefix": "d",
+          "color": "accent1"
+        }
+      ],
+      "short_labels": {
+        "100K": "98K"
+      },
+      "panels": [
+        {
+          "metric": "decode_tok_s",
+          "stat": "mean",
+          "reps": "dots",
+          "fmt": "{:.1f}",
+          "unit": "tok/s",
+          "label": "decode",
+          "values": "all"
+        }
+      ],
+      "refs": [
+        {
+          "panel": 0,
+          "x": 32000,
+          "label": "first test measured to 32K",
+          "provenance": "MEASURED",
+          "source": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/"
+        }
+      ],
+      "annotations": [
+        {
+          "panel": 0,
+          "derive": {
+            "fn": "line_crossing",
+            "of": [
+              "llama.cpp",
+              "vllm-radiance"
+            ]
+          },
+          "fmt": "{:.0f}K",
+          "text": "cross ~{value}",
+          "expect": "38K"
+        }
+      ],
+      "expect": {
+        "decode_tok_s": {
+          "llama.cpp": {
+            "8000": "67.4",
+            "100000": "35.4",
+            "20000": "57.4",
+            "40000": "49.5"
+          },
+          "vllm-radiance": {
+            "8000": "42.1",
+            "100000": "44.3",
+            "20000": "43.4",
+            "40000": "50.6"
+          }
+        }
+      },
+      "feed": {
+        "preset": "feed-1x1",
+        "title": "llama.cpp: faster at 8K tokens, slower at 98K",
+        "subtitle": "Decode speed against prompt size · mean of 3 cold requests",
+        "footer": "Qwen3.8-27B in two 4-bit builds, one R9700 · September 2026 · KV cache and window differ",
+        "alt": "Line chart of decode speed against prompt size on one AMD R9700. llama.cpp falls from 67.4 tokens per second at 8K to 35.4 at 98K. vllm-radiance stays between 42.1 and 50.6 and is at 44.3 at 98K. By interpolation the lines cross near 38K."
+      }
+    },
+    {
+      "id": "F2",
+      "form": "lines",
+      "preset": "article",
+      "article_png": true,
+      "x_scale": "log",
+      "title": "My first test: llama.cpp ahead at all four depths",
+      "subtitle": "Decode speed against prompt size · markers: mean of 3 cold requests · dots: each request",
+      "footer": "Same model, card and task as Figure 1, earlier the same day · vllm-radiance 0.9.3: at most 8 draft tokens here, 3 in Figure 1 · llama.cpp: a launch profile with another name; what else differed was not recorded",
+      "alt": "Line chart of decode speed against prompt size on a log axis, 8K to 32K tokens. llama.cpp: 57.4, 56.1, 49.3 and 49.0 tokens per second at 8K, 12K, 20K and 32K. vllm-radiance: 37.5, 41.2, 35.7 and 43.8. llama.cpp is ahead at every depth, by the least at 32K.",
+      "where": {
+        "kind": "request"
+      },
+      "x": {
+        "from_label": "cr(\\d+)$",
+        "name": "prompt size (tokens)",
+        "fmt": "{:,.0f}K",
+        "scale": 0.001
+      },
+      "series": [
+        {
+          "name": "llama.cpp",
+          "source": "af_l",
+          "label_prefix": "cr",
+          "color": "accent2"
+        },
+        {
+          "name": "vllm-radiance",
+          "source": "af_r",
+          "label_prefix": "cr",
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "decode_tok_s",
+          "stat": "mean",
+          "reps": "dots",
+          "fmt": "{:.1f}",
+          "unit": "tok/s",
+          "label": "decode",
+          "values": "all"
+        }
+      ],
+      "expect": {
+        "decode_tok_s": {
+          "llama.cpp": {
+            "8000": "57.4",
+            "12000": "56.1",
+            "20000": "49.3",
+            "32000": "49.0"
+          },
+          "vllm-radiance": {
+            "8000": "37.5",
+            "12000": "41.2",
+            "20000": "35.7",
+            "32000": "43.8"
+          }
+        }
+      }
+    },
+    {
+      "id": "F3",
+      "form": "lines",
+      "preset": "article",
+      "article_png": true,
+      "x_scale": "log",
+      "title": "Same llama.cpp, same file: ROCm reads faster at 16K, Vulkan at 31K",
+      "subtitle": "Speed of reading 2,048 new tokens behind a cached context · mean of 3 runs",
+      "footer": "llama.cpp b10909, llama-bench · Qwen3.8-27B UD-Q4_K_XL, 8-bit KV, no draft head · one session, September 11, 2026",
+      "alt": "Line chart of prompt-reading speed against context already cached, on a log axis. ROCm: 1,076, 1,036, 951 and 686 tokens per second at 4K, 8K, 16K and 31K. Vulkan: 971, 932, 862 and 766. ROCm leads at the first three depths, Vulkan at the last.",
+      "where": {
+        "n_prompt": 2048,
+        "n_gen": 0
+      },
+      "x": {
+        "from_label": "^(\\d+)$",
+        "name": "context already cached (tokens)",
+        "fmt": "{:,.0f}K",
+        "scale": 0.001,
+        "values": [
+          4096,
+          8192,
+          16384,
+          30720
+        ]
+      },
+      "series": [
+        {
+          "name": "Vulkan",
+          "source": "bc_v",
+          "color": "accent3"
+        },
+        {
+          "name": "ROCm",
+          "source": "bc_r",
+          "color": "accent5"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "avg_ts",
+          "stat": "mean",
+          "fmt": "{:,.0f}",
+          "unit": "tok/s",
+          "label": "prefill",
+          "values": "all",
+          "fit": {
+            "fn": "power_law",
+            "expect": {
+              "ROCm": {
+                "exponent": "−0.21",
+                "r2": "0.80"
+              }
+            },
+            "series": [
+              "ROCm"
+            ]
+          }
+        }
+      ],
+      "expect": {
+        "avg_ts": {
+          "Vulkan": {
+            "4096": "971",
+            "8192": "932",
+            "16384": "862",
+            "30720": "766"
+          },
+          "ROCm": {
+            "4096": "1,076",
+            "8192": "1,036",
+            "16384": "951",
+            "30720": "686"
+          }
+        }
+      }
+    },
+    {
+      "id": "F4",
+      "form": "stacked_split",
+      "preset": "article",
+      "article_png": true,
+      "title": "One cold request: the faster writer is not always the first to finish",
+      "subtitle": "Time to a complete reply of 256 tokens, nothing cached · mean of 3 requests",
+      "footer": "The requests of Figure 1 · Qwen3.8-27B on one R9700, September 12, 2026 · writing = total time minus time to the first token",
+      "alt": "Stacked horizontal bars for two servers at four prompt sizes, each split into reading the prompt and writing 256 tokens. Whole request, llama.cpp against vllm-radiance: 15.5 and 12.6 seconds at 8K, 28.4 and 30.8 at 20K, 56.7 and 57.2 at 40K, 165.8 and 153.9 at 98K. In every bar writing is the smaller part, and at 98K it is a small end piece.",
+      "where": {
+        "kind": "request"
+      },
+      "x": {
+        "from_label": "d(\\d+)$",
+        "name": "prompt size (tokens)",
+        "fmt": "{:,.0f}K",
+        "scale": 0.001,
+        "values": [
+          8000,
+          20000,
+          40000,
+          100000
+        ]
+      },
+      "short_labels": {
+        "100K": "98K"
+      },
+      "series": [
+        {
+          "name": "llama.cpp",
+          "source": "ev_l",
+          "label_prefix": "d",
+          "color": "accent2"
+        },
+        {
+          "name": "vllm-radiance",
+          "source": "ev_r",
+          "label_prefix": "d",
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "ttft_s",
+          "stat": "mean",
+          "fmt": "{:.1f}",
+          "unit": "s",
+          "color": "grey",
+          "label": "reading the prompt (time to the first token)"
+        },
+        {
+          "derived": "gen_time",
+          "stat": "mean",
+          "fmt": "{:.1f}",
+          "unit": "s",
+          "color": "accent4",
+          "label": "writing the reply"
+        }
+      ],
+      "total": {
+        "metric": "total_s",
+        "stat": "mean",
+        "fmt": "{:.1f}",
+        "unit": "s",
+        "expect": {
+          "llama.cpp": {
+            "8000": "15.5",
+            "20000": "28.4",
+            "40000": "56.7",
+            "100000": "165.8"
+          },
+          "vllm-radiance": {
+            "8000": "12.6",
+            "20000": "30.8",
+            "40000": "57.2",
+            "100000": "153.9"
+          }
+        }
+      }
+    },
+    {
+      "id": "F5",
+      "form": "paired_bars",
+      "preset": "article",
+      "article_png": true,
+      "title": "The same drafter: 2.8 to 5.6 times faster decode, and no steady trend with depth",
+      "subtitle": "Decode speed with and without the drafter · bars: mean of 2 cold requests · dots: each request",
+      "footer": "Qwen3.8-27B MXFP4 (Quark) on Sly vLLM 1.6.0, 8-bit KV · drafter: DFlash2, 7 tokens, the image's default acceptance rule · one R9700 at 210 W, −100 mV · October 22, 2026",
+      "alt": "Paired horizontal bars for four prompt sizes. Without a drafter: 33.8, 30.9, 27.4 and 17.9 tokens per second at 8K, 20K, 40K and 136K. With the drafter: 136.6, 86.7, 101.8 and 100.5. The gain is between 2.8 and 5.6 times and has no steady trend with depth.",
+      "where": {
+        "kind": "request"
+      },
+      "x": {
+        "from_label": "cr(\\d+)$",
+        "name": "prompt size (tokens)",
+        "fmt": "{:,.0f}K",
+        "scale": 0.001,
+        "values": [
+          8000,
+          20000,
+          40000,
+          140000
+        ]
+      },
+      "short_labels": {
+        "140K": "136K"
+      },
+      "series": [
+        {
+          "name": "no drafter",
+          "source": "sly_no",
+          "label_prefix": "mx-cr",
+          "color": "grey"
+        },
+        {
+          "name": "with drafter",
+          "source": "sly_df",
+          "label_prefix": "dx-cr",
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "decode_tok_s",
+          "stat": "mean",
+          "reps": "dots",
+          "unit": "tok/s",
+          "fmt": "{:.1f}",
+          "label": "decode"
+        }
+      ],
+      "expect": {
+        "decode_tok_s": {
+          "no drafter": {
+            "8000": "33.8",
+            "20000": "30.9",
+            "40000": "27.4",
+            "140000": "17.9"
+          },
+          "with drafter": {
+            "8000": "136.6",
+            "20000": "86.7",
+            "40000": "101.8",
+            "140000": "100.5"
+          }
+        }
+      }
+    },
+    {
+      "id": "F6",
+      "form": "paired_bars",
+      "preset": "article",
+      "article_png": true,
+      "title": "The draft head decodes faster at depth, and the request takes longer",
+      "subtitle": "Left: tokens per second, longer is better · right: seconds of waiting, longer is worse",
+      "footer": "Cold prompt, reply of 256 tokens · bars: mean of 2 requests, dots: each · Qwen3.6-35B-A3B Q4_K_M, llama.cpp b9950, Vulkan, 16-bit KV · July 11, 2026",
+      "alt": "Paired horizontal bars at 124K and 193K tokens of prompt. Decode without and with the draft head: 71.4 and 85.2 tokens per second at 124K, 61.2 and 85.8 at 193K. Whole request with a 256-token reply: 79.9 and 87.2 seconds at 124K, 158.2 and 174.8 seconds at 193K.",
+      "where": {
+        "kind": "request"
+      },
+      "x": {
+        "from_label": "cr(\\d+)$",
+        "name": "prompt",
+        "fmt": "{:,.0f}K",
+        "scale": 0.001,
+        "values": [
+          128000,
+          200000
+        ]
+      },
+      "short_labels": {
+        "128K": "124K",
+        "200K": "193K"
+      },
+      "series": [
+        {
+          "name": "no draft head",
+          "source": "jul",
+          "label_prefix": "deep-mtp0-cr",
+          "color": "grey"
+        },
+        {
+          "name": "draft head",
+          "source": "jul",
+          "label_prefix": "deep-mtp1-cr",
+          "color": "accent1"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "decode_tok_s",
+          "stat": "mean",
+          "reps": "dots",
+          "fmt": "{:.1f}",
+          "unit": "tok/s",
+          "label": "decode"
+        },
+        {
+          "metric": "total_s",
+          "stat": "mean",
+          "reps": "dots",
+          "fmt": "{:.1f}",
+          "unit": "s",
+          "label": "whole request"
+        }
+      ],
+      "expect": {
+        "decode_tok_s": {
+          "no draft head": {
+            "128000": "71.4",
+            "200000": "61.2"
+          },
+          "draft head": {
+            "128000": "85.2",
+            "200000": "85.8"
+          }
+        },
+        "total_s": {
+          "no draft head": {
+            "128000": "79.9",
+            "200000": "158.2"
+          },
+          "draft head": {
+            "128000": "87.2",
+            "200000": "174.8"
+          }
+        }
+      }
+    }
+  ]
+}

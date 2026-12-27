@@ -1,0 +1,153 @@
+{
+ "tool": {
+  "name": "bench/core/figures.py",
+  "dirty": false,
+  "python": "3.13.5"
+ },
+ "spec": {
+  "path": "docs/articles/s7-1-copies-right-counts-wrong-at-131k/figures.json",
+  "sha256": "4d67a5552dcdbf2eaa71a84eb9c70755726e02378400f586b5cc35007acfbc40"
+ },
+ "draft": true,
+ "inputs": [
+  {
+   "id": "answers",
+   "path": "docs/articles/s7-1-copies-right-counts-wrong-at-131k/article.md",
+   "sha256": "ab07832bc9ab434ee8f1f0d8824864c87a22867c25d792129edd270563aac788",
+   "git": "untracked",
+   "format": "md_table",
+   "heading": "Appendix A: all 35 answers",
+   "table": 0,
+   "provenance": "INFERRED"
+  },
+  {
+   "id": "bands",
+   "path": "docs/findings/quality/2026-09-02-1437-mrcr-v2-qwen38-27b-q6k.md",
+   "sha256": "60308305c8358300d500ee60adb9dd6e68a959ed27a171984db6dc6c96c664f5",
+   "git": "tracked",
+   "format": "md_table",
+   "heading": "The distribution is bimodal — this is the main finding",
+   "table": 0,
+   "provenance": "MEASURED",
+   "keys": {
+    "run": {
+     "file": "name"
+    }
+   }
+  }
+ ],
+ "outputs": [
+  {
+   "path": "F1.svg",
+   "sha256": "4dd1d520d178998ac79f6c3f6dae03ebf5dbfe19b7be8693ec85d1dfd71c6ef9",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F1-feed.svg",
+   "sha256": "9c9ce57a9257e9c3893ced79d1dde3252531909114df75c20cf56c80226d0313",
+   "preset": "feed-1x1",
+   "font": "'Noto Sans',sans-serif"
+  },
+  {
+   "path": "F1-table.md",
+   "sha256": "1af1a01dd3ae0f3b02ce9d6eb83132e8a8d8853e320527c61bc4c9f77f4764f9"
+  },
+  {
+   "path": "F3.svg",
+   "sha256": "c683f841f916627fc1449e5a77c53071076a976f566c3b4426ad947de92c21db",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F3-table.md",
+   "sha256": "89a303f383017a5a03fb22cc4209accdf5c8bc169e84e5f281ff86d725d337fc"
+  }
+ ],
+ "png": [
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F1.svg",
+   "png": "F1-2x.png",
+   "svg_sha256": "4dd1d520d178998ac79f6c3f6dae03ebf5dbfe19b7be8693ec85d1dfd71c6ef9",
+   "png_sha256": "c743a0974cf985c9960647aa7ab3220495316982f0560f4e92a7a6cbecda7ebf",
+   "png_bytes": 102991,
+   "svg_size": [
+    640,
+    323
+   ],
+   "png_size": [
+    1280,
+    646
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F1-feed.svg",
+   "png": "F1-feed-1080x1080.png",
+   "svg_sha256": "9c9ce57a9257e9c3893ced79d1dde3252531909114df75c20cf56c80226d0313",
+   "png_sha256": "bfe63e528f50216b06c291cd0d6f0a5afb4d3c15dd7af0b906801883c5274456",
+   "png_bytes": 101999,
+   "svg_size": [
+    540,
+    540
+   ],
+   "png_size": [
+    1080,
+    1080
+   ],
+   "scale": 2.0,
+   "target": "1080x1080",
+   "theme": "light",
+   "margin_px": 40,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F3.svg",
+   "png": "F3-2x.png",
+   "svg_sha256": "c683f841f916627fc1449e5a77c53071076a976f566c3b4426ad947de92c21db",
+   "png_sha256": "9eb895cc67dabd30d94f8b1f8f3abb77059327e26ab81f98e1fc876e66b34478",
+   "png_bytes": 110815,
+   "svg_size": [
+    640,
+    384
+   ],
+   "png_size": [
+    1280,
+    768
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  }
+ ]
+}

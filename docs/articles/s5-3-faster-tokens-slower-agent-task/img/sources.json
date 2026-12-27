@@ -1,0 +1,238 @@
+{
+ "tool": {
+  "name": "bench/core/figures.py",
+  "dirty": false,
+  "python": "3.13.5"
+ },
+ "spec": {
+  "path": "docs/articles/s5-3-faster-tokens-slower-agent-task/figures.json",
+  "sha256": "e8e22d5f91dc18c8b239949b9a393fd9791991a9089cc4461e3be324a2d340bb"
+ },
+ "draft": false,
+ "inputs": [
+  {
+   "id": "loops",
+   "path": "campaigns/agentic/2026-10-31-0000-agentic-thinking-volume/results/loop_onset.jsonl",
+   "sha256": "25635fee8e769c9ff87f5c8a33345a24cb9b88b42284620a8c73457ff8c7b3c0",
+   "git": "tracked",
+   "format": "jsonl",
+   "keys": {
+    "label": {
+     "field": "arm"
+    }
+   }
+  },
+  {
+   "id": "relaxed",
+   "path": "campaigns/perf/2026-10-30-1951-vllm-redhat-sly191-dflash-depth/results/results.jsonl",
+   "sha256": "6f5cb1d0d402b1875a9d582d8f2ee4ed36d05c5c7696dd7a575edf7e7de1e5c1",
+   "git": "tracked"
+  },
+  {
+   "id": "sessions",
+   "path": "campaigns/agentic/2026-10-31-0000-redhat191-sharp-w208-blind/results/appendix.md",
+   "sha256": "8646a14f62258fac151d0c93d1212c8f5e10c3c3d17ce6854f0ece98e42ef877",
+   "git": "tracked",
+   "format": "md_table",
+   "heading": "Appendix — charts (agentic)",
+   "table": 0,
+   "provenance": "MEASURED"
+  },
+  {
+   "id": "stock",
+   "path": "campaigns/perf/2026-10-30-2232-vllm-redhat-sly191-d0-dflash-depth/results/results.jsonl",
+   "sha256": "11bb8b3f30b76f72d8f8590f6250f769ae4e8df51d448b5aa42794a60f9118c3",
+   "git": "tracked"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "F1.svg",
+   "sha256": "eb1e5da171d5bc8adf51927a1257dcdd6292ade488453b03deb4a0017aa23df6",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F1-feed.svg",
+   "sha256": "a080369a323241e1e3140561299d8544397361fc1b685d792a01dcbfcb52ab44",
+   "preset": "feed-1x1",
+   "font": "'Noto Sans',sans-serif"
+  },
+  {
+   "path": "F1-table.md",
+   "sha256": "cf97b82a9f439a46aebc7236aa233ad3b72926c52388c87758e307d1a9fbc53f"
+  },
+  {
+   "path": "F2.svg",
+   "sha256": "9bc136e3fd9968e583e389b9b071fbcf21d37bea7475425f8d7e1b2f53d75349",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F2-table.md",
+   "sha256": "48698dc03ccdd674cd8ba71ccd5cdb92b383e13c7df059f971038b39f79b444c"
+  },
+  {
+   "path": "F3.svg",
+   "sha256": "61a1d9e43631857b8cadfeb528b3ea9a25ad14cc2766f260280c07176d64a3ea",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F3-table.md",
+   "sha256": "a50918fcd04e96a0f8f02d11273ecb34dbe21c4a148104e535758844c6d3a220"
+  },
+  {
+   "path": "F4.svg",
+   "sha256": "07d564fb8c8b1d1dffef7d9f24f98cf674076ea0bfe6672e5bac3339eabda07e",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F4-table.md",
+   "sha256": "3f30ec49f8c4772c65c4b5ec62da6602f3cfc8d1348bc47a047f69c5a52d72d2"
+  }
+ ],
+ "png": [
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F1.svg",
+   "png": "F1-2x.png",
+   "svg_sha256": "eb1e5da171d5bc8adf51927a1257dcdd6292ade488453b03deb4a0017aa23df6",
+   "png_sha256": "b280e519507cd9b758d2436030d1c8fd832b52d6ca905bc6383e72345d813a07",
+   "png_bytes": 107232,
+   "svg_size": [
+    640,
+    313
+   ],
+   "png_size": [
+    1280,
+    626
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F1-feed.svg",
+   "png": "F1-feed-1080x1080.png",
+   "svg_sha256": "a080369a323241e1e3140561299d8544397361fc1b685d792a01dcbfcb52ab44",
+   "png_sha256": "048a53864160ba3dacf0165ff96a95b2c57e5af658b3aa71481bee9313d82c61",
+   "png_bytes": 94497,
+   "svg_size": [
+    540,
+    540
+   ],
+   "png_size": [
+    1080,
+    1080
+   ],
+   "scale": 2.0,
+   "target": "1080x1080",
+   "theme": "light",
+   "margin_px": 40,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F2.svg",
+   "png": "F2-2x.png",
+   "svg_sha256": "9bc136e3fd9968e583e389b9b071fbcf21d37bea7475425f8d7e1b2f53d75349",
+   "png_sha256": "7434c9319011e0078a2a4e153a46c874f7e42ba3c79bf6b1dc9b86ed76ce87fd",
+   "png_bytes": 102284,
+   "svg_size": [
+    640,
+    454
+   ],
+   "png_size": [
+    1280,
+    908
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F3.svg",
+   "png": "F3-2x.png",
+   "svg_sha256": "61a1d9e43631857b8cadfeb528b3ea9a25ad14cc2766f260280c07176d64a3ea",
+   "png_sha256": "27d228992ebdd027ae0d11078cf2f953b6c88140025b01df7571c54f50115cce",
+   "png_bytes": 100224,
+   "svg_size": [
+    640,
+    323
+   ],
+   "png_size": [
+    1280,
+    646
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F4.svg",
+   "png": "F4-2x.png",
+   "svg_sha256": "07d564fb8c8b1d1dffef7d9f24f98cf674076ea0bfe6672e5bac3339eabda07e",
+   "png_sha256": "3ada288d99212c5e98e53448476a30eb31c1ee4381ac77959fa54621a4633293",
+   "png_bytes": 162852,
+   "svg_size": [
+    640,
+    560
+   ],
+   "png_size": [
+    1280,
+    1120
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  }
+ ]
+}

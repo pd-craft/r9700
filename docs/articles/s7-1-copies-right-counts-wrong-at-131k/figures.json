@@ -1,0 +1,235 @@
+{
+  "article": "S7.1 v1: MRCR v2 at 131K tokens",
+  "sources": {
+    "bands": {
+      "path": "docs/findings/quality/2026-09-02-1437-mrcr-v2-qwen38-27b-q6k.md",
+      "format": "md_table",
+      "provenance": "MEASURED",
+      "heading": "The distribution is bimodal — this is the main finding",
+      "table": 0,
+      "keys": {
+        "run": {
+          "file": "name"
+        }
+      }
+    },
+    "answers": {
+      "path": "docs/articles/s7-1-copies-right-counts-wrong-at-131k/article.md",
+      "format": "md_table",
+      "provenance": "INFERRED",
+      "heading": "Appendix A: all 35 answers",
+      "table": 0
+    }
+  },
+  "rounding": "half_up",
+  "figures": [
+    {
+      "id": "F1",
+      "form": "paired_bars",
+      "preset": "article",
+      "article_png": true,
+      "title": "The right text 30 times, a wrong one 5 times, nothing in between",
+      "subtitle": "Right text: score 0.90 or more. Wrong text: below 0.10. An exact copy scores 1",
+      "footer": "MRCR v2, eight similar texts per request, 35 questions about one transcript of about 131K tokens · one run, temperature 1.0, no tools · Qwen3.8-27B UD-Q6_K, llama.cpp Vulkan, one R9700, September 2026",
+      "alt": "Three horizontal bars for 35 answers, grouped by score. 30 answers are the right text and scored 0.90 or more, no answer scored between 0.10 and 0.90, and 5 answers are the wrong text and scored below 0.10.",
+      "x": {
+        "group": "run",
+        "name": "run",
+        "values": [
+          "2026-09-02-1437-mrcr-v2-qwen38-27b-q6k.md"
+        ],
+        "labels": {
+          "2026-09-02-1437-mrcr-v2-qwen38-27b-q6k.md": "35 answers"
+        }
+      },
+      "series": [
+        {
+          "name": "right text",
+          "source": "bands",
+          "where": {
+            "band": "≥ 0.90"
+          },
+          "color": "accent1"
+        },
+        {
+          "name": "in between",
+          "source": "bands",
+          "where": {
+            "band": "0.10 – 0.90"
+          },
+          "color": "grey"
+        },
+        {
+          "name": "wrong text",
+          "source": "bands",
+          "where": {
+            "band": "< 0.10"
+          },
+          "color": "accent8"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "n",
+          "stat": "mean",
+          "fmt": "{:.0f}",
+          "unit": "of 35",
+          "label": "number of answers"
+        }
+      ],
+      "expect": {
+        "n": {
+          "right text": {
+            "2026-09-02-1437-mrcr-v2-qwen38-27b-q6k.md": "30"
+          },
+          "in between": {
+            "2026-09-02-1437-mrcr-v2-qwen38-27b-q6k.md": "0"
+          },
+          "wrong text": {
+            "2026-09-02-1437-mrcr-v2-qwen38-27b-q6k.md": "5"
+          }
+        }
+      },
+      "feed": {
+        "preset": "feed-1x1",
+        "title": "At 131K tokens: right text 30 times, wrong text 5 times",
+        "subtitle": "Right: score 0.90 or more. Wrong: below 0.10",
+        "footer": "MRCR v2, eight similar texts per request, one run · Qwen3.8-27B UD-Q6_K, llama.cpp, one R9700",
+        "alt": "Three horizontal bars for 35 answers of a local 27B model at about 131K tokens, grouped by score. 30 are the right text and scored 0.90 or more, none scored between 0.10 and 0.90, and 5 are the wrong text and scored below 0.10."
+      }
+    },
+    {
+      "id": "F3",
+      "form": "dumbbell_pair",
+      "preset": "article",
+      "article_png": true,
+      "title": "Four of the five wrong answers are the direct neighbour",
+      "subtitle": "Position among the eight texts written for the same request",
+      "footer": "Both positions INFERRED by script from the stored answers and the benchmark file · rows as in Appendix A · MRCR v2 at about 131K tokens, Qwen3.8-27B UD-Q6_K, llama.cpp, one R9700, one run",
+      "alt": "Five rows, one per wrong answer, each with the position asked for and the position delivered among eight similar texts. Riddle, row 9: asked for 5, got 6. Riddle, row 12: asked for 2, got 3. Riddle, row 15: asked for 8, got 6. Email, row 30: asked for 5, got 6. Essay, row 54: asked for 5, got 4.",
+      "x": {
+        "group": "Row",
+        "name": "wrong answer",
+        "values": [
+          "9",
+          "12",
+          "15",
+          "30",
+          "54"
+        ],
+        "labels": {
+          "9": "riddle (row 9)",
+          "12": "riddle (row 12)",
+          "15": "riddle (row 15)",
+          "30": "email (row 30)",
+          "54": "essay (row 54)"
+        }
+      },
+      "series": [
+        {
+          "name": "asked for",
+          "source": "answers",
+          "metric": "Asked for",
+          "color": "grey"
+        },
+        {
+          "name": "got",
+          "source": "answers",
+          "metric": "Got",
+          "color": "accent8"
+        }
+      ],
+      "panels": [
+        {
+          "metric": "Got",
+          "stat": "mean",
+          "fmt": "{:.0f}",
+          "unit": "",
+          "label": "position of the text",
+          "domain": [
+            1,
+            8
+          ]
+        }
+      ],
+      "expect": {
+        "Got": {
+          "asked for": {
+            "0": "1",
+            "3": "2",
+            "6": "7",
+            "9": "5",
+            "12": "2",
+            "15": "8",
+            "18": "2",
+            "21": "7",
+            "24": "8",
+            "27": "1",
+            "30": "5",
+            "33": "4",
+            "36": "8",
+            "39": "3",
+            "42": "8",
+            "45": "7",
+            "48": "8",
+            "51": "4",
+            "54": "5",
+            "57": "1",
+            "60": "8",
+            "63": "7",
+            "66": "4",
+            "69": "2",
+            "72": "5",
+            "75": "5",
+            "78": "2",
+            "81": "3",
+            "84": "5",
+            "87": "4",
+            "90": "6",
+            "93": "5",
+            "96": "6",
+            "99": "1",
+            "102": "1"
+          },
+          "got": {
+            "0": "1",
+            "3": "2",
+            "6": "7",
+            "9": "6",
+            "12": "3",
+            "15": "6",
+            "18": "2",
+            "21": "7",
+            "24": "8",
+            "27": "1",
+            "30": "6",
+            "33": "4",
+            "36": "8",
+            "39": "3",
+            "42": "8",
+            "45": "7",
+            "48": "8",
+            "51": "4",
+            "54": "4",
+            "57": "1",
+            "60": "8",
+            "63": "7",
+            "66": "4",
+            "69": "2",
+            "72": "5",
+            "75": "5",
+            "78": "2",
+            "81": "3",
+            "84": "5",
+            "87": "4",
+            "90": "6",
+            "93": "5",
+            "96": "6",
+            "99": "1",
+            "102": "1"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,388 @@
+{
+ "tool": {
+  "name": "bench/core/figures.py",
+  "dirty": false,
+  "python": "3.13.5"
+ },
+ "spec": {
+  "path": "docs/articles/s4-2-engine-rankings-flip-with-depth/figures.json",
+  "sha256": "da5a58cf02daa3cac07ad0c2d7f7e9f217385610657c900c4d3864669e00d138"
+ },
+ "draft": false,
+ "inputs": [
+  {
+   "id": "af_l",
+   "glob": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/llamacpp-mtp/d*/results.jsonl",
+   "format": "jsonl",
+   "files": [
+    {
+     "path": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/llamacpp-mtp/d12000/results.jsonl",
+     "sha256": "d8c040ff6dab10485d96df4abcb1d1c7683803544f99a4298b474c1ff3a160df",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/llamacpp-mtp/d20000/results.jsonl",
+     "sha256": "b2d55f258a5e3adc5624e4381553272f167c4b0a6185c9e9f1fcef6f911781cf",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/llamacpp-mtp/d32000/results.jsonl",
+     "sha256": "2903844a903b1f965520758d3f11a09dac3d9f71b3a79d81d8807cd0773342e7",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/llamacpp-mtp/d8000/results.jsonl",
+     "sha256": "13b3753a6d8e7266e33db24a7196e4446f7c7a96e088d54b513715db99445b90",
+     "git": "tracked"
+    }
+   ]
+  },
+  {
+   "id": "af_r",
+   "glob": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/radiance-r4d-mtp8/d*/results.jsonl",
+   "format": "jsonl",
+   "files": [
+    {
+     "path": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/radiance-r4d-mtp8/d12000/results.jsonl",
+     "sha256": "162776b7a869f625d6d2d619dec4db3b9c658cfcd41bd3f63a0662cea5dc6755",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/radiance-r4d-mtp8/d20000/results.jsonl",
+     "sha256": "bac88dfc868e9b089456f0028ca4ef40b1992df2dd5d7800891cc30a8751f85a",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/radiance-r4d-mtp8/d32000/results.jsonl",
+     "sha256": "de92608363b4b59404ef8d2a8e2072f2daf8ec081bb3f6ab344e44fc7ae6a38f",
+     "git": "tracked"
+    },
+    {
+     "path": "campaigns/perf/2026-09-12-1330-depth-curve-mtp/results/radiance-r4d-mtp8/d8000/results.jsonl",
+     "sha256": "6766b948c3101ac0782a7c71e47dfc3ebd64c25ea27b5e1baaa34ee2b18812a8",
+     "git": "tracked"
+    }
+   ]
+  },
+  {
+   "id": "bc_r",
+   "path": "campaigns/build-check/2026-09-11-1537-llamacpp-b10909/results/2026-09-11-1547-model-buildcmp-b10909-rocm/llama-bench.json",
+   "sha256": "880c9173b3c97114226b23523a0c5ff1dec33a2987d50df4b151543a75b79d88",
+   "git": "tracked",
+   "format": "json",
+   "keys": {
+    "label": {
+     "field": "n_depth"
+    }
+   }
+  },
+  {
+   "id": "bc_v",
+   "path": "campaigns/build-check/2026-09-11-1537-llamacpp-b10909/results/2026-09-11-1540-model-buildcmp-b10909-vulkan/llama-bench.json",
+   "sha256": "7eba0425ecc0cce00496e7b3706d95f3c42126ebde78036d03db71f978463b4f",
+   "git": "tracked",
+   "format": "json",
+   "keys": {
+    "label": {
+     "field": "n_depth"
+    }
+   }
+  },
+  {
+   "id": "ev_l",
+   "path": "campaigns/perf/2026-09-12-1844-vllm-window-budgets/results/2026-09-12-1943-vllm-bigwindow-depthcurve/llamacpp-200k/results.jsonl",
+   "sha256": "ef398024f2a45b4c397150d87e8bacaa71b69b7f516a74972259c5361b2e308d",
+   "git": "tracked"
+  },
+  {
+   "id": "ev_r",
+   "path": "campaigns/perf/2026-09-12-1844-vllm-window-budgets/results/2026-09-12-1943-vllm-bigwindow-depthcurve/radiance-ctx114688-mtp3-kvauto/results.jsonl",
+   "sha256": "d6a54eed830684d33e6551e9cf7aa1bcc825503dd9a6c6d6c80ade89c49d0893",
+   "git": "tracked"
+  },
+  {
+   "id": "jul",
+   "path": "campaigns/perf/2026-07-11-2200-deep-context/results/results.jsonl",
+   "sha256": "f9f3c000e0f76299d3dbe0699b9fa68b28264fb0025988abc8c3d87078eb0ea2",
+   "git": "tracked"
+  },
+  {
+   "id": "sly_df",
+   "path": "campaigns/perf/2026-10-22-1406-vllm-sly-mxfp4-dflash/results/results.jsonl",
+   "sha256": "6dee1e58dfeaad9268c0c8588e828e6691b0961be66427e4618b00a0e91006aa",
+   "git": "tracked"
+  },
+  {
+   "id": "sly_no",
+   "path": "campaigns/perf/2026-10-22-1324-vllm-sly-mxfp4-depth/results/results.jsonl",
+   "sha256": "6ff75393717105cf50910d48e826f37916a4f50a5a1446f40561a8d52ec8723a",
+   "git": "tracked"
+  }
+ ],
+ "outputs": [
+  {
+   "path": "F1.svg",
+   "sha256": "3ed6849a5d260bcb0830c3aaf3dfb4052687268f4904981bdf64cfee667c0cfb",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F1-feed.svg",
+   "sha256": "2f0346d6ae8d109b93716c52ab2b72a6dd0864072aa1439305442bd2ab40fd6d",
+   "preset": "feed-1x1",
+   "font": "'Noto Sans',sans-serif"
+  },
+  {
+   "path": "F1-table.md",
+   "sha256": "ad613b0407c9c7e143c0c8052a2d43ded4daa46a9a045fb2758cd718c79160d3"
+  },
+  {
+   "path": "F2.svg",
+   "sha256": "c1e4e02ccc41d0e5b12639337ba6c7117607a03a9b3eb3eff68fe226b2890eb5",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F2-table.md",
+   "sha256": "6e39a12d4b85bf1086ab1c80b7f4933d6ccdd79c40b456214ac03577d7249bd1"
+  },
+  {
+   "path": "F3.svg",
+   "sha256": "6cba1fde4c177aa850a42f5cf6ff5f2046671fd910adb4ded545a71d5abbe5a8",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F3-table.md",
+   "sha256": "395e909c6b77b45f0dc0f38b0c8df2be18211b533866235a403cc77121e248ae"
+  },
+  {
+   "path": "F4.svg",
+   "sha256": "9092c1db91de9483de228d024699fed34d2024b1ec975a34d4780302ddf30312",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F4-table.md",
+   "sha256": "f5649bd8c99fc807f086ddb0ff94bead345b313b07e41e8cbe02269989619cbd"
+  },
+  {
+   "path": "F5.svg",
+   "sha256": "f532a70cd57b909e457b92bd2870fd6e386b65fe1fd386dd4c49672d5056134e",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F5-table.md",
+   "sha256": "c8d25828c5c9170fb41f8cf4486f373bd9466dd9eaf252a1834f44ec618858a3"
+  },
+  {
+   "path": "F6.svg",
+   "sha256": "2562f8ed164a518a634a31e728df5bd365d9b99217efffafc0d7f372a831fe2c",
+   "preset": "article",
+   "font": "'Noto Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
+  },
+  {
+   "path": "F6-table.md",
+   "sha256": "61c29a5a5ee7034378c4b3adb6ecb9ddacebac4d9c602cea96ee4a7aefc0220f"
+  }
+ ],
+ "png": [
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F1.svg",
+   "png": "F1-2x.png",
+   "svg_sha256": "3ed6849a5d260bcb0830c3aaf3dfb4052687268f4904981bdf64cfee667c0cfb",
+   "png_sha256": "b00ccf51541e9992f7a4c5bee1ceb94c5e2b2d0a61b5e5af042cd27233b72fda",
+   "png_bytes": 171081,
+   "svg_size": [
+    640,
+    551
+   ],
+   "png_size": [
+    1280,
+    1102
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F1-feed.svg",
+   "png": "F1-feed-1080x1080.png",
+   "svg_sha256": "2f0346d6ae8d109b93716c52ab2b72a6dd0864072aa1439305442bd2ab40fd6d",
+   "png_sha256": "3cdc516dc330eeef2615059f1f8cbc9059b5b6b4f0b77bee8fc0fde89bd4b2d2",
+   "png_bytes": 153415,
+   "svg_size": [
+    540,
+    540
+   ],
+   "png_size": [
+    1080,
+    1080
+   ],
+   "scale": 2.0,
+   "target": "1080x1080",
+   "theme": "light",
+   "margin_px": 40,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F2.svg",
+   "png": "F2-2x.png",
+   "svg_sha256": "c1e4e02ccc41d0e5b12639337ba6c7117607a03a9b3eb3eff68fe226b2890eb5",
+   "png_sha256": "b490cb78fad0252c148eaa04a7207cb30c4812db48685cb0b838bee0f87fef64",
+   "png_bytes": 122699,
+   "svg_size": [
+    640,
+    489
+   ],
+   "png_size": [
+    1280,
+    978
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F3.svg",
+   "png": "F3-2x.png",
+   "svg_sha256": "6cba1fde4c177aa850a42f5cf6ff5f2046671fd910adb4ded545a71d5abbe5a8",
+   "png_sha256": "cbd981d2baa01a2ad92a715d48f6f01f26f999c6119fb67b29566b3cd2346f62",
+   "png_bytes": 140384,
+   "svg_size": [
+    640,
+    513
+   ],
+   "png_size": [
+    1280,
+    1026
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F4.svg",
+   "png": "F4-2x.png",
+   "svg_sha256": "9092c1db91de9483de228d024699fed34d2024b1ec975a34d4780302ddf30312",
+   "png_sha256": "69fbbf5c47e80ccb59b3f03e08d72f14a3694cba540802e68d5d15b58d060db6",
+   "png_bytes": 142912,
+   "svg_size": [
+    640,
+    577
+   ],
+   "png_size": [
+    1280,
+    1154
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F5.svg",
+   "png": "F5-2x.png",
+   "svg_sha256": "f532a70cd57b909e457b92bd2870fd6e386b65fe1fd386dd4c49672d5056134e",
+   "png_sha256": "ed0f077c0c4731df892f97456d49b97f3397f92221c7cb0d4cb0d397c90af509",
+   "png_bytes": 149071,
+   "svg_size": [
+    640,
+    577
+   ],
+   "png_size": [
+    1280,
+    1154
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  },
+  {
+   "tool": "bench/core/svg2png.py",
+   "svg": "F6.svg",
+   "png": "F6-2x.png",
+   "svg_sha256": "2562f8ed164a518a634a31e728df5bd365d9b99217efffafc0d7f372a831fe2c",
+   "png_sha256": "aa950bfe971af1ff6811fcd82602279d01a57634155b6a9a5dda0a011a846874",
+   "png_bytes": 116289,
+   "svg_size": [
+    640,
+    383
+   ],
+   "png_size": [
+    1280,
+    766
+   ],
+   "scale": 2.0,
+   "target": null,
+   "theme": "light",
+   "margin_px": 28,
+   "surface": "#fcfcfb",
+   "chrome": "/usr/bin/google-chrome-stable",
+   "chrome_version": "Google Chrome 159.0.8154.112",
+   "font": "Noto Sans",
+   "font_file": "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+   "font_system_ui": "Noto Sans",
+   "fontconfig": "fontconfig version 2.15.0",
+   "pil": "12.1.1"
+  }
+ ]
+}

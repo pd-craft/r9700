@@ -13,6 +13,10 @@ Long-form write-ups built from the reports. Read them on the site:
 | [The same 120 answers averaged 24–33 points, then 67–79: my grader was broken](s1-2-same-answers-two-grades-broken-grader/article.md) | Seven ways a measuring tool gave a wrong result, and the check for each |
 | [Without one ROCm variable, one of two vLLM boots hit a GPU fault; with it, none of three](s5-2-gpu-fault-bit-44-one-variable/article.md) | What an intermittent GPU memory fault looked like, what stopped it, and how far to trust that |
 | [At 133K tokens, four times the thinking budget gave my 27B 0.3 points](s3-1-thinking-budget-at-133k-tokens/article.md) | Whether a larger thinking budget pays off behind a long prompt |
+| [Same engine, two 4-bit files of Qwen3.8-27B: one drifts about 7 times further from 8-bit](s7-2-one-engine-two-four-bit-files/article.md) | How far two 4-bit files of one model drift from the 8-bit file, and what the test cannot separate |
+| [llama.cpp led decode by 60% at 8K tokens, vllm-radiance by 25% at 98K](s4-2-engine-rankings-flip-with-depth/article.md) | Why an engine ranking measured with a short prompt does not hold for a long one |
+| [My local 27B at 131K tokens: 35 near-exact copies, 5 of them of the wrong text](s7-1-copies-right-counts-wrong-at-131k/article.md) | What a long-context retrieval benchmark shows about a local 27B, and how its answers fail |
+| [One agent task, one run per draft setting: 65% faster decode, but 2.4 times as long](s5-3-faster-tokens-slower-agent-task/article.md) | Why a faster decode rate made one agent task slower: a case study of reasoning loops |
 
 Each folder holds the text (`article.md`), a ledger with the source of every printed number (`sources.md`), and the
 figures with their specification (`figures.json`, `img/`). To redraw the figures from the committed rows, see

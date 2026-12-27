@@ -1,0 +1,364 @@
+{
+ "article": "S5.3",
+ "sources": {
+  "sessions": {
+   "path": "campaigns/agentic/2026-10-31-0000-redhat191-sharp-w208-blind/results/appendix.md",
+   "format": "md_table",
+   "provenance": "MEASURED",
+   "heading": "Appendix — charts (agentic)",
+   "table": 0
+  },
+  "stock": "campaigns/perf/2026-10-30-2232-vllm-redhat-sly191-d0-dflash-depth/results/results.jsonl",
+  "relaxed": "campaigns/perf/2026-10-30-1951-vllm-redhat-sly191-dflash-depth/results/results.jsonl",
+  "loops": {
+   "path": "campaigns/agentic/2026-10-31-0000-agentic-thinking-volume/results/loop_onset.jsonl",
+   "keys": {
+    "label": {
+     "field": "arm"
+    }
+   }
+  }
+ },
+ "rounding": "half_up",
+ "figures": [
+  {
+   "id": "F1",
+   "form": "paired_bars",
+   "preset": "article",
+   "article_png": true,
+   "title": "The relaxed setting wrote faster and took 89 minutes instead of 36",
+   "subtitle": "One review task on one server image, one agent session per setting. Left: higher is better. Right: lower is better.",
+   "footer": "Sly 1.9.1, Qwen3.8-27B MXFP4 with a 7-token drafter, October 31, 2026. Decode is the median of the server's 10-second log intervals without prompt reading. Each session was stopped on purpose once its review was written.",
+   "alt": "Two pairs of horizontal bars for one review task, one agent session per setting. Decode speed: 55.8 tokens per second with stock draft acceptance, 92.0 with relaxed acceptance. Time to write the review: 36 minutes with stock acceptance, 89 minutes with relaxed acceptance.",
+   "x": {
+    "group": "engine",
+    "name": "task",
+    "labels": {
+     "vllm": "rule"
+    }
+   },
+   "series": [
+    {
+     "name": "stock acceptance",
+     "source": "sessions",
+     "where": {
+      "arm": "r191-sharp-d0"
+     },
+     "color": "grey"
+    },
+    {
+     "name": "relaxed acceptance",
+     "source": "sessions",
+     "where": {
+      "arm": "r191-sharp-d05"
+     },
+     "color": "accent1"
+    }
+   ],
+   "panels": [
+    {
+     "metric": "decode_tok_s",
+     "stat": "mean",
+     "fmt": "{:.1f}",
+     "unit": "tok/s",
+     "label": "decode speed"
+    },
+    {
+     "metric": "stepA_s",
+     "stat": "mean",
+     "scale": 0.016666666666666666,
+     "fmt": "{:.0f}",
+     "unit": "min",
+     "label": "time for the review"
+    }
+   ],
+   "expect": {
+    "decode_tok_s": {
+     "stock acceptance": {
+      "vllm": "55.8"
+     },
+     "relaxed acceptance": {
+      "vllm": "92.0"
+     }
+    },
+    "stepA_s": {
+     "stock acceptance": {
+      "vllm": "36"
+     },
+     "relaxed acceptance": {
+      "vllm": "89"
+     }
+    }
+   },
+   "feed": {
+    "preset": "feed-1x1",
+    "title": "Faster per token, slower per task: 89 minutes instead of 36",
+    "subtitle": "Same agent task, one session per setting. Left: higher is better. Right: lower is better.",
+    "footer": "Qwen3.8-27B on one R9700, Sly 1.9.1",
+    "alt": "Two pairs of horizontal bars for one review task, one agent session per setting. Decode speed: 55.8 tokens per second with stock draft acceptance, 92.0 with relaxed acceptance. Time to write the review: 36 minutes with stock acceptance, 89 minutes with relaxed acceptance."
+   },
+   "short_labels": {
+    "stock acceptance": "stock",
+    "relaxed acceptance": "relaxed"
+   }
+  },
+  {
+   "id": "F2",
+   "form": "paired_bars",
+   "preset": "article",
+   "article_png": true,
+   "title": "In a short test, relaxed acceptance keeps more tokens per step at two of three depths",
+   "subtitle": "Mean tokens produced per checking step, of at most 8",
+   "footer": "Two requests of 256 tokens per bar, plus one warm-up at 10K. Same image and weights; the relaxed run had a window of 110,000 tokens, the stock run 262,000.",
+   "alt": "Paired horizontal bars for prompts of about 10K, 50K and 100K tokens: mean tokens per checking step. Stock acceptance: 3.69, 2.87 and 3.98. Relaxed acceptance: 4.76, 3.75 and 3.69. Relaxed is higher at the first two depths and lower at the third.",
+   "where": {
+    "kind": "spec"
+   },
+   "x": {
+    "from_label": "-cr(\\d+)$",
+    "name": "prompt",
+    "fmt": "{:,.0f}K",
+    "scale": 0.001,
+    "values": [
+     10000,
+     50000,
+     100000
+    ]
+   },
+   "series": [
+    {
+     "name": "stock acceptance",
+     "source": "stock",
+     "color": "grey",
+     "labels": [
+      "redhat-sly191-d0-dflash-cr10000",
+      "redhat-sly191-d0-dflash-cr50000",
+      "redhat-sly191-d0-dflash-cr100000"
+     ]
+    },
+    {
+     "name": "relaxed acceptance",
+     "source": "relaxed",
+     "label_prefix": "redhat-sly191-dflash-",
+     "color": "accent1"
+    }
+   ],
+   "panels": [
+    {
+     "metric": "mean_accept_len",
+     "stat": "mean",
+     "fmt": "{:.2f}",
+     "unit": "",
+     "label": "tokens per checking step"
+    }
+   ],
+   "expect": {
+    "mean_accept_len": {
+     "stock acceptance": {
+      "10000": "3.69",
+      "50000": "2.87",
+      "100000": "3.98"
+     },
+     "relaxed acceptance": {
+      "10000": "4.76",
+      "50000": "3.75",
+      "100000": "3.69"
+     }
+    }
+   },
+   "short_labels": {
+    "stock acceptance": "stock",
+    "relaxed acceptance": "relaxed"
+   }
+  },
+  {
+   "id": "F3",
+   "form": "paired_bars",
+   "preset": "article",
+   "article_png": true,
+   "title": "Half of what the relaxed session wrote sat in replies with a loop",
+   "subtitle": "Tokens written until the review was done, both panels on one scale",
+   "footer": "One session per bar, same task, weights, drafter and chat template. The first bar ran on an older image, so it is not a repeat of the second. A reply counts whole, including what came before its loop.",
+   "alt": "Horizontal bars for three agent sessions on the same review task, in thousands of tokens. Stock acceptance on Sly 1.8.1 wrote 144 in total and 0 in replies with a loop. Stock on Sly 1.9.1 wrote 120 and 0. Relaxed on Sly 1.9.1 wrote 492 in total, 240 of them in replies with a loop.",
+   "x": {
+    "group": "engine",
+    "name": "task",
+    "labels": {
+     "vllm": "rule and image"
+    }
+   },
+   "series": [
+    {
+     "name": "stock, Sly 1.8.1",
+     "source": "sessions",
+     "where": {
+      "arm": "redhat-d0-sharp"
+     },
+     "color": "grey"
+    },
+    {
+     "name": "stock, Sly 1.9.1",
+     "source": "sessions",
+     "where": {
+      "arm": "r191-sharp-d0"
+     },
+     "color": "grey"
+    },
+    {
+     "name": "relaxed, Sly 1.9.1",
+     "source": "sessions",
+     "where": {
+      "arm": "r191-sharp-d05"
+     },
+     "color": "accent1"
+    }
+   ],
+   "panels": [
+    {
+     "metric": "gen_tokens",
+     "stat": "mean",
+     "scale": 0.001,
+     "fmt": "{:,.0f}",
+     "unit": "thousands",
+     "label": "all tokens",
+     "domain": [
+      0,
+      500
+     ]
+    },
+    {
+     "metric": "loop_out_tokens",
+     "stat": "mean",
+     "scale": 0.001,
+     "fmt": "{:,.0f}",
+     "unit": "thousands",
+     "label": "in replies with a loop",
+     "domain": [
+      0,
+      500
+     ]
+    }
+   ],
+   "expect": {
+    "gen_tokens": {
+     "stock, Sly 1.8.1": {
+      "vllm": "144"
+     },
+     "stock, Sly 1.9.1": {
+      "vllm": "120"
+     },
+     "relaxed, Sly 1.9.1": {
+      "vllm": "492"
+     }
+    },
+    "loop_out_tokens": {
+     "stock, Sly 1.8.1": {
+      "vllm": "0"
+     },
+     "stock, Sly 1.9.1": {
+      "vllm": "0"
+     },
+     "relaxed, Sly 1.9.1": {
+      "vllm": "240"
+     }
+    }
+   }
+  },
+  {
+   "id": "F4",
+   "form": "dumbbell_pair",
+   "preset": "article",
+   "article_png": true,
+   "title": "Every loop shown ran to the limit on the older image; most ended earlier on the newer one",
+   "subtitle": "Thousands of tokens into the reply: where the loop starts (estimated) and where the reply ends",
+   "footer": "The three most repetitive replies of three relaxed sessions, not a full count of loops. The client cut every reply at 64,000 tokens. On Sly 1.9.1 the relaxed rule fades from 4,096 tokens of a reply and is off at 16,384; Sly 1.8.1 has no fade.",
+   "alt": "Nine horizontal lines, one per looping reply, from the estimated start of the loop to the end of the reply, in thousands of tokens. Sly 1.8.1: 5.2 to 64.0, 1.2 to 64.0 and 0.0 to 64.0. Sly 1.9.1, the review task: 0.6 to 46.7, 3.2 to 64.0 and 8.1 to 39.1. Sly 1.9.1, the full job: 12.8 to 21.5, 1.1 to 14.0 and 1.5 to 64.0.",
+   "x": {
+    "group": "ts",
+    "name": "reply",
+    "values": [
+     "2026-10-30T09:45:07.136Z",
+     "2026-10-30T11:16:34.160Z",
+     "2026-10-30T12:33:12.810Z",
+     "2026-10-31T15:18:06.857Z",
+     "2026-10-31T15:38:39.368Z",
+     "2026-10-31T15:51:46.675Z",
+     "2026-10-30T17:20:53.153Z",
+     "2026-10-30T17:22:33.924Z",
+     "2026-10-30T18:19:40.942Z"
+    ],
+    "labels": {
+     "2026-10-30T09:45:07.136Z": "Sly 1.8.1, a",
+     "2026-10-30T11:16:34.160Z": "Sly 1.8.1, b",
+     "2026-10-30T12:33:12.810Z": "Sly 1.8.1, c",
+     "2026-10-31T15:18:06.857Z": "1.9.1 review, a",
+     "2026-10-31T15:38:39.368Z": "1.9.1 review, b",
+     "2026-10-31T15:51:46.675Z": "1.9.1 review, c",
+     "2026-10-30T17:20:53.153Z": "1.9.1 full job, a",
+     "2026-10-30T17:22:33.924Z": "1.9.1 full job, b",
+     "2026-10-30T18:19:40.942Z": "1.9.1 full job, c"
+    }
+   },
+   "series": [
+    {
+     "name": "loop starts",
+     "source": "loops",
+     "metric": "onset_tokens_est",
+     "color": "grey",
+     "labels": [
+      "redhat181-redhat-d05",
+      "redhat191-sharp-d05",
+      "redhat191-sly2-d05-k1"
+     ]
+    },
+    {
+     "name": "reply ends",
+     "source": "loops",
+     "metric": "output_tokens",
+     "color": "accent1",
+     "labels": [
+      "redhat181-redhat-d05",
+      "redhat191-sharp-d05",
+      "redhat191-sly2-d05-k1"
+     ]
+    }
+   ],
+   "panels": [
+    {
+     "metric": "output_tokens",
+     "stat": "mean",
+     "scale": 0.001,
+     "fmt": "{:.1f}",
+     "unit": "K",
+     "label": "tokens into the reply"
+    }
+   ],
+   "expect": {
+    "output_tokens": {
+     "loop starts": {
+      "2026-10-30T09:45:07.136Z": "5.2",
+      "2026-10-30T11:16:34.160Z": "1.2",
+      "2026-10-30T12:33:12.810Z": "0.0",
+      "2026-10-31T15:18:06.857Z": "0.6",
+      "2026-10-31T15:38:39.368Z": "3.2",
+      "2026-10-31T15:51:46.675Z": "8.1",
+      "2026-10-30T17:20:53.153Z": "12.8",
+      "2026-10-30T17:22:33.924Z": "1.1",
+      "2026-10-30T18:19:40.942Z": "1.5"
+     },
+     "reply ends": {
+      "2026-10-30T09:45:07.136Z": "64.0",
+      "2026-10-30T11:16:34.160Z": "64.0",
+      "2026-10-30T12:33:12.810Z": "64.0",
+      "2026-10-31T15:18:06.857Z": "46.7",
+      "2026-10-31T15:38:39.368Z": "64.0",
+      "2026-10-31T15:51:46.675Z": "39.1",
+      "2026-10-30T17:20:53.153Z": "21.5",
+      "2026-10-30T17:22:33.924Z": "14.0",
+      "2026-10-30T18:19:40.942Z": "64.0"
+     }
+    }
+   }
+  }
+ ]
+}

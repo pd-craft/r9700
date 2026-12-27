@@ -66,7 +66,7 @@ sequenceDiagram
 
 > **Figure 2.** What each part of the system learns after the fault. The proxy asks the health endpoint and hears OK; only the server log records what happened on the GPU.
 
-I had seen this before with a different engine, hipfire, which [hung on 7 of 19 boots](https://github.com/pd-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md) in September while its health endpoint said OK. That endpoint never touches the GPU, and I assume the same is true here.
+I had seen this before with a different engine, hipfire, which [hung on 7 of 19 boots](https://github.com/pd-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md) without its drafter in September, while its health endpoint said OK. That endpoint never touches the GPU, and I assume the same is true here.
 
 On both engines, a healthy answer meant only that the server process was alive. It said nothing about whether the engine could still generate.
 
@@ -160,7 +160,7 @@ That evening I also looked back at a crash from two weeks earlier. llama.cpp on 
 
 All of them start with `0x6`. It is tempting to call that one bug. I don't: the llama.cpp fault is of a different kind, I have no pointer log for either engine, and I have no test of either with the variable. A shared first digit is a reason to test, nothing more.
 
-There is also a case against the variable as a cure for everything. In November I ran the native Radiance engine, version 1.17.0. It is a separate engine, not the Sly image, although the names overlap. It [hit a GPU memory fault with the variable already set to 0](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-11-09-1825-27b-arms-kld.md), after 45 good requests, on a prompt of about 116K tokens.
+There is also a case against the variable as a cure for everything. In November I ran the native Radiance engine, version 1.17.0. It is a separate engine, not the Sly image, although the names overlap. It [hit a GPU memory fault with the variable already set to 0](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-11-09-1825-27b-arms-kld.md), after 45 good requests, on a prompt of about 116K tokens. The model file was `IQ5R-S-V4`, a larger relative of the Radiance file in [my comparison of two 4-bit files](https://pd-craft.github.io/r9700/articles/one-engine-two-four-bit-files/).
 
 That report gives neither the address nor the Linux kernel of that session, so I cannot say whether it was the same fault or a bug in that engine. What I can say is that the variable does not excuse you from watching the log.
 
@@ -168,7 +168,11 @@ That report gives neither the address nor the Linux kernel of that session, so I
 
 On October 24 I decided to rebuild my launch profile after the Sly image's official instructions. They don't mention the variable, so I left it out, and the new profile was saved without it a day later. [My settings guide](https://github.com/pd-craft/r9700/blob/main/docs/guides/vllm/settings.md) records what happened next: on November 17 I put it back.
 
-That was a precaution. My machine was on the newer Linux kernel again, that kernel had faulted without the variable, and the variable had shown no cost. Whether a current Sly image still needs it, I can't say.
+That was a precaution. My machine was on the newer Linux kernel again, that kernel had faulted without the variable, and the variable had shown no cost.
+
+The best evidence against needing it comes from the weeks in between. My guide says that the fault has not been seen on Sly 1.8.1 and 1.9.1, and at the end of October I ran both without the variable. The benchmarks on 1.9.1 were on the newer Linux kernel too; they are the final setup in [my 27B engine journey](https://pd-craft.github.io/r9700/articles/27b-engine-journey-on-one-r9700/).
+
+But those runs used a different build of the model, and I did not count their boots, so they are no fair comparison either. Whether a current Sly image still needs the variable, I can't say.
 
 The mistake was in the paperwork. The fix was one line in a file, and the reason for it was in a report somewhere else. Now the comment sits next to the line, with the date, the symptom and what was tested.
 
@@ -192,7 +196,9 @@ I tested this with one vLLM build on one card. My start script for the native Ra
 
    My test script used the same check. The automatic removal is a suggestion that I have not run as a service. Save the log first if you want to look into the fault. If your proxy decides by the health endpoint, as llama-swap does by default, it will not do this for you.
 
-3. **Give the client a timeout for the first token.** On this card, a cold prompt of about 136K tokens took about 90 seconds to its first token, and the two hung benchmark requests lasted more than six minutes. A limit between 90 seconds and six minutes catches the hang without cutting off a prompt of that length.
+3. **Give the client a timeout for the first token.** On this Sly server, a cold prompt of about 136K tokens took about 90 seconds to its first token, and the two hung benchmark requests lasted more than six minutes. There, a limit between 90 seconds and six minutes catches the hang without cutting off a prompt of that length.
+
+   Do not copy it to another engine. On the same card, llama.cpp needed about seven and a half minutes just to read [a cold prompt of about 133K tokens](https://pd-craft.github.io/r9700/articles/copies-right-counts-wrong-at-131k/), so this limit would cut off a healthy request.
 
 4. **Count clean boots before you believe a fix.** At my pooled fault rate, six clean boots in a row would push luck below 1% (derived). One clean boot proves nothing.
 
@@ -213,7 +219,7 @@ If your fault address starts with `0x6` while your buffers are at `0x7`, you may
 - Check the evidence again when you write it up. The pair of addresses in my own report did not survive a second look.
 - The missing test is simple and I still owe it: ten boots with the variable and ten without, on the newer Linux kernel and at stock voltage.
 
-Next in this series: a default setting that made every token faster and sent my coding agent into loops. A related article is about [a vLLM flag that made a 35B model several times faster](https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/).
+Next in this series: [a default setting that raised tokens per second while my coding agent repeated itself](https://pd-craft.github.io/r9700/articles/faster-tokens-slower-agent-task/). It is my main suspect for those loops, not a proven cause. A related article is about [a vLLM flag that made a 35B model several times faster](https://pd-craft.github.io/r9700/articles/one-vllm-flag-moe-decode-gap/).
 
 ## How I measured
 
@@ -236,7 +242,7 @@ Next in this series: a default setting that made every token faster and sent my 
 
 **The waits.** The 387 and 402 seconds are client times from the benchmark rows, up to the moment the connection ended without a token. Both rows are stored as errors. They describe a failure: they are not among the 77 finished requests and in no average, speed or chart on this page. My report of that day says 2 faults in 84 requests; that total includes the two, and warm-ups and a short first test that have no rows. I can account for 83. The finished turns named beside the 387 seconds are the turn before it and the same two turns of an earlier run. The health endpoint was seen answering during the hangs of the proxy incident and was not polled in those two benchmark runs. The 16 minutes come from the proxy's log.
 
-**Derived on this page:** the 16 TiB, the 6.7 GiB and its share of the weights, the chances of clean boots by luck, and the six boots. The working is in Appendix B.
+**Derived on this page:** the 16 TiB, the 6.7 GiB and its share of the weights, the chances of clean boots by luck, and the six boots; the working is in Appendix B. The seven and a half minutes for llama.cpp are 132,997 tokens at the 294 tok/s that its report gives.
 
 **Measured, but without public result rows:** the pointer log and the fault address from it, the proxy log, the twelfth fault, the speeds per boot (printed in the report, computed from server logs that are not published) and the details of the Radiance fault.
 
@@ -254,6 +260,8 @@ Every document this page is written from:
 - [`2026-09-10-0100-hipfire-final-analysis.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/hipfire/2026-09-10-0100-hipfire-final-analysis.md): the hipfire hangs (section 4.1).
 - [`2026-11-09-1825-27b-arms-kld.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-11-09-1825-27b-arms-kld.md): the Radiance fault with the variable set (section 10, item 12). The report does not date the fault; the [upgrade log](https://github.com/pd-craft/r9700/blob/main/stack/serve/radiance/UPGRADES.md) and the report's own dates put it between November 8 and 13.
 - [`settings.md`](https://github.com/pd-craft/r9700/blob/main/docs/guides/vllm/settings.md) and [`historical.md`](https://github.com/pd-craft/r9700/blob/main/docs/guides/vllm/historical.md): when the variable was dropped and set again.
+- [`2026-10-30-2232-vllm-redhat-sly191-d0-dflash-depth.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/vllm/2026-10-30-2232-vllm-redhat-sly191-d0-dflash-depth.md): the benchmark on Sly 1.9.1, its Linux kernel and its model build.
+- [`2026-09-02-1437-mrcr-v2-qwen38-27b-q6k.md`](https://github.com/pd-craft/r9700/blob/main/docs/findings/quality/2026-09-02-1437-mrcr-v2-qwen38-27b-q6k.md): how fast llama.cpp read the cold prompt of about 133K tokens.
 - [AMD's list of HIP environment variables](https://rocm.docs.amd.com/projects/HIP/en/latest/reference/env_variables.html), read on 2026-12-27: what the variable does and its default.
 
 ## Reproduce
