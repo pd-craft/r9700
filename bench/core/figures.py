@@ -16,7 +16,7 @@ article folder's `img/` (or `--out`):
     values.md           every printed value: text, unit, raw value, statistic or formula, n, per-row values, row
                         labels, source file, provenance, expect result; plus each figure's alt text (strict:
                         the upper-case tags, as the spec writes them)
-    sources.json        sha256 of the spec and of every input, the input's git state, the tool's git rev,
+    sources.json        sha256 of the spec and of every input, the input's git state, whether the tool has uncommitted changes,
                         the outputs' sha256, preset and font; `png`: one svg2png record per PNG
     with --png:         <id>-feed-1080x1080.png / <id>-feed-1080x1350.png (each feed variant at its preset
                         target) and <id>-2x.png (the article SVG at scale 2, only when the figure sets
@@ -59,7 +59,12 @@ are skipped, as in `bench/core/rowstat.py`). A source given as an object (owner-
         becomes a number (true minus, thousands commas, ** _ * ` around the whole cell), anything else stays text,
         so "~476" is never 476; "melt": {"columns": [...], "name", "value"} turns each listed column into its own
         row: name = the header, value = the cell, empty cells give no row; a cell is one row, its statistic "as
-        printed in the report table", its source "<path> § <heading>, table <index> (0-based)");
+        printed in the report table", its source "<path> § <heading>, table <index> (0-based)") | "tsv" (one
+        tab-separated file, "path" only, without a header line: a row holds its cells under the 1-based column index,
+        "1", "2", …, again under a name from "columns": {"label": 2}, and its line in the file under "line"; cells are
+        exact text, only the columns listed in "numbers" become numbers; "filter": {"<column>": "text" | ["a", "b"] |
+        {"regex": "…", "not_regex": "…"}} keeps the rows that pass every test; a line with another number of cells than
+        the first is exit 2 naming the line; a cell's source names its lines, "<path>, lines 3–13, 15");
     "keys": {"<new field>": {"field": "<row field>" | "file": "name"|"path", "regex": "…"}}: derived row fields,
         the value as a string cut by regex group 1 (or the whole match); no value or no match = no field; a row that
         already has the field is exit 2 (a key never overwrites). E.g. pair rows of two files by "arm" minus its
@@ -89,7 +94,10 @@ FORMAT (figures.json) — every key below is implemented; unknown forms/stats/de
           "group": "config",                           #   CATEGORICAL: rows grouped by this field, x = its value
           "name": "context (tokens)", "fmt": "{:,.0f}k", "scale": 0.001,   # printed x = fmt(x * scale)
           "labels": {"cfg-a": "a"},                    # categorical only: display text per x
-          "values": [10000, 50000, 100000]},           # optional: which x, in this order (default: all)
+          "values": [10000, 50000, 100000],            # optional: which x, in this order (default: all)
+          "bands": [{"id": "off", "label": "flag off", "rows": [2, 5]},      # outcome_strip only, in place of
+                    {"id": "on", "label": "flag on", "where": {"setup": "FLAG=1"},   # from_label / field / group:
+                     "marker": {"text": "flag set", "provenance": "MEASURED", "source": "…"}}]},   # its conditions
     "x_scale": "log",                                  # lines only, REQUIRED there: log | linear (no default)
     "series": [{"name": "default (EMULATION)", "source": "k7", "label_prefix": "dflash-k7-", "color": "grey"},
                {"name": "warm", "source": "w", "labels": ["warm-cr32000"], "color": "accent1"},
@@ -125,6 +133,9 @@ FORMAT (figures.json) — every key below is implemented; unknown forms/stats/de
                         "exponent_fmt": "{:.2f}", "r2_fmt": "{:.2f}", "fmt": "{:.1f}",
                         "text": "{series}: exponent {exponent} · R² {r2}",
                         "expect": {"<series>": {"exponent": "−0.25", "r2": "0.96", "projected": "33.0"}}},
+                "outcomes": [{"name": "fault", "match": "^FAULT", "shape": "square", "color": "accent8"},
+                             {"name": "no boot", "match": "^NO", "shape": "dash", "color": "muted", "counted": false}],
+                "count": "fault", "text": "{n} of {total} faulted",   # outcome_strip (stat "outcome_count"): see FORMS
                 "id": "decode"}],                      # optional expect key
     "expect": {"decode_tok_s": {"triton_unfused": {"10000": "110.2", "50000": "92.9"}}},
                                                        # panel key -> series -> x (raw value) -> printed text (a
@@ -221,6 +232,19 @@ margin or on top of another label, and lists every value it prints for values.md
                  dotted vertical line, a ring at the crossing and its label at the top of the plot. refs: horizontal
                  value lines and vertical x markers (labels placed off the data marks). Fits and crossings add the
                  INFERRED footer key. Panel keys: reps, domain, values, fit, y_scale.
+  outcome_strip  1 panel, 1 series, stat "outcome_count" (only here). One mark per row in the order of the file, for a
+                 row field (the panel's "metric") that holds a category. "outcomes" (2–4): name (the legend text), match
+                 (a regex; every row matches exactly one), shape (circle | square | diamond | triangle | dash, all
+                 different, so colour is never the only carrier; none is hollow, hollow = INFERRED), color, "counted":
+                 false for rows that are drawn but in neither number (a run that never started). The conditions are x.bands
+                 (id, label, and either "rows": [first, last] line of a tsv source or "where", an exact match) or
+                 x.group (a column value), stacked in row order with their marks on one line each. Every selected row is
+                 in exactly one band and a band is one run of rows (else exit 2: the strip would not be in row order).
+                 "count" names the outcome counted per band, "text" prints it (default "{n} of {total} {outcome}", {total}
+                 = the counted rows); expect: panel key -> series -> band id -> the whole text. "marker" (not on the
+                 first band) draws a labelled rule where the condition changes; a feed that hides the band before it
+                 hides the marker. Too many marks for one line, or a label or marker that is too long: exit 6. No
+                 annotations or refs. Panel keys: outcomes, count, text.
 VALUE COLUMN (paired_bars, dot_strip): a panel that draws rep dots (dot_strip always), or whose bar-end value would
 be crossed by a reference line or tick (from the bar end on, so a mark in the gap before the text counts), prints its
 values right-aligned in one column right of the plot, past the axis maximum and so past every dot, bar, tick and
@@ -259,6 +283,7 @@ STATISTICS (a figure always names its statistic; values.md and the tooltips repe
                                   booleans and non-finite values are skipped). Dots = the per-row values.
   rep_mean                        mean of per-rep means (rows grouped by rep_field) — quality scores over tasks.
                                   Dots = the per-rep means. Every row needs a rep_field value.
+  outcome_count                   outcome_strip only: the rows of one category out of the counted rows (FORMS).
   aggregate_field                 the value of `field` in the ONE row of the label that matches the merged where
                                   (default kind=aggregate). An explicit opt-in: the footer gets "<field> of
                                   aggregate rows (not a mean of requests)" appended. No dots.
@@ -366,7 +391,8 @@ STATS = {
     "max": max,
     "n": len,
 }
-SPECIAL_STATS = ("rep_mean", "aggregate_field")
+OUTCOME_STAT = "outcome_count"                       # outcome_strip only: rows of one category out of the counted rows
+SPECIAL_STATS = ("rep_mean", "aggregate_field", OUTCOME_STAT)
 
 
 def stat_of_values(vals, stat, what, rep_field="rep"):
@@ -803,8 +829,11 @@ def parse_jsonl(raw, rel):
 
 # ---- source objects: "sources": {"id": "path.jsonl"} (a JSONL file, as always) or {"id": {...}} with the keys below
 SOURCE_KEYS = frozenset({"path", "glob", "format", "keys", "heading", "table", "melt", "pool_files",
-                         "provenance"})
-SOURCE_FORMATS = ("jsonl", "json", "md_table")
+                         "provenance", "columns", "numbers", "filter"})
+SOURCE_FORMATS = ("jsonl", "json", "md_table", "tsv")
+TSV_LINE = "line"                                    # the field a tsv row gets: its 1-based line in the file
+FILTER_KEYS = frozenset({"regex", "not_regex"})
+_COL_RE = re.compile(r"[1-9][0-9]*")                  # a 1-based tsv column index, written as a string
 KEY_KEYS = frozenset({"field", "file", "regex"})
 MELT_KEYS = frozenset({"columns", "name", "value"})
 
@@ -852,6 +881,11 @@ def source_spec(sid, v):
                                 f"header>, \"value\": <new field for the cell>}}")
     elif any(k in v for k in md):
         raise SpecError(f"{w}: {[k for k in md if k in v]} belong to format md_table")
+    tsv = ("columns", "numbers", "filter")
+    if fmt == "tsv":
+        _check_tsv_spec(v, w)
+    elif any(k in v for k in tsv):
+        raise SpecError(f"{w}: {[k for k in tsv if k in v]} belong to format tsv")
     keys = v.get("keys", {})
     _typed(v, "keys", dict, w, "an object {new field: {field|file, regex}}")
     for name, k in keys.items():
@@ -876,6 +910,118 @@ def source_spec(sid, v):
             if rx.groups > 1:
                 raise SpecError(f"{kw}: regex has {rx.groups} groups; the key is group 1 (or the whole match without one)")
     return v
+
+
+def _check_tsv_spec(v, w):
+    """The tsv keys of a source object: columns {name: 1-based index}, numbers [column], filter {column: test}."""
+    if "path" not in v:
+        raise SpecError(f"{w}: a tsv source reads one file (its rows are traced by line number): give 'path', not 'glob'")
+    cols = v.get("columns", {})
+    if not isinstance(cols, dict) or not all(isinstance(i, int) and not isinstance(i, bool) and i >= 1
+                                             for i in cols.values()):
+        raise SpecError(f"{w}: columns must be an object {{name: 1-based column index}}, got {cols!r}")
+    for name in cols:
+        if not name or _COL_RE.fullmatch(name) or name == TSV_LINE:
+            raise SpecError(f"{w}: column name {name!r} is taken (a bare number is a column index, {TSV_LINE!r} is the "
+                            f"row's line in the file); pick another name")
+    if len(set(cols.values())) != len(cols):
+        raise SpecError(f"{w}: columns names one column index twice: {cols}")
+    num = v.get("numbers", [])
+    if not isinstance(num, list) or not all(isinstance(c, str) for c in num):
+        raise SpecError(f"{w}: numbers must be a list of columns (a name, or an index as a string)")
+    flt = v.get("filter", {})
+    if not isinstance(flt, dict):
+        raise SpecError(f"{w}: filter must be an object {{column: test}}")
+    for c in list(num) + list(flt):
+        if c not in cols and not _COL_RE.fullmatch(c):
+            raise SpecError(f"{w}: unknown column {c!r}; use a 1-based index as a string or a name of columns: "
+                            f"{sorted(cols)}")
+    for c, t in flt.items():
+        fw = f"{w} filter[{c!r}]"
+        if isinstance(t, str) or (isinstance(t, list) and t and all(isinstance(s, str) for s in t)):
+            continue
+        if not isinstance(t, dict) or not t or set(t) - FILTER_KEYS:
+            raise SpecError(f"{fw}: a test is the cell text, a list of cell texts, or {{\"regex\": …}} / "
+                            f"{{\"not_regex\": …}}, got {t!r}")
+        for k, rx in t.items():
+            _valid_regex(rx, f"{fw} {k}")
+
+
+def _valid_regex(rx, where):
+    if not isinstance(rx, str) or not rx:
+        raise SpecError(f"{where}: must be a non-empty regex string, got {rx!r}")
+    try:
+        re.compile(rx)
+    except re.error as e:
+        raise SpecError(f"{where}: not a valid regex: {e}")
+
+
+def _filter_ok(cell, test):
+    if isinstance(test, str):
+        return cell == test
+    if isinstance(test, list):
+        return cell in test
+    return (("regex" not in test or re.search(test["regex"], cell) is not None)
+            and ("not_regex" not in test or re.search(test["not_regex"], cell) is None))
+
+
+def parse_tsv(raw, rel, columns=None, numbers=(), filt=None):
+    """(rows, lines the filter dropped) of a tab-separated file without a header line. Each row holds its cells under
+    the 1-based column index as a string ("1", "2", …), again under its name in `columns` ({name: index}), and its
+    line number in the file under "line". A cell is the exact text (no quoting rules); only the columns of `numbers`
+    become numbers (an empty cell there gives no field). Blank lines are skipped. Every line must have as many cells
+    as the first one: a malformed row is a spec error naming the line, never a skipped or shifted row."""
+    names = {i: n for n, i in (columns or {}).items()}
+    as_index = {n: str(i) for n, i in (columns or {}).items()}
+    num = {as_index.get(c, c) for c in numbers}
+    tests = [(as_index.get(c, c), t) for c, t in (filt or {}).items()]
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError as e:
+        raise SpecError(f"{rel}: not UTF-8 text: {e}")
+    rows, dropped, width = [], [], None
+    for ln, line in enumerate(text.split("\n"), 1):
+        line = line[:-1] if line.endswith("\r") else line
+        if not line.strip():
+            continue
+        cells = line.split("\t")
+        if width is None:
+            width, first = len(cells), ln
+            for i in sorted({int(c) for c in num} | set(names) | {int(c) for c, _ in tests}):
+                if i > width:
+                    raise SpecError(f"{rel}:{ln}: column {i} asked, the file has {width} tab-separated column(s)")
+        if len(cells) != width:
+            raise SpecError(f"{rel}:{ln}: malformed row: {len(cells)} tab-separated cell(s), line {first} has {width}")
+        if not all(_filter_ok(cells[int(c) - 1], t) for c, t in tests):
+            dropped.append(ln)
+            continue
+        r = {TSV_LINE: ln}
+        for i, cell in enumerate(cells, 1):
+            v = cell
+            if str(i) in num:
+                if not cell.strip():
+                    continue
+                if not _MD_NUM_RE.fullmatch(cell.strip()):
+                    raise SpecError(f"{rel}:{ln}: column {i} is listed in numbers, but {cell!r} is not a plain number")
+                v = float(cell) if "." in cell else int(cell)
+            r[str(i)] = v
+            if i in names:
+                r[names[i]] = v
+        rows.append(r)
+    if not rows:
+        raise SpecError(f"{rel}: no row" + (f" passes the filter {filt}" if dropped else "s in the file"))
+    return rows, dropped
+
+
+def line_ranges(lines):
+    """"3–13, 15" of [3, …, 13, 15]."""
+    out = []
+    for n in sorted(lines):
+        if out and n == out[-1][1] + 1:
+            out[-1][1] = n
+        else:
+            out.append([n, n])
+    return ", ".join(f"{a}–{b}" if a != b else str(a) for a, b in out)
 
 
 def apply_keys(rows, keys, file_of, sid):
@@ -928,7 +1074,7 @@ def read_source(repo, sid, spec, draft, warnings, row_file):
     fmt = src.get("format", "jsonl")
     files = (expand_glob(repo, sid, src["glob"], draft, warnings) if "glob" in src
              else [resolve(repo, src["path"], f"source {sid!r}")])
-    rows, recs = [], []
+    rows, recs, dropped = [], [], []
     for full, rel in files:
         state = _committed(repo, sid, rel, draft, warnings)
         b = read_bytes(full)
@@ -939,6 +1085,8 @@ def read_source(repo, sid, spec, draft, warnings, row_file):
             where_in = f"{rel} § {src['heading'].replace('`', '')}, table {src.get('table', 0)} (0-based)"
             for r in frows:                           # a cell names the report section it was read from
                 row_file[id(r)] = where_in
+        elif fmt == "tsv":
+            frows, dropped = parse_tsv(b, rel, src.get("columns"), src.get("numbers", ()), src.get("filter"))
         else:
             frows = parse_json(b, rel) if fmt == "json" else parse_jsonl(b, rel)
         if src.get("keys"):
@@ -955,6 +1103,9 @@ def read_source(repo, sid, spec, draft, warnings, row_file):
     if fmt == "md_table":
         rec.update(heading=src["heading"], table=src.get("table", 0), provenance=src["provenance"],
                    **({"melt": src["melt"]} if "melt" in src else {}))
+    if fmt == "tsv":
+        rec.update({k: src[k] for k in ("columns", "numbers", "filter") if k in src}, rows=len(rows),
+                   **({"lines_filtered_out": line_ranges(dropped)} if dropped else {}))
     if src.get("keys"):
         rec["keys"] = src["keys"]
     return rec, rows
@@ -1185,7 +1336,7 @@ def parse_x_key(k):
 
 
 def is_cat(fig):
-    return "group" in fig["x"]
+    return "group" in fig["x"] or "bands" in fig["x"]
 
 
 def xk(fig, k):
@@ -1213,9 +1364,14 @@ def panel_index(fig, ref, where):
 ITEM_KINDS = ("written annotation", "derived annotation", "crossing annotation", "reference line", "reference tick")
 LINES_ITEMS = ("line crossing annotation", "reference line", "x marker")   # what the lines form draws
 LINES_PANEL_KEYS = ("values", "fit", "y_scale")                # lines only
-FORM_PANEL_KEYS = ("reps", "domain", "color", "at", "y_title", "n_title", "line_label", "interval") + LINES_PANEL_KEYS
+OUTCOME_PANEL_KEYS = ("outcomes", "count", "text")             # outcome_strip only
+OUTCOME_KEYS = frozenset({"name", "match", "shape", "color", "counted"})
+BAND_KEYS = frozenset({"id", "label", "rows", "where", "marker"})
+FORM_PANEL_KEYS = (("reps", "domain", "color", "at", "y_title", "n_title", "line_label", "interval") + LINES_PANEL_KEYS
+                   + OUTCOME_PANEL_KEYS)
 INTERVAL_KEYS = frozenset({"lo", "hi", "text"})                # dot_strip: a stored interval per one-row cell
 INTERVAL_TEXT = "{value} ({lo}–{hi})"
+OUTCOME_TEXT = "{n} of {total} {outcome}"                      # outcome_strip: the count printed per condition
 CROSSING_TEXT_KEYS = ("y_title", "n_title", "line_label")     # crossing, panel 0 (the rate_model panel) only
 # the keys an item may carry; anything else (a misspelt "expext") is a spec error, never silently ignored
 ITEM_KEYS = {"written annotation": frozenset({"panel", "series", "x", "text", "provenance"}),
@@ -1224,6 +1380,7 @@ ITEM_KEYS = {"written annotation": frozenset({"panel", "series", "x", "text", "p
              "derive": frozenset({"fn", "of", "panel"}),
              "reference": frozenset({"panel", "value", "label", "provenance", "source", "series", "x"}),
              "x marker": frozenset({"panel", "x", "label", "provenance", "source"}),
+             "marker": frozenset({"text", "provenance", "source"}),
              "fit": frozenset({"fn", "series", "project_to", "exponent_fmt", "r2_fmt", "fmt", "text", "expect"})}
 FIT_ROLES = ("exponent", "r2", "projected")                    # the keys of a fit's expect, per series
 INTERNAL_KEYS = frozenset({"_prov", "_label"})                 # set by validate_figure itself
@@ -1307,6 +1464,8 @@ def validate_types(fig, w):
     x = fig.get("x") or {}
     _typed(x, "labels", dict, f"{w} x", "an object")
     _typed(x, "values", list, f"{w} x", "a list")
+    _typed(x, "bands", list, f"{w} x", "a list")
+    _entries(x.get("bands") or [], f"{w} x", "bands")
     for k in ("from_label", "field", "group", "fmt"):
         _typed(x, k, str, f"{w} x", "a string")
     for k, by_s in (fig.get("expect") or {}).items():
@@ -1318,6 +1477,44 @@ def validate_types(fig, w):
     _typed(feed, "short_labels", dict, f"{w} feed", "an object")
     for k in ("delta", "total"):
         _typed(fig.get(k) or {}, "expect", dict, f"{w} {k}", "an object")
+
+
+def validate_bands(x, w):
+    """x.bands (outcome_strip): the conditions of the strip, in row order, each a row range or an exact match."""
+    if not x["bands"]:
+        raise SpecError(f"{w} x: 'bands' is empty")
+    for k in ("labels", "values", "fmt", "scale"):
+        if k in x:
+            raise SpecError(f"{w} x: '{k}' does not go with 'bands' (a band has its own 'label'; every band is drawn, in "
+                            f"row order)")
+    ids = []
+    for j, b in enumerate(x["bands"]):
+        bw = f"{w} x.bands[{j}]"
+        if set(b) - BAND_KEYS:
+            raise SpecError(f"{bw}: unknown key(s) {sorted(set(b) - BAND_KEYS)}; a band takes {sorted(BAND_KEYS)}")
+        for k in ("id", "label"):
+            if not isinstance(_need(b, k, bw), str) or not b[k].strip():
+                raise SpecError(f"{bw}: '{k}' must be a non-empty string")
+        if ("rows" in b) == ("where" in b):
+            raise SpecError(f"{bw}: give exactly one of 'rows' ([first, last] line of the tsv file) or 'where' "
+                            f"(exact match on a row field)")
+        r = b.get("rows")
+        if "rows" in b and not (isinstance(r, list) and len(r) == 2 and all(
+                isinstance(n, int) and not isinstance(n, bool) and n >= 1 for n in r) and r[0] <= r[1]):
+            raise SpecError(f"{bw}: rows must be [first, last], 1-based line numbers with first <= last, got {r!r}")
+        if "where" in b and (not isinstance(b["where"], dict) or not b["where"]):
+            raise SpecError(f"{bw}: where must be a non-empty object")
+        if "marker" in b:
+            m = b["marker"]
+            if j == 0:
+                raise SpecError(f"{bw}: a marker names a change from the band before; the first band has none")
+            if not isinstance(m, dict) or not isinstance(m.get("text"), str) or not m["text"].strip():
+                raise SpecError(f"{bw}: marker must be {{\"text\": …, \"provenance\": …}} (+ optional \"source\")")
+            _known_keys(m, "marker", f"{bw} marker")
+            m["_prov"] = _has_provenance(m, f"{bw} marker")
+        ids.append(b["id"])
+    if len(set(ids)) != len(ids):
+        raise SpecError(f"{w} x: two bands share an id: {ids}")
 
 
 def validate_figure(fig, i, sources):
@@ -1342,9 +1539,11 @@ def validate_figure(fig, i, sources):
         if not str(_need(fig, k, w)).strip():
             raise SpecError(f"{w}: '{k}' is empty")
     x = _need(fig, "x", w)
-    if sum(k in x for k in ("from_label", "field", "group")) != 1:
-        raise SpecError(f"{w}: x needs exactly one of 'from_label' (regex, group 1), 'field' (numeric) or 'group' "
-                        f"(categorical)")
+    if sum(k in x for k in ("from_label", "field", "group", "bands")) != 1:
+        raise SpecError(f"{w}: x needs exactly one of 'from_label' (regex, group 1), 'field' (numeric), 'group' "
+                        f"(categorical) or 'bands' (outcome_strip: row ranges)")
+    if "bands" in x and fm != "outcome_strip":
+        raise SpecError(f"{w}: 'x.bands' belongs to the outcome_strip form")
     if "from_label" in x:
         try:
             rx = re.compile(x["from_label"])
@@ -1352,7 +1551,9 @@ def validate_figure(fig, i, sources):
             raise SpecError(f"{w}: x.from_label is not a valid regex: {e}")
         if rx.groups < 1:
             raise SpecError(f"{w}: x.from_label needs one capture group")
-    if "group" not in x:
+    if "bands" in x:
+        validate_bands(x, w)
+    elif "group" not in x:
         _fmt_ok(x.get("fmt", "{:g}"), f"{w} x.fmt")
         if "labels" in x:
             raise SpecError(f"{w}: x.labels is for a categorical x ('group'); a numeric x prints x.fmt(x × x.scale) "
@@ -1413,6 +1614,8 @@ def validate_figure(fig, i, sources):
         st = _need(p, "stat", pw)
         if st not in STATS and st not in SPECIAL_STATS:
             raise SpecError(f"{pw}: unknown stat {st!r}; known: {sorted(STATS) + list(SPECIAL_STATS)}")
+        if (st == OUTCOME_STAT) != (fm == "outcome_strip"):
+            raise SpecError(f"{pw}: stat {OUTCOME_STAT!r} and the outcome_strip form go together ({fm} with stat {st!r})")
         if st == "aggregate_field":
             if "derived" in p:
                 raise SpecError(f"{pw}: aggregate_field reads one stored column; it cannot be derived")
@@ -1659,6 +1862,8 @@ def x_text(fig, x):
     xs = fig["x"]
     if "group" in xs:
         return str((xs.get("labels") or {}).get(x, x))
+    if "bands" in xs:
+        return next(b["label"] for b in xs["bands"] if b["id"] == x)
     return true_minus(xs.get("fmt", "{:g}").format(x * xs.get("scale", 1)))
 
 
@@ -1690,6 +1895,11 @@ def series_groups(fig, s, pan_where, pan_prefix, D, w):
                             f"source {s['source']!r} ({', '.join(files)}); select one file per cell (a tighter glob, "
                             f"a `keys` field from the path, a series 'where'), or set \"pool_files\": true on the "
                             f"source to average across files on purpose")
+    if fig["form"] == "outcome_strip":
+        out = strip_bands(fig, sel, w)
+        for key, (_, grp) in out.items():
+            one_file(key, grp)
+        return out
     if is_cat(fig):
         g = fig["x"]["group"]
         lack = [r for r in sel if g not in r]
@@ -1711,8 +1921,82 @@ def series_groups(fig, s, pan_where, pan_prefix, D, w):
     return out
 
 
+def strip_bands(fig, sel, w):
+    """{band: (labels, rows)} of an outcome strip, in row order. Every selected row belongs to exactly one band, and
+    each band is one unbroken run of rows, in the order the bands are listed: a strip drawn band after band is then in
+    the order of the file, and no row is dropped or moved without the spec saying so."""
+    def name(r):
+        return f"row {r['label']!r}" + (f" (line {r[TSV_LINE]})" if TSV_LINE in r else "") if "label" in r else (
+            f"the row of line {r[TSV_LINE]}" if TSV_LINE in r else f"the row {str(r)[:80]}")
+    keys = []
+    if "group" in fig["x"]:
+        g = fig["x"]["group"]
+        lack = [r for r in sel if g not in r]
+        if lack:
+            raise SpecError(f"{w}: {len(lack)} of {len(sel)} selected rows have no field {g!r} (x.group), e.g. "
+                            f"{name(lack[0])}")
+        keys = [str(r[g]) for r in sel]
+        order = list(dict.fromkeys(keys))
+    else:
+        bands = fig["x"]["bands"]
+        order = [b["id"] for b in bands]
+        if any("rows" in b for b in bands) and any(TSV_LINE not in r for r in sel):
+            raise SpecError(f"{w} x.bands: 'rows' are line numbers of a tsv source; these rows have none (use 'where')")
+        for r in sel:
+            hit = [b["id"] for b in bands if ("rows" in b and b["rows"][0] <= r[TSV_LINE] <= b["rows"][1])
+                   or ("where" in b and select_rows([r], b["where"]))]
+            if len(hit) != 1:
+                raise SpecError(f"{w} x.bands: {name(r)} is in {'no band' if not hit else 'bands ' + ', '.join(hit)}; "
+                                f"every selected row belongs to exactly one band (leave a row out with a source "
+                                f"filter or a series where)")
+            keys.append(hit[0])
+        empty = [b for b in order if b not in keys]
+        if empty:
+            raise SpecError(f"{w} x.bands: band {empty[0]!r} has no row")
+    runs = [k for i, k in enumerate(keys) if i == 0 or keys[i - 1] != k]
+    if runs != order:
+        raise SpecError(f"{w}: the conditions are not one run of rows each, in the listed order (rows read {runs}); "
+                        f"split a condition that comes back into its own band, so the strip stays in row order")
+    out = {}
+    for k in order:
+        grp = [r for r, rk in zip(sel, keys) if rk == k]
+        out[k] = (list(dict.fromkeys(str(r["label"]) for r in grp if "label" in r)) or [f"condition={k}"], grp)
+    return out
+
+
+def outcome_cell(grp, pan):
+    """One band of an outcome strip: how many of its counted rows have the counted outcome. Every row matches exactly
+    one outcome (`match`, a regex over the panel's metric field); an outcome with "counted": false (a run that never
+    started) is drawn but in neither number."""
+    marks, per = [], []
+    for r in grp:
+        at = f"line {r[TSV_LINE]}" if TSV_LINE in r else f"row {r.get('label', len(marks) + 1)}"
+        if r.get(pan["metric"]) is None:
+            raise SpecError(f"{at} has no field {pan['metric']!r}")
+        v = str(r[pan["metric"]])
+        hit = [o for o in pan["outcomes"] if re.search(o["match"], v)]
+        if len(hit) != 1:
+            raise SpecError(f"{at}: {pan['metric']} {v!r} matches {len(hit)} outcomes "
+                            f"({', '.join(o['name'] for o in hit) or 'none'}); each row needs exactly one")
+        tag = str(r.get("label", at))
+        marks.append((tag, hit[0]))
+        per.append(f"{tag}: {hit[0]['name']}")
+    counted = [o for _, o in marks if o.get("counted", True)]
+    if not counted:
+        raise SpecError(f"no counted row in {len(grp)} row(s); there is no count to print")
+    n, skipped = sum(o["name"] == pan["count"] for o in counted), len(marks) - len(counted)
+    return {"value": float(n), "n": len(counted), "dots": [], "marks": marks, "per_row": per,
+            "text": pan.get("text", OUTCOME_TEXT).replace("{n}", str(n)).replace("{total}", str(len(counted)))
+            .replace("{outcome}", pan["count"]),
+            "stat_text": f"rows with outcome '{pan['count']}' in `{pan['metric']}`, out of {len(counted)} counted rows"
+                         + (f"; {skipped} more drawn but not counted" if skipped else "")}
+
+
 def cell_source(D, sid, grp):
-    """The source text of a cell: the input's path, or for a multi-file source (glob) the files its rows came from."""
+    """The source text of a cell: the input's path, or for a multi-file source (glob) the files its rows came from. A
+    tsv cell also names the lines of its rows."""
+    if D["inputs"][sid].get("format") == "tsv":
+        return f"{D['inputs'][sid]['path']}, lines {line_ranges([r[TSV_LINE] for r in grp])}"
     files = sorted({D["row_file"][id(r)] for r in grp if id(r) in D["row_file"]})
     return ", ".join(files) if files else D["inputs"][sid].get("path", D["inputs"][sid].get("glob"))
 
@@ -1738,7 +2022,10 @@ def cell_from(pan, grp, series, w, ser=None, table=None):
     if len(kinds) > 1:                                 # review #6: the p50 trap through the back door
         raise SpecError(f"the cell mixes {' and '.join('kind=' + k for k in kinds)} rows (pooled into one "
                         f"statistic); add \"where\": {{\"kind\": \"request\"}} (or the kind you mean) to the figure or panel")
-    if "derived" in pan:
+    if pan["stat"] == OUTCOME_STAT:
+        c = outcome_cell(grp, pan)
+        c["provenance"] = table or "MEASURED"
+    elif "derived" in pan:
         c = DERIVED[pan["derived"]].fn(grp, pan, series)
         c["provenance"] = "INFERRED"
         c["formula"] = DERIVED[pan["derived"]].formula
@@ -1797,7 +2084,7 @@ def compute_figure(fig, D):
                 except SpecError as e:
                     raise SpecError(f"{w} series {s['name']!r} label {', '.join(labs)}: {e}")
                 pf = pan.get("fmt", "{:g}")
-                printed = fmt_value(pf, c["value"], D["rounding"])
+                printed = c["text"] if "text" in c else fmt_value(pf, c["value"], D["rounding"])
                 if "lo" in c:                          # the interval is printed with the value, one expect text
                     printed = pan["interval"].get("text", INTERVAL_TEXT).format(
                         value=printed, lo=fmt_value(pf, c["lo"], D["rounding"]), hi=fmt_value(pf, c["hi"], D["rounding"]))
@@ -2544,6 +2831,127 @@ def form_dot_strip(F, var, series):
     return svg, alt, printed
 
 
+def _outcome_check(fig, w):
+    pan, pw = fig["panels"][0], f"{w} panels[0]"
+    if len(fig["series"]) != 1 or "color" in fig["series"][0]:
+        raise SpecError(f"{w}: outcome_strip draws one series (one ordered run of rows) and colours its marks by outcome; "
+                        f"give one series without 'color' and put the conditions in x.bands or x.group")
+    if "from_label" in fig["x"] or "field" in fig["x"] or "values" in fig["x"]:
+        raise SpecError(f"{w}: outcome_strip takes its conditions from x.bands or x.group, in row order (no x.from_label, "
+                        f"x.field or x.values)")
+    for k in ("derived", "fmt", "unit", "scale", "field", "rep_field"):
+        if k in pan:
+            raise SpecError(f"{pw}: outcome_strip does not use panel key {k!r} (it would be ignored); it prints "
+                            f"'text' with {{n}}, {{total}} and {{outcome}}")
+    for k in ("metric", "scale"):
+        if k in fig["series"][0]:
+            raise SpecError(f"{w} series: outcome_strip does not use a series {k!r}")
+    outs = _need(pan, "outcomes", pw)
+    if not isinstance(outs, list) or not 2 <= len(outs) <= 4 or not all(isinstance(o, dict) for o in outs):
+        raise SpecError(f"{pw}: outcomes must be a list of 2..4 objects {sorted(OUTCOME_KEYS)}")
+    for j, o in enumerate(outs):
+        ow = f"{pw} outcomes[{j}]"
+        if set(o) - OUTCOME_KEYS:
+            raise SpecError(f"{ow}: unknown key(s) {sorted(set(o) - OUTCOME_KEYS)}; an outcome takes {sorted(OUTCOME_KEYS)}")
+        if not isinstance(_need(o, "name", ow), str) or not o["name"].strip():
+            raise SpecError(f"{ow}: 'name' must be a non-empty string")
+        _valid_regex(_need(o, "match", ow), f"{ow} match")
+        if _need(o, "shape", ow) not in SK.MARK_SHAPES:
+            raise SpecError(f"{ow}: shape {o['shape']!r} must be one of {SK.MARK_SHAPES}")
+        try:
+            SK.color(_need(o, "color", ow))
+        except ValueError as e:
+            raise SpecError(f"{ow}: {e}")
+        if "counted" in o and not isinstance(o["counted"], bool):
+            raise SpecError(f"{ow}: counted must be true or false")
+    for k in ("name", "shape"):
+        if len({o[k] for o in outs}) != len(outs):
+            raise SpecError(f"{pw}: two outcomes share a {k}; " + ("colour must never be the only difference between two "
+                            "outcomes" if k == "shape" else "the legend could not tell them apart"))
+    if not any(o["name"] == _need(pan, "count", pw) and o.get("counted", True) for o in outs):
+        raise SpecError(f"{pw}: count {pan['count']!r} must name a counted outcome; outcomes: {[o['name'] for o in outs]}")
+    t = pan.get("text", OUTCOME_TEXT)
+    if not isinstance(t, str) or "{n}" not in t or "{total}" not in t or re.search(
+            r"[{}]", re.sub(r"\{(n|total|outcome)\}", "", t)):
+        raise SpecError(f"{pw}: text must contain {{n}} and {{total}} (and may use {{outcome}}), nothing else in braces, "
+                        f"got {t!r}")
+
+
+@form("outcome_strip", panels=(1, 1), check=_outcome_check, keys=OUTCOME_PANEL_KEYS)
+def form_outcome_strip(F, var, series):
+    """One mark per row, in row order, shaped and coloured by its categorical outcome. The conditions (x.bands or
+    x.group) are stacked in the same order: a label line, then the marks on one baseline with the count right of them
+    in one column. A band's marker is a labelled rule above it, where the condition changes."""
+    fig = F["fig"]
+    pan, s = fig["panels"][0], series[0]
+    cv = Canvas(var["preset"], uid=var["uid"])
+    p, m, W = cv.p, cv.m, cv.W
+    ls, vs, ns = cv.size("label"), cv.size("value"), cv.size("note")
+    wid = f"{fig['id']}{var['suffix']} ({var['preset']})"
+    if not var["xs"]:
+        raise SK.LayoutError(f"{wid}: nothing to draw")
+    if [x for x in F["xs"] if x in var["xs"]] != var["xs"]:
+        raise SpecError(f"figure {wid} feed: x {var['xs']} is not in row order {F['xs']}; the strip reads as an order")
+    bands = {b["id"]: b for b in fig["x"].get("bands", [])}
+    cells = {x: F["cells"][(0, s["name"], x)] for x in var["xs"]}
+    shown = {o["name"] for c in cells.values() for _, o in c["marks"]}
+    outs = [o for o in pan["outcomes"] if o["name"] in shown]
+    SK.check_palette(var["preset"], [o["color"] for o in outs])
+    # one pitch for every band, from the longest one, so equal lengths mean equal numbers of rows
+    longest = max(var["xs"], key=lambda x: len(cells[x]["marks"]))
+    nmax = len(cells[longest]["marks"])
+    avail = (W - 2 * m - max(text_w(c["text"], vs) for c in cells.values()) - 14) / nmax
+    r_min, r_max = p["dot_r"] * 1.3, p["dot_r"] * 2
+    if avail < 2 * r_min + 4:
+        raise SK.LayoutError(f"{wid}: {nmax} marks of band {x_label(fig, var, longest)!r} leave {avail:.1f} px per mark "
+                             f"beside the printed counts, the minimum is {2 * r_min + 4:.1f}; split the band, shorten "
+                             f"panels[0].text, or show fewer bands in `feed`")
+    r = min(r_max, max(r_min, avail * 0.36))
+    pitch = min(avail, 2.8 * r_max)
+    count_x = m + (nmax - 1) * pitch + 2 * r + 14      # one count column, right of the longest band
+    lh, row_h, mark_h, gap = round(ls * 1.25, 1), 2 * r + 12, ns * 1.6, p["group_gap"]
+    plan = []                                          # (x, wrapped label lines, marker drawn above the band)
+    for i, x in enumerate(var["xs"]):
+        lines = SK.wrap(reader(x_label(fig, var, x)), W - 2 * m, ls, 2, "band label", bold=True)
+        # a marker names a change from the band before it: without that band (hidden in a feed) there is no change
+        prev = F["xs"][F["xs"].index(x) - 1] if F["xs"].index(x) else None
+        mk = bands.get(x, {}).get("marker") if i and var["xs"][i - 1] == prev else None
+        plan.append((x, lines, mk))
+    block_h = sum(len(ln) * lh + row_h + (mark_h if mk else 0) for _, ln, mk in plan) + gap * (len(plan) - 1)
+    y = head_and_centre(cv, var, block_h, [(f"mark:{o['shape']}", SK.color(o["color"]), o["name"]) for o in outs]) + (gap / 2 if cv.H is None else 0)
+    printed = []
+    for i, (x, lines, mk) in enumerate(plan):
+        c, xt = cells[x], x_label(fig, var, x)
+        if mk:
+            my, half = y + mark_h * 0.4, text_w(mk["text"], ns) / 2 + 4
+            if W / 2 - half < m + 20:
+                raise SK.LayoutError(f"{wid}: marker {mk['text']!r} ({2 * half:.0f} px) leaves no room for its rule in "
+                                     f"{W - 2 * m} px; shorten it")
+            cv.text(W / 2, my + ns * 0.35, mk["text"], "note", "middle", what="marker")
+            for a, b in ((m, W / 2 - half), (W / 2 + half, W - m)):
+                cv.el("line", dict(x1=f"{a:.1f}", y1=f"{my:.1f}", x2=f"{b:.1f}", y2=f"{my:.1f}", stroke="var(--ink2)",
+                                   stroke_width=p["stroke"], data_kind="band-marker"), mk["text"])
+            printed.append({"text": mk["text"], "kind": "marker", "panel": 0, "series": s["name"], "x": x,
+                            "provenance": mk["_prov"], "source": mk.get("source", "as written in the spec")})
+            y += mark_h
+        for ln in lines:
+            cv.text(m, y + ls, ln, "label", bold=True, cls="t", what="band label")
+            y += lh
+        cy, n = y + row_h / 2, len(c["marks"])
+        cx = [m + r + k * pitch for k in range(n)]
+        if n > 1:                                      # the thread behind the marks: one ordered run
+            cv.el("line", dict(x1=f"{cx[0]:.1f}", y1=f"{cy:.1f}", x2=f"{cx[-1]:.1f}", y2=f"{cy:.1f}",
+                               stroke="var(--axis)", stroke_width=1, data_kind="thread"), f"{xt}: {n} rows in order")
+        for px, (tag, o) in zip(cx, c["marks"]):
+            cv.mark(px, cy, o["shape"], SK.color(o["color"]), r, f"{tag}: {o['name']} ({xt})", kind="outcome",
+                    data={"outcome": o["name"], "x": x})
+        cv.text(count_x, cy + vs * 0.35, c["printed"], "value", what="printed count")
+        printed.append(printed_value(c, c["printed"]))
+        y += row_h + (gap if i < len(plan) - 1 else 0)
+    svg, alt = finish(cv, var, fig, y)
+    return svg, alt, printed
+
+
 def _split_check(fig, w):
     units = {p.get("unit", "") for p in fig["panels"]}
     if len(units) != 1:
@@ -3216,7 +3624,8 @@ def values_md(D, rendered):
                     c = F["cells"].get((pi, s["name"], x))
                     if not c:
                         continue
-                    per = ", ".join(f"{val:g}" for _, val in c["dots"]) or "—"
+                    per = ("; ".join(c["per_row"]).replace("|", "\\|") if "per_row" in c   # an outcome per row
+                           else ", ".join(f"{val:g}" for _, val in c["dots"]) or "—")
                     exp = f"ok ({c['expect']})" if c.get("expect") else "not in spec"
                     raw = f"{c['value']:.6g}" + (f" ({c['lo']:.6g}–{c['hi']:.6g})" if "lo" in c else "")
                     L.append(f"| {c['printed']} | {pan.get('unit', '')} | {panel_key(pan)} | {s['name']} | "
@@ -3245,9 +3654,9 @@ def values_md(D, rendered):
 
 
 def tool_rev():
-    rc, rev = git(HERE, "rev-parse", "HEAD")
+    # No commit hash: sources.json is published with the article, and public text does not cite this repo's commits.
     _, dirty = git(HERE, "status", "--porcelain", "--", "figures.py", "svgkit.py", "svg2png.py")
-    return {"git_rev": rev if rc == 0 else None, "dirty": bool(dirty)}
+    return {"dirty": bool(dirty)}
 
 
 def sources_json(D, outputs, png=None):

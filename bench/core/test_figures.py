@@ -2536,6 +2536,236 @@ class SourcesTest(unittest.TestCase):
             write(os.path.join(REPO, self.REPORT), self.REPORT_MD)
 
 
+SRC_TSV = "campaigns/investigation/i1/results/runs.tsv"
+TSV_TEXT = (                                    # time, label, setup, outcome, seconds; no header line, line 4 is blank
+    "10:00\told-1\tother image\tOK\t5\n"
+    "10:05\tb-1\tdefault\tCRASH@t0\t10\n"
+    "10:10\tb-2\tdefault\tOK\t20.5\n"
+    "\n"
+    "10:15\tb-3\tdefault\tNO_BOOT\t\n"
+    "10:20\tc-1\tFLAG=0\tOK\t30\n"
+    "10:25\tc-2\tFLAG=0\tOK\t40\n")
+OUTCOMES = [{"name": "crash", "match": "^CRASH", "shape": "square", "color": "accent8"},
+            {"name": "clean", "match": "^OK$", "shape": "circle", "color": "accent1"},
+            {"name": "not started", "match": "^NO_BOOT", "shape": "dash", "color": "muted", "counted": False}]
+
+
+def tsv_src(**kw):
+    s = {"path": SRC_TSV, "format": "tsv", "columns": {"label": 2, "setup": 3, "outcome": 4, "secs": 5},
+         "filter": {"label": {"not_regex": "^old-"}}}
+    s.update(kw)
+    return {"t": {k: v for k, v in s.items() if v is not None}}
+
+
+def fig_strip_outcome(**kw):
+    f = {"id": "O1", "form": "outcome_strip", "preset": "article", "title": "Crashes stop at the flag: 1 of 2, then 0 of 2",
+         "subtitle": "One mark per run, in time order", "footer": "synthetic campaign i1 · one run left out",
+         "x": {"name": "condition", "bands": [
+             {"id": "off", "label": "Flag off", "rows": [2, 5]},
+             {"id": "on", "label": "Flag on", "where": {"setup": "FLAG=0"},
+              "marker": {"text": "flag set", "provenance": "MEASURED", "source": "column 3"}}]},
+         "series": [{"name": "runs", "source": "t"}],
+         "panels": [{"metric": "outcome", "stat": "outcome_count", "label": "crashed", "count": "crash",
+                     "text": "{n} of {total} crashed", "outcomes": copy.deepcopy(OUTCOMES)}],
+         "expect": {"outcome": {"runs": {"off": "1 of 2 crashed", "on": "0 of 2 crashed"}}},
+         "alt": "Flag off: 1 of 2 runs crashed, one more did not start. Flag on: 0 of 2 crashed.",
+         "feed": {"preset": "feed-1x1", "title": "1 of 2 crashed, then 0 of 2"}}
+    f.update(kw)
+    return f
+
+
+class OutcomeStripTest(unittest.TestCase):
+    """The tsv source format and the outcome_strip form."""
+
+    @classmethod
+    def setUpClass(cls):
+        make_repo()
+        write(os.path.join(REPO, SRC_TSV), TSV_TEXT)
+        sh("add", "-A")
+        sh("commit", "-q", "-m", "tsv fixture")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(SCRATCH, ignore_errors=True)
+
+    def run_fig(self, fig, name, sources=None, cmd="check"):
+        sp = put_spec({"article": "S9.9 strip", "sources": sources or tsv_src(), "figures": [fig]}, f"os-{name}.json")
+        out = os.path.join(SCRATCH, "out-os-" + name)
+        rc, _, err = run_cli(cmd, "--spec", sp, *(["--out", out] if cmd == "render" else []))
+        return rc, err, sp, out
+
+    def refused(self, fig, name, needle, code=2, sources=None):
+        rc, err, _, out = self.run_fig(fig, name, sources, "render")
+        self.assertEqual(rc, code, (name, err))
+        self.assertIn(needle, err, name)
+        self.assertFalse(os.path.exists(out), name)
+
+    def bad(self, text, needle, **kw):
+        with self.assertRaises(FG.SpecError) as cm:
+            FG.parse_tsv(text.encode("utf-8"), "f.tsv", **kw)
+        self.assertIn(needle, str(cm.exception))
+
+    # ---------------------------------------------------------------- the tsv source
+    def test_tsv_index_and_named_columns_numbers_and_lines(self):
+        rows, dropped = FG.parse_tsv(TSV_TEXT.encode(), "f.tsv", {"label": 2, "secs": 5}, ["secs"])
+        self.assertEqual((len(rows), dropped), (6, []))
+        self.assertEqual(rows[1], {"line": 2, "1": "10:05", "2": "b-1", "label": "b-1", "3": "default", "4": "CRASH@t0",
+                                   "5": 10, "secs": 10})
+        self.assertEqual(rows[2]["secs"], 20.5)
+        self.assertEqual(rows[3]["line"], 5)                              # the blank line 4 counts as a line
+        self.assertNotIn("secs", rows[3])                                 # an empty number cell gives no field
+        plain, _ = FG.parse_tsv(b"007\tx\r\n1.50\ty\r\n", "f.tsv")        # text stays exact; CRLF is not a cell
+        self.assertEqual([(r["1"], r["2"]) for r in plain], [("007", "x"), ("1.50", "y")])
+
+    def test_tsv_filter(self):
+        def labels(flt):
+            return [r["2"] for r in FG.parse_tsv(TSV_TEXT.encode(), "f.tsv", {"label": 2}, filt=flt)[0]]
+        self.assertEqual(labels({"3": "FLAG=0"}), ["c-1", "c-2"])
+        self.assertEqual(labels({"label": ["b-1", "c-2"]}), ["b-1", "c-2"])
+        self.assertEqual(labels({"label": {"regex": "^b-", "not_regex": "2$"}, "4": {"not_regex": "NO"}}), ["b-1"])
+        self.assertEqual(FG.parse_tsv(TSV_TEXT.encode(), "f.tsv", filt={"2": {"not_regex": "^old"}})[1], [1])
+        self.bad(TSV_TEXT, "no row passes the filter", filt={"2": "zz"})
+
+    def test_tsv_malformed_rows(self):
+        self.bad("a\tb\tc\nd\te\n", "f.tsv:2: malformed row: 2 tab-separated cell(s), line 1 has 3")
+        self.bad("a\tb\n\nc\td\te\n", "f.tsv:3: malformed row")             # the reported line is the file's
+        self.bad("a\tb\n", "column 3 asked, the file has 2", columns={"x": 3})
+        self.bad("a\t~5\n", "is not a plain number", numbers=["2"])
+        self.bad("\n", "no rows in the file")
+        with self.assertRaises(FG.SpecError):
+            FG.parse_tsv(b"\xff\xfe\t1\n", "f.tsv")
+
+    def test_tsv_spec_errors(self):
+        for name, kw, needle in (
+                ("glob", {"path": None, "glob": "campaigns/investigation/*/results/runs.tsv"}, "give 'path', not 'glob'"),
+                ("zero", {"columns": {"label": 0}}, "1-based column index"),
+                ("digit", {"columns": {"2": 2}}, "is taken"),
+                ("line", {"columns": {"line": 2}}, "is taken"),
+                ("twice", {"columns": {"a": 2, "b": 2}}, "one column index twice"),
+                ("unknown", {"filter": {"labl": "x"}}, "unknown column 'labl'"),
+                ("test", {"filter": {"label": {"regx": "x"}}}, "a test is the cell text"),
+                ("regex", {"filter": {"label": {"regex": "("}}}, "not a valid regex"),
+                ("num", {"numbers": "secs"}, "numbers must be a list"),
+                ("jsonl", {"format": "jsonl"}, "belong to format tsv")):
+            self.refused(fig_strip_outcome(), "src" + name, needle, sources=tsv_src(**kw))
+
+    def test_tsv_feeds_a_number_form(self):
+        f = fig_strip(id="N1", title="Seconds per run", x={"group": "label", "name": "run"}, where={}, subtitle="",
+                      series=[{"name": "runs", "source": "t"}], refs=[], alt="Four runs in seconds.", expect={},
+                      panels=[{"metric": "secs", "stat": "mean", "reps": "dots", "fmt": "{:.1f}", "unit": "s"}])
+        f.pop("feed", None)
+        rc, err, sp, _ = self.run_fig(f, "num", tsv_src(numbers=["secs"], filter={"label": {"not_regex": "^(old-|b-3)"}}))
+        self.assertEqual(rc, 0, err)
+        c = FG.build(sp)[0]["figures"][0]["cells"][(0, "runs", "b-2")]
+        self.assertEqual((c["printed"], c["source"]), ("20.5", f"{SRC_TSV}, lines 3"))
+
+    # ---------------------------------------------------------------- the form
+    def test_strip_values_counts_marks_and_trace(self):
+        rc, err, sp, out = self.run_fig(fig_strip_outcome(), "ok", cmd="render")
+        self.assertEqual(rc, 0, err)
+        self.assertNotIn("WARN", err)
+        for name in ("O1.svg", "O1-feed.svg"):                            # both presets
+            root, tx = svg_texts(os.path.join(out, name))
+            marks = [e for e in root.iter() if e.get("data-kind") == "outcome"]
+            self.assertEqual([(e.get("data-x"), e.get("data-outcome"), e.get("data-shape")) for e in marks],
+                             [("off", "crash", "square"), ("off", "clean", "circle"), ("off", "not started", "dash"),
+                              ("on", "clean", "circle"), ("on", "clean", "circle")])          # row order
+            self.assertTrue(all(e.find(SVG_NS + "title").text for e in marks))
+            for t in ("Flag off", "Flag on", "flag set", "1 of 2 crashed", "0 of 2 crashed", "crash", "clean",
+                      "not started"):
+                self.assertIn(t, tx, name)
+        assert_inside_preset(self, os.path.join(out, "O1-feed.svg"))
+        self.assertIn("prefers-color-scheme:dark", rt(os.path.join(out, "O1.svg")))
+        md = rt(os.path.join(out, "values.md"))
+        off = next(ln for ln in md.splitlines() if ln.startswith("| 1 of 2 crashed"))
+        for t in ("b-1: crash; b-2: clean; b-3: not started", f"{SRC_TSV}, lines 2–3, 5", "MEASURED",
+                  "out of 2 counted rows; 1 more drawn but not counted", "ok (1 of 2 crashed)"):
+            self.assertIn(t, off)
+        self.assertRegex(md, r"\| flag set \|.*\| marker \|.*MEASURED.*column 3")
+        rec = json.loads(rt(os.path.join(out, "sources.json")))
+        self.assertNotIn("git_rev", json.dumps(rec))
+        i = rec["inputs"][0]
+        self.assertEqual((i["format"], i["rows"], i["lines_filtered_out"], i["filter"]),
+                         ("tsv", 5, "1", {"label": {"not_regex": "^old-"}}))
+        self.assertEqual(i["sha256"], hashlib.sha256(rb(os.path.join(REPO, SRC_TSV))).hexdigest())
+
+    def test_strip_expect_mismatch_exit_5(self):
+        f = fig_strip_outcome(expect={"outcome": {"runs": {"off": "2 of 2 crashed"}}})
+        self.refused(f, "expect", "expected '2 of 2 crashed', computed '1 of 2 crashed'", 5)
+
+    def test_strip_conditions_by_column_value(self):
+        f = fig_strip_outcome(x={"group": "setup", "name": "setup", "labels": {"default": "Flag off", "FLAG=0": "Flag on"}},
+                              expect={"outcome": {"runs": {"default": "1 of 2 crashed", "FLAG=0": "0 of 2 crashed"}}})
+        rc, err, _, out = self.run_fig(f, "group", cmd="render")
+        self.assertEqual(rc, 0, err)
+        self.assertIn("Flag on", svg_texts(os.path.join(out, "O1.svg"))[1])
+
+    def test_strip_feed_hides_a_band_and_its_marker(self):
+        f = fig_strip_outcome()
+        f["feed"]["x"] = ["on"]                                          # nothing before it: no change to mark
+        rc, err, _, out = self.run_fig(f, "feedband", cmd="render")
+        self.assertEqual(rc, 0, err)
+        tx = svg_texts(os.path.join(out, "O1-feed.svg"))[1]
+        self.assertNotIn("flag set", tx)
+        self.assertNotIn("not started", tx)                              # the legend names the drawn outcomes only
+        f["feed"]["x"] = ["on", "off"]
+        self.refused(f, "feedorder", "not in row order")
+
+    def test_strip_rows_and_outcomes_must_be_complete(self):
+        def bands(*b):
+            return {"name": "c", "bands": [{"id": f"b{i}", "label": f"band {i}", **k} for i, k in enumerate(b)]}
+
+        def pan(**kw):
+            return [{**fig_strip_outcome()["panels"][0], **kw}]
+        for name, kw, needle in (
+                ("noband", {"x": bands({"rows": [2, 3]}, {"rows": [6, 7]})}, "row 'b-3' (line 5) is in no band"),
+                ("two", {"x": bands({"rows": [2, 6]}, {"rows": [6, 7]})}, "is in bands b0, b1"),
+                ("empty", {"x": bands({"rows": [2, 7]}, {"rows": [9, 9]})}, "band 'b1' has no row"),
+                ("order", {"x": bands({"rows": [6, 7]}, {"rows": [2, 5]})}, "not one run of rows each"),
+                ("firstmark", {"x": bands({"rows": [2, 7], "marker": {"text": "m", "provenance": "MEASURED"}})},
+                 "the first band has none"),
+                ("markprov", {"x": bands({"rows": [2, 5]}, {"rows": [6, 7], "marker": {"text": "m"}})}, "needs its provenance"),
+                ("rowsbad", {"x": bands({"rows": ["2", 5]})}, "rows must be [first, last]"),
+                ("bandkey", {"x": bands({"rows": [2, 7], "colour": "x"})}, "unknown key(s) ['colour']"),
+                ("nomatch", {"panels": pan(outcomes=OUTCOMES[:2])}, "matches 0 outcomes"),
+                ("twomatch", {"panels": pan(outcomes=OUTCOMES + [{**OUTCOMES[1], "name": "z", "shape": "diamond"}])},
+                 "matches 2 outcomes"),
+                ("shape", {"panels": pan(outcomes=[OUTCOMES[0], {**OUTCOMES[1], "shape": "square"}, OUTCOMES[2]])},
+                 "two outcomes share a shape"),
+                ("count", {"panels": pan(count="not started")}, "must name a counted outcome"),
+                ("text", {"panels": pan(text="{n} crashed")}, "text must contain {n} and {total}"),
+                ("brace", {"panels": pan(text="{n} of {total} {x}")}, "nothing else in braces"),
+                ("unit", {"panels": pan(unit="runs")}, "does not use panel key 'unit'"),
+                ("stat", {"panels": pan(stat="n")}, "go together"),
+                ("notcounted", {"x": bands({"rows": [2, 3]}, {"rows": [5, 5]}, {"rows": [6, 7]})}, "no counted row")):
+            kw.setdefault("expect", {})
+            self.refused(fig_strip_outcome(**kw), "bad" + name, needle)
+        self.refused(fig_paired(x={"bands": []}), "otherform", "belongs to the outcome_strip form",
+                     sources={"b": SRC_C, "f": SRC_D, **tsv_src()})
+
+    def test_strip_layout_errors(self):
+        many = "campaigns/investigation/i1/results/many.tsv"
+        write(os.path.join(REPO, many), "".join(f"t\tr-{i}\tdefault\tOK\n" for i in range(60)))
+        sh("add", "-A")
+        sh("commit", "-q", "-m", "many rows")
+        f = fig_strip_outcome(x={"name": "c", "bands": [{"id": "all", "label": "All runs", "rows": [1, 60]}]}, expect={})
+        f.pop("feed")
+        self.refused(f, "many", "LAYOUT: O1 (article): 60 marks of band 'All runs'", 6,
+                     tsv_src(path=many, columns={"label": 2, "setup": 3, "outcome": 4}))
+        for name, where, needle in (("label", "label", "band label: needs"), ("marker", "marker", "leaves no room")):
+            f = fig_strip_outcome()
+            long = "a condition described at far too great a length " * (5 if where == "label" else 2)
+            f["x"]["bands"][1]["marker" if where == "marker" else "label"] = (
+                {"text": long.strip(), "provenance": "MEASURED"} if where == "marker" else long.strip())
+            self.refused(f, "long" + name, needle, 6)
+
+    def test_strip_render_is_byte_stable(self):
+        a = self.run_fig(fig_strip_outcome(), "stable", cmd="render")[3]
+        first = {n: rb(os.path.join(a, n)) for n in os.listdir(a)}
+        self.run_fig(fig_strip_outcome(), "stable", cmd="render")
+        self.assertEqual(first, {n: rb(os.path.join(a, n)) for n in os.listdir(a)})
+
+
 class PngTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

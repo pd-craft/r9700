@@ -247,6 +247,23 @@ class K4Primitives(unittest.TestCase):
         self.assertEqual(len(m["mean-tick"]), 1)
         self.assertEqual(m["point"][0].get("fill"), "var(--surface)")
 
+    def test_categorical_marks_differ_in_shape_and_are_never_hollow(self):
+        c = SK.Canvas("article")
+        for i, s in enumerate(SK.MARK_SHAPES):
+            c.mark(50 + 30 * i, 50, s, "var(--s1)", 8, f"mark {s}")
+        root = ET.fromstring("<g>" + "".join(c.parts) + "</g>")
+        self.assertEqual([e.get("data-shape") for e in root], list(SK.MARK_SHAPES))
+        self.assertEqual(len({(e.tag, e.get("height"), e.get("points", "").count(" ")) for e in root}), len(SK.MARK_SHAPES))
+        for e in root:
+            self.assertEqual(e.get("fill"), "var(--s1)")
+            self.assertIsNone(e.get("stroke-dasharray"))
+            self.assertTrue(e.find("title").text)
+        with self.assertRaises(ValueError):
+            c.mark(0, 0, "star", "var(--s1)", 8)
+        c.legend(80, [("mark:diamond", "var(--s1)", "kind one")])
+        self.assertIn('data-kind="legend-mark"', "".join(c.parts))
+        self.assertIn("kind one", c.texts)
+
     def test_y_axis_and_legend(self):
         cv = SK.Canvas("article")
         y = cv.header("T")

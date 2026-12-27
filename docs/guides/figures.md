@@ -175,7 +175,7 @@ python3 bench/core/figures.py render --spec … --only F1,F3 --out bench/core/tm
   uncommitted file is refused (exit 2); `--draft` admits uncommitted files with a warning and marks the outputs draft.
 - **x.** `from_label` (a regex group of the row label), `field` (a numeric field constant within a label) or `group`
   (categorical: rows grouped by a field, e.g. `config`; `labels` maps a value to its display text). `values` picks
-  and orders the x values.
+  and orders the x values. `bands` (only `outcome_strip`) lists conditions as row ranges.
 - **series.** Each names its `source` and selects rows with `label_prefix` or an exact `labels` list. Use `labels`
   when a prefix would also catch a sibling arm (`pf-cr32000` vs `pf-cr32000-q8`): the check names the stray label.
   A series may add its own `where` (exact match, over the figure's and panel's), and in a one-panel figure with a
@@ -193,7 +193,7 @@ python3 bench/core/figures.py render --spec … --only F1,F3 --out bench/core/tm
   larger minimum font sizes), and optionally fewer x values, panels or series, its own title, subtitle, footer and alt.
   `short_labels` shortens series names and x texts in every variant.
 
-### Source objects: glob, whole-file JSON, report tables, derived keys
+### Source objects: glob, whole-file JSON, report tables, TSV files, derived keys
 
 A source given as a path string is one JSONL file, exactly as before. A source given as an object (owner-approved
 2026-12-04) reads inputs the JSONL reader cannot: rows without a `label`, per-run JSON score files, and a table in
@@ -205,10 +205,11 @@ a committed report. Every file still passes the same refusals (no `tmp/` or `var
 | `path` | one repo-relative file (or `glob`, not both) |
 | `glob` | a repo-relative pattern (`*`, `**`); every match is read, refused like a `path`, and hashed on its own in `sources.json` `inputs[].files`; a cell's source names the file(s) its rows came from; no match is exit 2; a file committed at HEAD that the pattern matches but that is deleted in the working tree is exit 2 (a warning under `--draft`), so a deletion cannot silently shrink the set; a cell whose rows come from more than one matched file is exit 2 unless `pool_files` |
 | `pool_files` | `true` on a `glob` source only: a cell may average rows of several matched files (e.g. reruns that write the same file name in different directories). Without it, such a cell is exit 2: select one file per cell with a tighter glob, a `keys` field cut from the path (`{"file": "path", "regex": "/(r\\d)/"}`) and a series `where`. Recorded in `sources.json` |
-| `format` | `jsonl` (default) · `json` (a whole file: an object is one row, an array of objects is rows; nested values are also reachable as dotted keys, `ci95_nats.0`, `kl_per_position.median`) · `md_table` (below) |
+| `format` | `jsonl` (default) · `json` (a whole file: an object is one row, an array of objects is rows; nested values are also reachable as dotted keys, `ci95_nats.0`, `kl_per_position.median`) · `md_table` (below) · `tsv` (below) |
 | `keys` | derived row fields: `{"<new field>": {"field": "<row field>"}}` or `{"file": "name"\|"path"}`, with an optional `regex` (group 1, else the whole match); the value is a string; no value or no match gives no field; a row that already has the field is exit 2 (a key never overwrites a stored value) |
 | `provenance` | `md_table` only, required: `MEASURED`, `INFERRED` or `CLAIMED`, what the cells this source reads are (a report table mixes them: a measured column, a fitted exponent = `INFERRED`, a cited figure = `CLAIMED`). Every cell read from the source carries it in values.md, sources.json and `data-provenance` (only `INFERRED` is drawn hollow). Read columns of different provenance through two sources |
 | `heading`, `table`, `melt` | `md_table` only: the heading text (without the `#`s; it must occur exactly once), the 0-based index of the table under it (up to the next `#` heading of the same or a higher level; a setext heading does not end the section; fenced code, backtick or `~~~`, and `<!-- … -->` comments are skipped; a table without leading pipes in the section is exit 2), and an optional `melt` `{"columns": [...], "name": "…", "value": "…"}` that turns each listed column into its own row (`name` = the column header, `value` = the cell; an empty cell gives no row) |
+| `columns`, `numbers`, `filter` | `tsv` only, all optional: names for columns, `{"label": 2}` (1-based index); the columns to read as numbers; the rows to keep (below) |
 
 A table cell becomes a number only when it is a plain number in ASCII digits (a true minus, thousands commas, and
 `**`, `_`, `*` or backticks around the whole cell are accepted); anything else stays text, so `~476` (an
@@ -255,12 +256,32 @@ the footer), and remember that its numbers are the report's rounded print at its
 can differ from the report's own fit (S4.0 F8: exponent −1.30 over the printed 18k–73k columns, −1.324 in the report,
 whose fit inputs are not committed).
 
+A tab-separated file without a header line, one row per line (S5.2 F4, the result log of one evening):
+
+```json
+"log": {"path": "campaigns/investigation/2026-10-22-1925-vllm-mxfp4-gpu-fault/results/results.tsv", "format": "tsv",
+        "columns": {"time": 1, "label": 2, "setup": 3, "result": 4},
+        "filter": {"label": {"not_regex": "^radiance-"}}}
+```
+
+- **Fields.** Every cell is reachable by its 1-based column index as a string (`"4"`), and by its name when `columns`
+  gives one. `line` is the row's line number in the file. Name a column `label` to use `from_label` and `label_prefix`.
+- **Text stays exact.** `0.90` and `007` are read as text, so a column works as a category (`x.group`, `where`). Only the
+  columns listed in `numbers` (index or name) become numbers; a cell there that is not a plain number is exit 2, an
+  empty one gives no field.
+- **`filter`** keeps the rows that pass every test: `{"<column>": "text"}`, a list of texts, or `{"regex": …}` and
+  `{"not_regex": …}`. `sources.json` records the filter, the number of rows kept and the lines it left out.
+- **Malformed rows.** Every line must have as many cells as the first one; otherwise exit 2 with the line number.
+  Blank lines are skipped. There is no quoting and no header option: a header line would be read as a row (drop it with
+  `filter`).
+- **Trace.** A cell's source in values.md is `<path>, lines 3–13, 15`. Only `path`, no `glob`.
+
 ### Statistics
 
 A panel always names its statistic; nothing is defaulted. `mean`, `median`, `min`, `max`, `n` run over the metric in
 the rows of one label (one x, one series). `rep_mean` is the mean of per-rep means (quality scores: rows grouped by
 `rep_field`, default `rep`). `aggregate_field` reads `field` from the one aggregate row of the label and says so in the
-footer. The engine follows `bench/core/rowstat.py`, so the ledger's "how checked" number and the chart agree, with one
+footer. `outcome_count` belongs to `outcome_strip` (rows of one category out of the counted rows). The engine follows `bench/core/rowstat.py`, so the ledger's "how checked" number and the chart agree, with one
 difference: figures.py skips booleans and non-finite values (NaN, inf), which `rowstat.py` counts (`true` as 1).
 **The trap it exists for:** the mean of request rows and an aggregate row's p50 are different numbers (S5.4, default
 backend at 10k: mean of 3 request rows 16.6 tok/s, aggregate `decode_tok_s_per_stream_p50` 17.07, both MEASURED,
@@ -341,6 +362,25 @@ and other derived labels, totals), x texts and axis ticks. To sign a value both 
 | `stacked_split` | 2–4 segments, one unit | time split per bar, legend, total at the bar end; annotations (written, or derived from one segment, e.g. the flag's extra prompt time) on their own line under the bar | `"panels": [{"metric": "ttft_s", "stat": "mean", "fmt": "{:.1f}", "unit": "s", "color": "grey"}, {"derived": "gen_time", "stat": "mean", "fmt": "{:.1f}", "unit": "s"}], "total": {"metric": "total_s", "stat": "mean", "fmt": "{:.1f}", "unit": "s"}` |
 | `lines` | 1–2, stacked on one x | numeric x on the axis the figure names (`"x_scale": "log"` or `"linear"`, no default), one line per series with a solid marker at every measured x, optional rep dots, direct end labels `<series> <last value>` (moved apart when they collide), printed values per panel (`"values": "ends"` default, `"all"`, `"none"`), optional power-law `fit` (dashed over the fit range, caption `exponent … · R² … (derived)`) and `project_to`, `line_crossing` annotations, horizontal value refs and vertical x markers | `"x_scale": "log", "panels": [{"metric": "decode_tok_s", "stat": "mean", "fmt": "{:.1f}", "unit": "tok/s", "values": "ends", "fit": {"fn": "power_law", "expect": {"llama.cpp": {"exponent": "−0.25", "r2": "0.96"}}}}], "annotations": [{"panel": 0, "derive": {"fn": "line_crossing", "of": ["llama.cpp", "vLLM"]}, "fmt": "{:.0f}k", "text": "lines cross ~{value}", "expect": "38k"}]` |
 | `crossing` | rate_model + optional measured | one small plot per x (own y range, stated in its label): dashed estimate lines T(n), the crossing marked and labelled, measured dots at the model's last n; y-axis title, x-axis title and legend wording from panel 0 (`y_title`, default `<label> (<unit>)`; `n_title`, default `generated tokens n`, no formula; `line_label`, default `estimate`, printed as `<series> (estimate, derived)`) | `"panels": [{"id": "model", "derived": "rate_model", "stat": "mean", "n": [1, 256], "fmt": "{:.2f}", "unit": "s"}, {"metric": "total_s", "stat": "mean", "fmt": "{:.1f}", "unit": "s"}], "annotations": [{"x": 10000, "derive": {"fn": "crossing", "panel": "model", "of": ["A", "B"]}, "fmt": "{:.0f}", "text": "pays after ~{value} tokens", "expect": "7"}]` |
+| `outcome_strip` | 1, one series | one mark per row in the order of the file, shaped and coloured by a categorical outcome; the conditions stacked in row order, each with its count; labelled rules where a condition changes | `"x": {"bands": [{"id": "off", "label": "flag off", "rows": [2, 5]}, {"id": "on", "label": "flag on", "rows": [6, 7], "marker": {"text": "flag set", "provenance": "MEASURED"}}]}, "panels": [{"metric": "result", "stat": "outcome_count", "count": "fault", "text": "{n} of {total} faulted", "outcomes": [{"name": "fault", "match": "^FAULT", "shape": "square", "color": "accent8"}, {"name": "no fault", "match": "^PASS", "shape": "circle", "color": "accent1"}]}], "expect": {"result": {"boots": {"off": "1 of 2 faulted", "on": "0 of 2 faulted"}}}` |
+
+**`outcome_strip`** is for a log of runs that ended in one of a few ways (clean or fault), read in time order: left to
+right, then down.
+
+- **Outcomes** (2–4). `match` is a regex over the panel's `metric` field; a row that matches none or two is exit 2. The
+  `shape`s (`circle`, `square`, `diamond`, `triangle`, `dash`) must all differ, so colour never carries the outcome alone;
+  all are solid, because hollow means derived. `"counted": false` draws rows that are in neither number of the count, for
+  example a run that never started. The legend names only the outcomes a variant draws.
+- **Conditions.** `x.bands` (each `id`, `label`, and `rows`, the first and last line in a `tsv` file, or `where`, an exact
+  match) or `x.group` (a column value). Every selected row belongs to exactly one band, and a band is one unbroken run of
+  rows; otherwise exit 2. A condition that comes back later is a second band. To leave rows out, filter the source and say
+  so in the footer.
+- **Counts.** `text` prints `{n}` (rows with the outcome named in `count`) of `{total}` (counted rows), and may use
+  `{outcome}`. `expect` checks the whole text per band id. values.md lists the outcome of every row and its lines.
+- **Markers.** A band's `marker` (`text`, `provenance`, optional `source`) is a labelled rule above it. The first band
+  takes none. A feed that hides the band before it hides the marker too, because it would show no change.
+- **Layout.** All bands share one mark spacing. Too many marks for one line, a band label over two lines, or a marker
+  without room for its rule is exit 6. `feed.x` picks bands by id, in row order.
 
 **`lines`** draws the repo's depth curves (methodology rule 16): a rate against context depth, several engines, ≥4 depths.
 x comes from `x.from_label` or `x.field` (a categorical `x.group` is exit 2); `x_scale` is required (`log` puts ticks
@@ -395,8 +435,8 @@ with them it is a tick across that one bar.
 | x marker (`lines`) | `panel`, `x`, `label`, `provenance`, `source` |
 | `fit` (a `lines` panel key) | `fn`, `series`, `project_to`, `exponent_fmt`, `r2_fmt`, `fmt`, `text`, `expect` |
 
-The panel keys `values`, `fit` and `y_scale`, and the figure key `x_scale`, belong to `lines`, and `interval` to
-`dot_strip`; in another form they are exit 2. A source object takes only the keys of its table above, a `keys`
+The panel keys `values`, `fit` and `y_scale`, and the figure key `x_scale`, belong to `lines`, `interval` to
+`dot_strip`, and `outcomes`, `count`, `text` and `x.bands` to `outcome_strip`; in another form they are exit 2. A source object takes only the keys of its table above, a `keys`
 entry only `field`, `file` and `regex`, a `melt` only `columns`, `name` and `value` (else exit 2).
 
 ### Derived series
@@ -442,7 +482,7 @@ ledger exists; a published figure should have none.
 `render` writes into the article folder's `img/` (or `--out`): `<id>.svg` (article preset, theme-aware), `<id>-feed.svg`
 (the phone variant), `<id>-table.md` (the table twin, with the derived items; plain provenance words, for readers),
 `values.md` (every printed value: text, raw value, statistic or formula, n, per-row values, row labels, source,
-provenance, expect result; each figure's alt text; the strict upper-case tags, for the fact-checker) and `sources.json` (sha256 of spec, inputs and outputs, the inputs' git state, the tool rev). With `--png`:
+provenance, expect result; each figure's alt text; the strict upper-case tags, for the fact-checker) and `sources.json` (sha256 of spec, inputs and outputs, the inputs' git state, whether the tool has uncommitted changes). With `--png`:
 `<id>-feed-1080x1080.png` / `<id>-feed-1080x1350.png` for each feed variant at its preset target, and `<id>-2x.png`
 for the article SVG when the figure sets `"article_png": true`; the svg2png records go to `sources.json["png"]`.
 
@@ -482,6 +522,6 @@ prerequisite and render failures that leave no output, an end-to-end `--png` ren
 keys, series where/metric/scale, glob and whole-file JSON with per-file hashes, a deleted committed glob match,
 cross-file cells and `pool_files`, the `dot_strip` interval (negative scale, outside warning, bad text), and report
 tables with `melt`, their declared provenance and the parser's fences, comments and pipe-less tables, including
-every refusal) and
+every refusal; `tsv` columns, filters and malformed rows, and `outcome_strip` with its refusals and layout errors) and
 `python3 bench/core/test_svgkit.py`. The end-to-end browser test is skipped only with `FIGURES_NO_BROWSER=1`.
 Scratch goes to `bench/core/tmp/unit-figures/`.

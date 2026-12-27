@@ -25,7 +25,8 @@ What it gives a form:
     vertical value axis), reference tick (short thin solid --ink2
     mark with label), rep dots (one circle per measured repetition, each with a <title> tooltip), dot (solid or
     hollow state marker), polyline (dashed for a model line), vline (crossing / marker line), mean tick (always
-    solid), y axis, legend (swatch / dash / hollow / solid + direct text). ONE INFERRED convention: derived
+    solid), y axis, legend (swatch / dash / hollow / solid / mark:<shape> + direct text), categorical mark (one of
+    MARK_SHAPES, always solid: the shape carries the category, so colour never does alone). ONE INFERRED convention: derived
     marks are drawn lighter with a dashed outline (bars, segments), dashed (lines) or hollow (dots) and carry
     data-provenance="INFERRED". Reference marks are written values, not data: they never use that style (their
     label carries their provenance), so the INFERRED key never describes them.
@@ -74,6 +75,7 @@ for _n, _p in PRESETS.items():
     _p["name"] = _n
 
 
+MARK_SHAPES = ("circle", "square", "diamond", "triangle", "dash")   # categorical marks (Canvas.mark, legend "mark:…")
 INFERRED_OPACITY = 0.45        # derived (INFERRED) bars: lighter fill + dashed outline
 
 
@@ -424,6 +426,23 @@ class Canvas:
             a.update(fill=fill, stroke="var(--surface)", stroke_width=self.p["stroke"])
         self.el("circle", a, tip)
 
+    def mark(self, x, y, shape, fill, r, tip=None, kind="mark", data=None):
+        """One solid categorical mark centred on (x, y), `r` = its half width. The shapes (MARK_SHAPES) differ in outline,
+        so two categories are told apart without their colour; none is hollow (hollow = INFERRED)."""
+        a = dict(fill=fill, data_kind=kind, data_shape=shape, **{f"data_{k}": v for k, v in (data or {}).items()})
+        if shape == "circle":
+            self.el("circle", dict(cx=f"{x:.1f}", cy=f"{y:.1f}", r=f"{r:.1f}", **a), tip)
+        elif shape in ("square", "dash"):
+            h = r if shape == "square" else max(1.5, r * 0.25)
+            self.el("rect", dict(x=f"{x - r:.1f}", y=f"{y - h:.1f}", width=f"{2 * r:.1f}", height=f"{2 * h:.1f}", **a), tip)
+        elif shape in ("diamond", "triangle"):
+            pts = ([(x, y - r), (x + r, y), (x, y + r), (x - r, y)] if shape == "diamond"
+                   else [(x, y - r), (x + r, y + r * 0.85), (x - r, y + r * 0.85)])
+            self.el("polygon", dict(points=" ".join(f"{px:.1f},{py:.1f}" for px, py in pts), **a), tip)
+        else:
+            raise ValueError(f"unknown mark shape {shape!r}; known: {MARK_SHAPES}")
+        self.bottom = max(self.bottom, y + r)
+
     def polyline(self, pts, color, tip, kind="model-line", dashed=False, data=None):
         """A data line through `pts` [(x, y), ...]; dashed for an INFERRED/model line."""
         a = dict(points=" ".join(f"{x:.1f},{y:.1f}" for x, y in pts), fill="none", stroke=color,
@@ -466,7 +485,7 @@ class Canvas:
 
     def legend(self, y, items):
         """Direct-labelled legend row(s) starting at y: items (kind, colour, text) with kind swatch | swatch-inferred
-        (lighter, dashed outline, as an INFERRED bar) | dash | hollow | solid. Wraps to the next line at the right margin; returns the y below the last row."""
+        (lighter, dashed outline, as an INFERRED bar) | dash | hollow | solid | mark:<shape of MARK_SHAPES>. Wraps to the next line at the right margin; returns the y below the last row."""
         ls = self.size("label")
         lh = round(ls * 1.35, 1)
         x, row = self.m, 0
@@ -483,6 +502,8 @@ class Canvas:
             elif kind == "dash":
                 self.parts.append(f'<line x1="{x:.1f}" y1="{cy:.1f}" x2="{x + 18:.1f}" y2="{cy:.1f}" stroke="{col}" '
                                   f'stroke-width="{self.p["stroke"] + 0.5}" stroke-dasharray="5 3"/>')
+            elif kind.startswith("mark:"):
+                self.mark(x + 9, cy, kind[5:], col, self.p["dot_r"] * 1.3, kind="legend-mark")
             else:
                 r = self.p["dot_r"]
                 fill, stroke = ("var(--surface)", col) if kind == "hollow" else (col, "var(--surface)")
